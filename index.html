@@ -70,7 +70,7 @@ video#hasil{height:min(40vh,380px);width:auto;max-width:80vw;margin:0 auto;borde
 <body>
 <header>
 <img id="headerLogo" src="icon-512.png" alt="Fandy Mukty">
-<div><h1>FANDY MUKTY</h1><p>Wedding Planner &amp; Content Creator</p><p style="color:#8a713a;font-size:11px;letter-spacing:1px">VERSI 7.3 • TEMPLATE RINGKAS + EXPORT 720P</p></div>
+<div><h1>FANDY MUKTY</h1><p>Wedding Planner &amp; Content Creator</p></div>
 <div class="badge">♛ Premium</div>
 </header>
 <main>
@@ -200,7 +200,7 @@ video#hasil{height:min(40vh,380px);width:auto;max-width:80vw;margin:0 auto;borde
 <div class="card">
 <label>Teks hiasan besar di tengah (opsional)</label>
 <div class="chips" id="hiasanToggle"></div>
-<input type="text" id="hiasan" placeholder="cth: ROMANCE / LOVE (kosong = tidak tampil)">
+<input type="text" id="hiasan" placeholder="cth: kata hiasan (kosong = tidak tampil)">
 <label>Watermark nama kecil di bawah video</label>
 <div class="chips" id="wmTextToggle"></div>
 <input type="text" id="wmText" value="FANDY MUKTY • @fandymuktydekorasi">
@@ -223,9 +223,15 @@ video#hasil{height:min(40vh,380px);width:auto;max-width:80vw;margin:0 auto;borde
 <div id="renderBox" style="display:none;margin:12px 0">
 <div style="height:12px;background:#2a2110;border-radius:99px;overflow:hidden"><div id="renderBar" style="height:100%;width:0%;background:#e8c877;transition:width .2s"></div></div>
 <p class="note" id="renderStage">Menyiapkan media… 0%</p>
+<pre id="renderLog" style="white-space:pre-wrap;font-size:12px;color:#b7a67e;background:#141007;border:1px solid #3a2d12;border-radius:12px;padding:10px;max-height:150px;overflow:auto"></pre>
 <button class="btn dark small" id="cancelBtn" onclick="batalRender()">✕ Batal</button>
 </div>
 <button class="btn dark" id="shareBtn" onclick="bagikan()" style="display:none">↗ Bagikan Video</button>
+<div id="shareRow" style="display:none;gap:8px;margin:8px 0">
+<button class="btn dark small" style="flex:1;margin:0" onclick="bagikanKe('IG Story')">📸 IG Story</button>
+<button class="btn dark small" style="flex:1;margin:0" onclick="bagikanKe('TikTok')">🎵 TikTok</button>
+<button class="btn dark small" style="flex:1;margin:0" onclick="bagikanKe('Status WA')">💬 Status WA</button>
+</div>
 <p class="note" id="recInfo">Video dibuat langsung di HP sesuai durasi pilihan. Jangan tutup halaman selama proses.</p>
 <div class="card">
 <label>Caption otomatis</label>
@@ -247,6 +253,7 @@ video#hasil{height:min(40vh,380px);width:auto;max-width:80vw;margin:0 auto;borde
 
 <script>
 var items=[], tpl=0, fmt='9:16', durasi=30, wmPos='kanan-bawah', fontStyle='playfair', textPos='bawah', textColor='#f0d48a', transMode='default', transDur=7, transSeed=7, playing=false, t0=0, hasilBlob=null, musikFile=null, hasilUrl=null, renderState=null, wakeLock=null, _mediaAktifKey='';
+var settings={showRomance:false,romanceText:''};
 var hiasanOn=false,wmTextOn=true,exportRes=720;
 var kenBurns='auto', textStyle='shadow', letterSpace=0, lineSpace=110, logoHapus=true, logoTol=32, logoBlobCustom=null, logoFileAsli=null;
 var TRANS_LABEL={'default':'Ikut Template','ajaib':'Campuran Ajaib (Acak)','wcc':'WCC Referensi (Campuran)','bercak':'Bercak Tinta','catair':'Cat Air','hati':'Hati','lingkaran':'Lingkaran','tirai':'Tirai Terbuka','miring':'Sapuan Miring','kotak':'Kotak-Kotak','strip':'Strip','gelombang':'Gelombang','blur':'Blur Ajaib','flip':'Flip 3D','glitch':'Glitch','cahaya':'Cahaya Emas','bintang':'Bintang','flash':'Flash Putih','hitam':'Fade Hitam','cut':'Cut Tegas','sinematik':'Sinematik','memories':'Memories','daily':'Daily Geser','fade':'Fade Lembut','zoom':'Zoom Masuk','geser':'Geser Kiri','atas':'Geser Atas','putar':'Putar Halus','kilau':'Kilau Kristal','fadehangat':'Fade Hangat','whipkiri':'Whip Pan Kiri','whipkanan':'Whip Pan Kanan','whipatas':'Whip Pan Atas','whipbawah':'Whip Pan Bawah','zoomoutblur':'Zoom Out Blur','spinhalus':'Spin Halus','lightleak':'Light Leak'};
@@ -460,7 +467,7 @@ function renderChips(){
 chips($('fmt'),Object.keys(FORMATS).map(function(k){return[k,k]}),fmt,function(v){fmt=v;renderChips();resizeCanvas();draw(0)});
 chips($('dur'),DURASI,durasi,function(v){durasi=v;renderChips()});
 chips($('wmPos'),[['Kanan Bawah','kanan-bawah'],['Kiri Bawah','kiri-bawah'],['Kanan Atas','kanan-atas'],['Kiri Atas','kiri-atas'],['Bawah Tengah','bawah'],['Tengah','tengah']],wmPos,function(v){wmPos=v;renderChips();draw(0)});
-chips($('hiasanToggle'),[['Nonaktif',false],['Aktif',true]],hiasanOn,function(v){hiasanOn=v;renderChips();draw(0)});
+chips($('hiasanToggle'),[['Nonaktif',false],['Aktif',true]],settings.showRomance===true,function(v){settings.showRomance=(v===true);hiasanOn=settings.showRomance;renderChips();draw(0)});
 chips($('wmTextToggle'),[['Aktif',true],['Nonaktif',false]],wmTextOn,function(v){wmTextOn=v;renderChips();draw(0)});
 chips($('expRes'),[['720p Cepat (720×1280)',720],['1080p Tertinggi (1080×1920)',1080]],exportRes,function(v){exportRes=v;renderChips()});
 ['script','serif','sans'].forEach(function(grup){
@@ -919,10 +926,11 @@ if(lg&&(lg.naturalWidth||lg.width)){var ws=W*($('wmSize').value/100),hs=ws*((lg.
  if(wmPos==='kiri-atas'){lx=16;ly=14}
  if(wmPos==='tengah'){ly=(H-hs)/2}
  ctx.save();ctx.globalAlpha=$('wmOp').value/100;ctx.shadowBlur=0;ctx.drawImage(lg,lx,ly,ws,hs);ctx.restore()}
-if(hiasanOn&&$('hiasan').value.trim()){ctx.save();ctx.textAlign='center';
+settings.romanceText=$('hiasan').value.trim();
+if(settings.showRomance===true&&settings.romanceText){ctx.save();ctx.textAlign='center';
 ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=14;ctx.fillStyle='rgba(255,255,255,.88)';
-fit(ctx,$('hiasan').value.trim().toUpperCase(),64,'800','normal','Montserrat,system-ui,sans-serif',W-48);
-ctx.fillText($('hiasan').value.trim().toUpperCase(),W/2,H/2);ctx.restore()}
+fit(ctx,settings.romanceText.toUpperCase(),64,'800','normal','Montserrat,system-ui,sans-serif',W-48);
+ctx.fillText(settings.romanceText.toUpperCase(),W/2,H/2);ctx.restore()}
 if(wmTextOn&&$('wmText').value.trim()){ctx.save();ctx.textAlign='center';
 ctx.globalAlpha=.78;ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=8;
 ctx.fillStyle='rgba(255,255,255,.95)';
@@ -976,11 +984,11 @@ function stopMusic(){if(melTimer)clearInterval(melTimer);melTimer=null;audioEl.p
 function buatCaption(){var nama=[$('namaW').value,$('namaP').value].filter(Boolean).join(' & ')||'pasangan berbahagia';
 $('caption').value='✨ The Wedding of '+nama+' ✨\n'+($('tgl').value?'📅 '+$('tgl').value+'\n':'')+'Dekorasi impian, detail yang bicara. Terima kasih sudah mempercayakan hari bahagianya kepada Fandy Mukty Wedding Planner 💛\n'+($('kontak').value?'📲 '+$('kontak').value+'\n':'')+'\n#FandyMukty #WeddingPlanner #DekorasiPernikahan #WeddingDecoration #WOIndonesia #PernikahanImpian #DekorBandung #WeddingContentCreator'}
 function salinCaption(){navigator.clipboard&&navigator.clipboard.writeText($('caption').value);$('capInfo').textContent='✓ Caption tersalin, tinggal tempel di Instagram/TikTok.'}
-function simpan(){var d={};['namaW','namaP','tgl','kontak','hiasan','wmText'].forEach(function(id){d[id]=$(id).value});d.hiasanOn=hiasanOn;d.wmTextOn=wmTextOn;d.exportRes=exportRes;
+function simpan(){var d={};['namaW','namaP','tgl','kontak','hiasan','wmText'].forEach(function(id){d[id]=$(id).value});d.hiasanOn=(settings.showRomance===true);d.wmTextOn=wmTextOn;d.exportRes=exportRes;
 d.tpl=tpl;d.fmt=fmt;d.durasi=durasi;d.wmSize=$('wmSize').value;d.wmOp=$('wmOp').value;d.fontStyle=fontStyle;d.textPos=textPos;d.textColor=textColor;d.wmPos=wmPos;d.fontSize=$('fontSize').value;d.capSize=$('capSize').value;d.transMode=transMode;d.transDur=transDur;d.transSeed=transSeed;d.kenBurns=kenBurns;d.textStyle=textStyle;d.letterSpace=letterSpace;d.lineSpace=lineSpace;d.logoHapus=logoHapus;d.logoTol=logoTol;
 try{localStorage.setItem('fandy',JSON.stringify(d));idbSimpanWatermark();$('simpanInfo').textContent='✓ Pengaturan tersimpan di HP ini.'}catch(e){$('simpanInfo').textContent='Tidak bisa menyimpan di browser ini.'}}
 function muat(){idbMuatWatermark();try{var d=JSON.parse(localStorage.getItem('fandy')||'{}');
-['namaW','namaP','tgl','kontak','hiasan','wmText'].forEach(function(id){if(d[id]!=null)$(id).value=d[id]});if(d.hiasanOn!=null)hiasanOn=d.hiasanOn;if(d.wmTextOn!=null)wmTextOn=d.wmTextOn;if(d.exportRes)exportRes=d.exportRes;
+['namaW','namaP','tgl','kontak','hiasan','wmText'].forEach(function(id){if(d[id]!=null)$(id).value=d[id]});settings.showRomance=false;hiasanOn=false;if(d.wmTextOn!=null)wmTextOn=d.wmTextOn;if(d.exportRes)exportRes=d.exportRes;
 if(d.tpl!=null)tpl=d.tpl;if(d.fmt)fmt=d.fmt;if(d.durasi)durasi=d.durasi;
 if(d.wmSize){$('wmSize').value=d.wmSize;$('wmSizeV').textContent=d.wmSize}
 if(d.wmOp){$('wmOp').value=d.wmOp;$('wmOpV').textContent=d.wmOp}
@@ -1011,7 +1019,7 @@ function bersihkanRender(){items.forEach(function(it){it._exp=null});resizeCanva
 if(renderState&&renderState.raf)cancelAnimationFrame(renderState.raf);
 stopMusic();playing=false;lepasWakeLock();sembunyikanRender();}
 function batalRender(){
-if(!renderState)return;
+if(!renderState){bersihkanRender();$('recInfo').textContent='Proses dibatalkan.';return}
 renderState.cancelled=true;
 if(renderState.raf)cancelAnimationFrame(renderState.raf);
 stopMusic();
@@ -1023,7 +1031,25 @@ var ext=hasilBlob.type.indexOf('mp4')>-1?'mp4':'webm';
 if(!hasilUrl)hasilUrl=URL.createObjectURL(hasilBlob);
 var a=document.createElement('a');a.href=hasilUrl;
 a.download='fandy-mukty-wedding.'+ext;a.click();}
+var _logT0=0;
+function logTahap(pesan){
+var ms=_logT0?Math.round(performance.now()-_logT0):0;
+var baris='['+ms+' ms] '+pesan;
+try{console.log('[WCC export]',baris)}catch(e){}
+var el=$('renderLog');if(el){el.textContent+=(el.textContent?'\n':'')+baris;el.scrollTop=el.scrollHeight}}
+function batasWaktu(promise,ms,nilai){
+return Promise.race([Promise.resolve(promise).catch(function(){return nilai}),
+new Promise(function(r){setTimeout(function(){r(nilai)},ms)})])}
 async function rekam(){
+_logT0=performance.now();
+var el=$('renderLog');if(el)el.textContent='';
+logTahap('Mulai export '+exportRes+'p');
+try{await rekamInti()}
+catch(e){
+logTahap('GAGAL: '+((e&&e.message)||e));
+renderState=null;bersihkanRender();
+$('recInfo').textContent='Export gagal: '+((e&&e.message)||e)+'. Foto/video Bapak tetap aman, coba lagi atau kurangi jumlah media.'}}
+async function rekamInti(){
 if(renderState)return;
 if(!items.length){$('recInfo').textContent='Upload foto/video dulu di menu Upload ya.';go('upload');return}
 if(!window.MediaRecorder){$('recInfo').textContent='Browser ini belum mendukung pembuatan video. Coba buka di Chrome Android atau Safari terbaru.';return}
@@ -1033,16 +1059,29 @@ $('prev2').width=exportRes;$('prev2').height=Math.round(exportRes*_rasio);
 $('recBtn').disabled=true;
 setRenderProgress(2,'Menyiapkan media');
 $('recInfo').textContent='Menyiapkan media, layar dijaga tetap menyala…';
-await ambilWakeLock();
+logTahap('Wake Lock (maks 800 ms)');
+await batasWaktu(ambilWakeLock(),800,null);
+logTahap('Wake Lock selesai/lewat');
 setRenderProgress(3,'Menyiapkan huruf');
-await Promise.race([muatFont(fontStyle),
-new Promise(function(r){setTimeout(r,1500)})]);
+var activeFont=((FONTS[fontStyle]||{}).fam||'Georgia').split(',')[0].replace(/['"]/g,'').trim();
+logTahap('Font aktif: '+activeFont+' (maks 1200 ms)');
+try{
+muatFont(fontStyle);
+await Promise.race([document.fonts.load('400 48px "'+activeFont+'"'),
+new Promise(function(r){setTimeout(r,1200)})]);
+}catch(e){logTahap('Font gagal dimuat, lanjut pakai font cadangan')}
+logTahap('Tahap huruf selesai');
 setRenderProgress(4,'Menyiapkan foto');
+logTahap('Decode gambar (maks 2500 ms)');
+await batasWaktu(Promise.all(items.map(function(it){
+return (it.kind==='foto'&&it.img&&it.img.decode)?it.img.decode().catch(function(){}):Promise.resolve()})),2500,null);
+logTahap('Decode gambar selesai/lewat');
 items.forEach(function(it){it._exp=null;
 if(it.kind==='foto'&&it.img&&(it.img.naturalWidth||0)>0){
 var ec=document.createElement('canvas');
 ec.width=Math.round(exportRes*1.18);ec.height=Math.round(exportRes*_rasio*1.18);
-cover(ec.getContext('2d'),it.img,ec.width,ec.height,1);it._exp=ec}});
+try{cover(ec.getContext('2d'),it.img,ec.width,ec.height,1);it._exp=ec}catch(e){it._exp=null}}});
+logTahap('Foto pra-resize selesai');
 _mediaAktifKey='';jagaMediaAktif(0,false);draw(0);
 await new Promise(function(r){setTimeout(r,120)});
 var c=$('prev2'),stream;
@@ -1050,11 +1089,13 @@ try{stream=c.captureStream(30)}catch(e){
 bersihkanRender();renderState=null;
 $('recInfo').textContent='Browser ini belum bisa merekam canvas. Coba Chrome Android atau Safari terbaru.';return}
 actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-try{if(actx.state==='suspended')await actx.resume()}catch(e){}
+logTahap('AudioContext (maks 800 ms)');
+try{if(actx.state==='suspended')await batasWaktu(actx.resume(),800,null)}catch(e){}
+logTahap('AudioContext selesai/lewat');
 var adaMusik=!!$('musik').value;
 if(adaMusik){
 var dest=actx.createMediaStreamDestination();
-playMusic(dest);
+try{playMusic(dest)}catch(e){logTahap('Musik gagal dimulai: '+((e&&e.message)||e))}
 dest.stream.getAudioTracks().forEach(function(tr){stream.addTrack(tr)});}
 var mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']
 .filter(function(m){return MediaRecorder.isTypeSupported(m)})[0];
@@ -1066,7 +1107,7 @@ catch(e){rec=new MediaRecorder(stream)}
 var chunks=[];
 renderState={rec:rec,chunks:chunks,cancelled:false,raf:0,mime:mime,stream:stream};
 rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
-rec.onerror=function(){
+rec.onerror=function(ev){logTahap('MediaRecorder error: '+((ev&&ev.error&&ev.error.message)||'tidak diketahui'));
 var batal=renderState&&renderState.cancelled;
 renderState=null;bersihkanRender();
 if(!batal)$('recInfo').textContent='Pembuatan video gagal di tengah. Coba kurangi jumlah media atau pakai durasi lebih pendek.';};
@@ -1081,8 +1122,8 @@ hasilUrl=URL.createObjectURL(hasilBlob);
 var ext=mimeHasil.indexOf('mp4')>-1?'mp4':'webm';
 var v=$('hasil');v.src=hasilUrl;v.style.display='block';c.style.display='none';
 unduhHasil();
-$('shareBtn').style.display='block';
-setRenderProgress(100,'Selesai');
+$('shareBtn').style.display='block';$('shareRow').style.display='flex';
+setRenderProgress(100,'Selesai');logTahap('Selesai, video tersimpan');
 $('recInfo').textContent='✓ Video jadi dan terdownload ('+ext.toUpperCase()+'). Kalau formatnya WebM dan Instagram menolak, buka link ini di Chrome terbaru supaya jadi MP4.';
 }
 renderState=null;bersihkanRender();
@@ -1099,16 +1140,37 @@ setRenderProgress(96,'Menyimpan video');
 stopMusic();playing=false;
 try{if(rec.state!=='inactive')rec.stop()}catch(e){}
 return}
-draw(t);
+try{draw(t)}catch(e){
+logTahap('GAGAL menggambar frame: '+((e&&e.message)||e));
+stopMusic();playing=false;
+try{if(rec.state!=='inactive')rec.stop()}catch(err){}
+$('recInfo').textContent='Export berhenti karena gagal menggambar frame: '+((e&&e.message)||e);
+return}
 if(!anim._last||ts-anim._last>250){anim._last=ts;
 var slide=Math.min(items.length,Math.floor(t/per)+1);
 setRenderProgress(5+90*t/durasi,'Menggambar slide '+slide+' dari '+items.length)}
 renderState.raf=requestAnimationFrame(anim);}
 $('recInfo').textContent='Sedang membuat video '+durasi+' detik… jangan tutup halaman.';
+logTahap('MediaRecorder mulai ('+mime+')');
 try{rec.start(1000)}catch(e){
 renderState=null;bersihkanRender();
 $('recInfo').textContent='Pembuatan video tidak bisa dimulai di browser ini.';return}
 renderState.raf=requestAnimationFrame(anim);}
+async function bagikanKe(tujuan){
+if(!hasilBlob){$('recInfo').textContent='Buat videonya dulu ya, Pak, baru bisa dibagikan ke '+tujuan+'.';return}
+var ext=hasilBlob.type.indexOf('mp4')>-1?'mp4':'webm';
+var f=new File([hasilBlob],'fandy-mukty-wedding.'+ext,{type:hasilBlob.type});
+try{
+if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[f]}))){
+await navigator.share({files:[f],title:'Fandy Mukty Wedding',text:$('caption').value});
+$('recInfo').textContent='Pilih '+tujuan+' di menu bagikan yang muncul ya, Pak.';
+return}
+throw new Error('tidak-didukung');
+}catch(e){
+if(e&&e.name==='AbortError')return;
+unduhHasil();
+try{await navigator.clipboard.writeText($('caption').value)}catch(err){}
+$('recInfo').textContent='Browser ini tidak bisa bagikan file langsung. Video sudah diunduh dan caption tersalin, buka '+tujuan+' lalu pilih video dari galeri.';}}
 async function bagikan(){
 if(!hasilBlob)return;
 var ext=hasilBlob.type.indexOf('mp4')>-1?'mp4':'webm';
