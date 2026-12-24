@@ -1,1 +1,28 @@
-const C='fandy-mukty-final-v2';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.json','icon-512.png'])));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(clients.claim())});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))})
+const C='fandy-mukty-v71';
+const STATIS=['./','index.html','manifest.json','icon-512.png'];
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(C).then(c=>c.addAll(STATIS)));
+  self.skipWaiting();
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>clients.claim()));
+});
+self.addEventListener('fetch',e=>{
+  const req=e.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url);
+  // Jangan pernah cache musik, foto/video unggahan, atau hasil export.
+  if(url.pathname.includes('/musik/'))return;
+  if(req.headers.has('range'))return;
+  const statis=url.origin===location.origin&&(
+    url.pathname.endsWith('/')||
+    url.pathname.endsWith('/index.html')||
+    url.pathname.endsWith('/manifest.json')||
+    url.pathname.endsWith('/icon-512.png'));
+  const font=url.hostname==='fonts.googleapis.com'||url.hostname==='fonts.gstatic.com';
+  if(!statis&&!font)return;
+  e.respondWith(fetch(req).then(res=>{
+    if(res&&res.ok){const salin=res.clone();caches.open(C).then(c=>c.put(req,salin));}
+    return res;
+  }).catch(()=>caches.match(req)));
+});
