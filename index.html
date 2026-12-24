@@ -46,6 +46,8 @@ label{color:#d8bd7e;font-size:14px;font-weight:600}
 .tpl b{color:#fff;display:block;margin-bottom:6px}
 .tpl span{color:#b7a67e;font-size:13px;line-height:1.4;display:block}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+#fontScript,#fontSerif,#fontSans{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}
+#fontScript .chip,#fontSerif .chip,#fontSans .chip{padding:7px 8px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip{border:1px solid #57451c;background:#1d1708;color:#e8c877;border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer}
 .chip.on{background:#e8c877;color:#1a1405}
 input[type=range]{width:100%;accent-color:#e8c877;height:34px}
@@ -62,13 +64,13 @@ nav button.on i{background:#e8c877;border-radius:999px;width:58px;margin:0 auto 
 .screen{display:none}.screen.on{display:block}
 .note{color:#b7a67e;line-height:1.55;font-size:14px}
 .ok{color:#9fe8a8;font-weight:700}
-video#hasil{width:100%;border-radius:18px;background:#000;display:none}
+video#hasil{height:min(40vh,380px);width:auto;max-width:80vw;margin:0 auto;border-radius:16px;background:#000;display:none}
 </style>
 </head>
 <body>
 <header>
 <img id="headerLogo" src="icon-512.png" alt="Fandy Mukty">
-<div><h1>FANDY MUKTY</h1><p>Wedding Planner &amp; Content Creator</p><p style="color:#8a713a;font-size:11px;letter-spacing:1px">VERSI 7.1 • PRATINJAU NEMPEL DI ATAS</p></div>
+<div><h1>FANDY MUKTY</h1><p>Wedding Planner &amp; Content Creator</p><p style="color:#8a713a;font-size:11px;letter-spacing:1px">VERSI 7.2 • FONT KECIL + DOWNLOAD CEPAT</p></div>
 <div class="badge">♛ Premium</div>
 </header>
 <main>
@@ -207,7 +209,7 @@ video#hasil{width:100%;border-radius:18px;background:#000;display:none}
 <section class="screen" id="s-hasil">
 <div class="step">LANGKAH 4 DARI 4: HASIL</div><div class="bar"><i style="width:100%"></i></div>
 <h2>Hasil Konten</h2>
-<canvas id="prev2" width="540" height="960" style="width:100%;max-width:380px;display:block;margin:0 auto;border-radius:20px;background:#000;border:1px solid #3a2d12"></canvas>
+<canvas id="prev2" width="540" height="960" style="height:min(34vh,320px);width:auto;max-width:72vw;display:block;margin:0 auto;border-radius:16px;background:#000;border:1px solid #3a2d12"></canvas>
 <video id="hasil" controls playsinline></video>
 <button class="btn gold" id="recBtn" onclick="rekam()">🎬 Buat &amp; Download Video</button>
 <div id="renderBox" style="display:none;margin:12px 0">
@@ -451,7 +453,7 @@ chips($('dur'),DURASI,durasi,function(v){durasi=v;renderChips()});
 chips($('wmPos'),[['Kanan Bawah','kanan-bawah'],['Kiri Bawah','kiri-bawah'],['Kanan Atas','kanan-atas'],['Kiri Atas','kiri-atas'],['Bawah Tengah','bawah'],['Tengah','tengah']],wmPos,function(v){wmPos=v;renderChips();draw(0)});
 ['script','serif','sans'].forEach(function(grup){
 var daftar=FONT_KEYS.filter(function(k){return FONTS[k].grup===grup}).map(function(k){
-return [FONTS[k].label,k,FONTS[k].fam,grup==='script'?'22px':'16px',k]});
+return [FONTS[k].label,k,FONTS[k].fam,grup==='script'?'17px':'14px',k]});
 chips($(grup==='script'?'fontScript':grup==='serif'?'fontSerif':'fontSans'),daftar,fontStyle,function(v){
 fontStyle=v;renderChips();muatFont(v).then(function(){draw(0)});draw(0)});});
 [['transHalus','halus'],['transDinamis','dinamis'],['transSinematik','sinematik']].forEach(function(g){
@@ -922,7 +924,8 @@ function togglePrevSize(){var w=$('prevWrap');w.classList.toggle('besar');
 $('prevSizeBtn').textContent=w.classList.contains('besar')?'⤡ Perkecil':'⤢ Perbesar';draw(0)}
 function draw(t){
 if(t===0&&items.length&&!renderState&&!playing)t=(durasi/items.length)*0.55;
-['prev','prev2'].forEach(function(id){var c=$(id);drawAt(c.getContext('2d'),c.width,c.height,t)})}
+var idAktif=(renderState||$('s-hasil').classList.contains('on'))?'prev2':'prev';
+var c=$(idAktif);drawAt(c.getContext('2d'),c.width,c.height,t)}
 function loop(ts){if(!playing)return;var t=((ts-t0)/1000)%durasi;draw(t);requestAnimationFrame(loop)}
 function togglePlay(){playing=!playing;$('playBtn').textContent=playing?'⏸ Jeda Pratinjau':'▶ Putar Pratinjau';
 if(playing){t0=performance.now();requestAnimationFrame(loop);playMusic()}else{stopMusic();items.forEach(function(it){if(it.vid)it.vid.pause()})}}
@@ -1020,8 +1023,9 @@ setRenderProgress(2,'Menyiapkan media');
 $('recInfo').textContent='Menyiapkan media, layar dijaga tetap menyala…';
 await ambilWakeLock();
 setRenderProgress(3,'Menyiapkan huruf');
-await muatFont(fontStyle);await muatFont('montserrat');
-try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+await Promise.race([
+Promise.all([muatFont(fontStyle),muatFont('montserrat')]),
+new Promise(function(r){setTimeout(r,2000)})]);
 _mediaAktifKey='';jagaMediaAktif(0,false);draw(0);
 await new Promise(function(r){setTimeout(r,120)});
 var c=$('prev2'),stream;
@@ -1040,7 +1044,7 @@ var mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codec
 if(!mime){bersihkanRender();renderState=null;
 $('recInfo').textContent='Format video tidak didukung browser ini. Coba buka di Chrome.';return}
 var rec;
-try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000,audioBitsPerSecond:128000})}
+try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4000000,audioBitsPerSecond:128000})}
 catch(e){rec=new MediaRecorder(stream)}
 var chunks=[];
 renderState={rec:rec,chunks:chunks,cancelled:false,raf:0,mime:mime,stream:stream};
@@ -1079,11 +1083,12 @@ stopMusic();playing=false;
 try{if(rec.state!=='inactive')rec.stop()}catch(e){}
 return}
 draw(t);
+if(!anim._last||ts-anim._last>250){anim._last=ts;
 var slide=Math.min(items.length,Math.floor(t/per)+1);
-setRenderProgress(5+90*t/durasi,'Menggambar slide '+slide+' dari '+items.length);
-$('recInfo').textContent='Sedang membuat video '+durasi+' detik… jangan tutup halaman.';
+setRenderProgress(5+90*t/durasi,'Menggambar slide '+slide+' dari '+items.length)}
 renderState.raf=requestAnimationFrame(anim);}
-try{rec.start(250)}catch(e){
+$('recInfo').textContent='Sedang membuat video '+durasi+' detik… jangan tutup halaman.';
+try{rec.start(1000)}catch(e){
 renderState=null;bersihkanRender();
 $('recInfo').textContent='Pembuatan video tidak bisa dimulai di browser ini.';return}
 renderState.raf=requestAnimationFrame(anim);}
