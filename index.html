@@ -613,6 +613,9 @@ var startY=safe.top+(usable-totalH)*0.5;
 if(scene.textPosition==='center-lower')startY=safe.top+(usable-totalH)*0.68;
 else if(scene.textPosition==='bottom-safe')startY=H-safe.bottom-totalH-96*scaleY;
 startY+=slideY;
+if(aksen){ctx.save();var rg=ctx.createRadialGradient(W/2,startY+totalH/2,10,W/2,startY+totalH/2,W*0.66);
+rg.addColorStop(0,'rgba(0,0,0,'+(0.30*eased*alphaTeks)+')');rg.addColorStop(1,'rgba(0,0,0,0)');
+ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);ctx.restore()}
 ctx.globalAlpha=eased*alphaTeks;ctx.fillStyle=tpl.typography.textColor;
 ctx.shadowOffsetY=2*scaleY;ctx.shadowBlur=12*scaleX;ctx.shadowColor='rgba(0,0,0,0.5)';
 var cy=startY;
@@ -1302,7 +1305,7 @@ try{rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:(exportRes>=1
 catch(e){rec=new MediaRecorder(stream)}
 var chunks=[];
 renderState={rec:rec,chunks:chunks,cancelled:false,raf:0,mime:mime,stream:stream};
-_mediaAktifKey='';draw(0);
+_mediaAktifKey='';draw(0.18);
 rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
 rec.onerror=function(ev){logTahap('MediaRecorder error: '+((ev&&ev.error&&ev.error.message)||'tidak diketahui'));
 var batal=renderState&&renderState.cancelled;
@@ -1352,7 +1355,13 @@ logTahap('MediaRecorder mulai ('+mime+')');
 try{rec.start(1000)}catch(e){
 renderState=null;bersihkanRender();
 $('recInfo').textContent='Pembuatan video tidak bisa dimulai di browser ini.';return}
-renderState.raf=requestAnimationFrame(anim);}
+draw(0.18);
+var praMulai=performance.now();
+(function pra(){
+if(!renderState||renderState.cancelled)return;
+draw(0.18);
+if(performance.now()-praMulai<240){renderState.raf=requestAnimationFrame(pra)}
+else{start=performance.now()-180;renderState.raf=requestAnimationFrame(anim)}})();}
 async function bagikanKe(tujuan){
 if(!hasilBlob){$('recInfo').textContent='Buat videonya dulu ya, Pak, baru bisa dibagikan ke '+tujuan+'.';return}
 var ext=hasilBlob.type.indexOf('mp4')>-1?'mp4':'webm';
