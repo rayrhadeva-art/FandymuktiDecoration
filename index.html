@@ -655,6 +655,20 @@ ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=6*scaleX;
 ctx.fillText($('wmText').value.trim(),anchorX,anchorY,maxTextWidth);
 ctx.restore()}}
 
+async function muatTemplateWcc(){
+try{
+var r=await fetch('./wcc-templates.json',{cache:'no-cache'});
+if(!r.ok)return;
+var d=await r.json();
+var sah=d&&d.canvas&&d.defaults&&Array.isArray(d.templates)&&d.templates.length&&
+d.templates.every(function(x){return x&&x.name&&Array.isArray(x.scenes)&&x.scenes.length&&x.typography});
+if(!sah)return;
+WCC_PACK=d;
+if(wccIdx>=d.templates.length)wccIdx=-1;
+renderTpls();sesuaikanWcc();
+if(!renderState&&!playing)draw(0);
+}catch(e){/* offline / file belum ada: pakai template cadangan yang tertanam */}}
+
 function renderTpls(){$('tpls').innerHTML='';
 WCC_PACK.templates.forEach(function(wt,i){var d=document.createElement('div');
 d.className='tpl'+(wccIdx===i?' on':'');
@@ -1394,7 +1408,7 @@ $('recInfo').textContent='Bagikan file tidak didukung browser ini. Video diunduh
 }catch(err){
 $('recInfo').textContent='Bagikan file tidak didukung browser ini. Pakai video yang baru diunduh, caption salin pakai tombol Salin Caption.';}}}
 var hl=$('headerLogo');if(hl)hl.src=WM_LOGO;
-muat();renderChips();renderTpls();renderList();isiMusik();infoBeban();resizeCanvas();muatFont(fontStyle);draw(0);
+muat();renderChips();renderTpls();muatTemplateWcc();renderList();isiMusik();infoBeban();resizeCanvas();muatFont(fontStyle);draw(0);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){draw(0)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){if(r.update)r.update()}).catch(function(){});
 </script>
