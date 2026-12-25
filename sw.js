@@ -1,4 +1,4 @@
-const C='fandy-mukty-wcc-fix';
+const C='fandy-mukty-wcc-editorial';
 const STATIS=['./','index.html','manifest.json','icon-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(C).then(c=>c.addAll(STATIS)));
