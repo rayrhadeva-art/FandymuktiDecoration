@@ -1,4 +1,4 @@
-const C='fandy-mukty-wcc-editorial-5';
+const C='fandy-mukty-wcc-editorial-8';
 const STATIS=['./','index.html','manifest.json','icon-512.png','wcc-templates.json'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(C).then(c=>Promise.allSettled(STATIS.map(s=>c.add(s)))));
@@ -23,7 +23,10 @@ self.addEventListener('fetch',e=>{
   const font=url.hostname==='fonts.googleapis.com'||url.hostname==='fonts.gstatic.com';
   if(!statis&&!font)return;
   e.respondWith(fetch(req).then(res=>{
-    if(res&&res.ok){const salin=res.clone();caches.open(C).then(c=>c.put(req,salin));}
+    if(res&&(res.ok||(font&&res.type==='opaque'))){
+      const salin=res.clone();
+      e.waitUntil(caches.open(C).then(c=>c.put(req,salin)));
+    }
     return res;
-  }).catch(()=>caches.match(req)));
+  }).catch(()=>caches.match(req,{ignoreSearch:statis})));
 });
