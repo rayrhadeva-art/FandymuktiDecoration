@@ -129,6 +129,11 @@ video#hasil{height:min(40vh,380px);width:auto;max-width:80vw;margin:0 auto;borde
 <label>Nama pengantin wanita</label><input type="text" id="namaW" placeholder="cth: Ayu">
 <label>Nama pengantin pria</label><input type="text" id="namaP" placeholder="cth: Rizky">
 <label>Tanggal acara</label><input type="text" id="tgl" placeholder="cth: 14 Februari 2027">
+<label>Teks babak tengah (template WCC)</label>
+<div class="chips" id="hookToggle"></div>
+<select id="hookPreset"></select>
+<input type="text" id="hookTeks" placeholder="atau ketik teks sendiri di sini">
+<p class="note">Pilih preset netral untuk video dekor, ketik bebas, atau matikan teks babak tengah. Tulisan opening dan closing tetap tampil.</p>
 <label>Gaya huruf nama (16 Google Fonts)</label>
 <p class="note"><b>Script / Kaligrafi</b></p>
 <div class="chips" id="fontScript"></div>
@@ -474,6 +479,7 @@ chips($('fmt'),Object.keys(FORMATS).map(function(k){return[k,k]}),fmt,function(v
 chips($('dur'),DURASI,durasi,function(v){durasi=v;renderChips()});
 chips($('wmPos'),[['Kanan Bawah','kanan-bawah'],['Kiri Bawah','kiri-bawah'],['Kanan Atas','kanan-atas'],['Kiri Atas','kiri-atas'],['Bawah Tengah','bawah'],['Tengah','tengah']],wmPos,function(v){wmPos=v;renderChips();draw(0)});
 chips($('wmTextToggle'),[['Aktif',true],['Nonaktif',false]],wmTextOn,function(v){wmTextOn=v;renderChips();draw(0)});
+chips($('hookToggle'),[['Teks Tengah Tampil',true],['Matikan Teks Tengah',false]],showMiddleHooks,function(v){showMiddleHooks=v;renderChips();draw(0)});
 chips($('expRes'),[['720p Cepat (720×1280)',720],['1080p Tertinggi (1080×1920)',1080]],exportRes,function(v){exportRes=v;renderChips()});
 ['script','serif','sans'].forEach(function(grup){
 var daftar=FONT_KEYS.filter(function(k){return FONTS[k].grup===grup}).map(function(k){
@@ -524,9 +530,11 @@ if(transMode==='ajaib')transSeed=Math.floor(Math.random()*999999)+1;
 var m=$('musik');if(m&&(!m.value||m.value.indexOf('bawaan-')===0))m.value=pk[7];
 $('transDur').value=transDur;$('transDurV').textContent=(transDur/10).toFixed(1).replace('.',',')+' detik';
 muatFont(fontStyle);sesuaikanBeat();renderChips();}
-var WCC_PACK={"canvas": {"width": 1080, "height": 1920, "safeZone": {"top": 220, "bottom": 320, "left": 72, "right": 72}}, "defaults": {"watermark": {"enabled": true, "mode": "text_or_logo", "text": "FANDY MUKTY • @fandymuktydekorasi", "logoUrl": "", "blendMode": "soft-light", "textBlendMode": "source-over", "opacity": 0.3, "textOpacity": 0.3, "position": "bottom-right", "scaleRatio": 0.14, "marginX": 72, "marginTop": 240, "marginBottom": 340}}, "templates": [{"id": "romantic-editorial", "name": "Romantic Editorial", "typography": {"titleFont": "Cormorant Garamond", "accentFont": "Great Vibes", "bodyFont": "Plus Jakarta Sans", "titleSizeRatio": 0.048, "accentSizeRatio": 0.056, "bodySizeRatio": 0.024, "lineHeight": 1.18, "letterSpacingEm": 0.03, "textColor": "#FFFDF9", "shadow": "0 2px 10px rgba(0, 0, 0, 0.35)"}, "decor": {"enabled": true, "style": "thin-divider", "color": "rgba(255, 253, 249, 0.65)", "widthRatio": 0.18, "strokePx": 1.5}, "scenes": [{"slot": "opening", "durationSec": 3.0, "transitionOut": "crossfade", "title": "{{coupleTitle}}", "subtitle": "{{eventDate}}", "textPosition": "center-lower", "textAnimation": "fade-up"}, {"slot": "detail", "durationSec": 2.5, "transitionOut": "soft-zoom", "title": "Detail kecil sebelum \"ya\".", "subtitle": "", "textPosition": "bottom-safe", "textAnimation": "fade"}, {"slot": "akad", "durationSec": 4.0, "transitionOut": "crossfade", "title": "Sah. Satu janji, selamanya.", "subtitle": "Momen paling hening & haru hari ini.", "textPosition": "bottom-safe", "textAnimation": "fade-up"}, {"slot": "closing", "durationSec": 3.0, "transitionOut": "none", "title": "Forever starts here", "subtitle": "{{coupleTitle}} • {{eventDate}}", "textPosition": "center", "textAnimation": "fade"}]}, {"id": "minimal-clean", "name": "Minimal Clean", "typography": {"titleFont": "Playfair Display", "accentFont": "Alex Brush", "bodyFont": "Plus Jakarta Sans", "titleSizeRatio": 0.042, "accentSizeRatio": 0.05, "bodySizeRatio": 0.022, "lineHeight": 1.22, "letterSpacingEm": 0.06, "textColor": "#FFFFFF", "shadow": "0 1px 8px rgba(0, 0, 0, 0.3)"}, "decor": {"enabled": false, "style": "none", "color": "transparent", "widthRatio": 0, "strokePx": 0}, "scenes": [{"slot": "opening", "durationSec": 2.8, "transitionOut": "slide-up", "title": "{{coupleTitle}}", "subtitle": "{{eventDate}}", "textPosition": "center", "textAnimation": "fade"}, {"slot": "candid", "durationSec": 3.2, "transitionOut": "crossfade", "title": "Pelukan hangat yang nggak mau selesai.", "subtitle": "", "textPosition": "bottom-safe", "textAnimation": "fade-up"}, {"slot": "closing", "durationSec": 2.8, "transitionOut": "none", "title": "Rangkai momen {{coupleTitle}}", "subtitle": "{{eventDate}}", "textPosition": "center", "textAnimation": "fade"}]}]};
+var WCC_PACK={"canvas": {"width": 1080, "height": 1920, "safeZone": {"top": 220, "bottom": 320, "left": 72, "right": 72}}, "defaults": {"watermark": {"enabled": true, "mode": "text_or_logo", "text": "FANDY MUKTY • @fandymuktydekorasi", "logoUrl": "", "blendMode": "soft-light", "textBlendMode": "source-over", "opacity": 0.3, "textOpacity": 0.3, "position": "bottom-right", "scaleRatio": 0.14, "marginX": 72, "marginTop": 240, "marginBottom": 340}}, "templates": [{"id": "romantic-editorial", "name": "Romantic Editorial", "typography": {"titleFont": "Cormorant Garamond", "accentFont": "Great Vibes", "bodyFont": "Plus Jakarta Sans", "titleSizeRatio": 0.048, "accentSizeRatio": 0.056, "bodySizeRatio": 0.024, "lineHeight": 1.18, "letterSpacingEm": 0.03, "textColor": "#FFFDF9", "shadow": "0 2px 10px rgba(0, 0, 0, 0.35)"}, "decor": {"enabled": true, "style": "thin-divider", "color": "rgba(255, 253, 249, 0.65)", "widthRatio": 0.18, "strokePx": 1.5}, "scenes": [{"slot": "opening", "durationSec": 3.0, "transitionOut": "crossfade", "title": "{{coupleTitle}}", "subtitle": "{{eventDate}}", "textPosition": "center-lower", "textAnimation": "fade-up", "transitionInSec": 0}, {"slot": "detail", "durationSec": 2.5, "transitionOut": "soft-zoom", "title": "{{hook}}", "subtitle": "", "textPosition": "bottom-safe", "textAnimation": "fade", "transitionInSec": 0.5}, {"slot": "akad", "durationSec": 4.0, "transitionOut": "crossfade", "title": "Sah. Satu janji, selamanya.", "subtitle": "Momen paling hening & haru hari ini.", "textPosition": "bottom-safe", "textAnimation": "fade-up", "transitionInSec": 0.5}, {"slot": "closing", "durationSec": 3.0, "transitionOut": "none", "title": "Forever starts here", "subtitle": "{{coupleTitle}} • {{eventDate}}", "textPosition": "center", "textAnimation": "fade", "transitionInSec": 0.5}], "showMiddleHooks": true, "hookPresets": ["Detail kecil sebelum \"ya\".", "Detail yang disiapkan dengan cinta", "Setiap sudut bercerita tentang mereka", "Hari yang disiapkan dengan sepenuh hati"]}, {"id": "minimal-clean", "name": "Minimal Clean", "typography": {"titleFont": "Playfair Display", "accentFont": "Alex Brush", "bodyFont": "Plus Jakarta Sans", "titleSizeRatio": 0.042, "accentSizeRatio": 0.05, "bodySizeRatio": 0.022, "lineHeight": 1.22, "letterSpacingEm": 0.06, "textColor": "#FFFFFF", "shadow": "0 1px 8px rgba(0, 0, 0, 0.3)"}, "decor": {"enabled": false, "style": "none", "color": "transparent", "widthRatio": 0, "strokePx": 0}, "scenes": [{"slot": "opening", "durationSec": 2.8, "transitionOut": "crossfade", "title": "{{coupleTitle}}", "subtitle": "{{eventDate}}", "textPosition": "center", "textAnimation": "fade", "transitionInSec": 0}, {"slot": "candid", "durationSec": 3.2, "transitionOut": "crossfade", "title": "{{hook}}", "subtitle": "", "textPosition": "bottom-safe", "textAnimation": "fade-up", "transitionInSec": 0.5, "transitionIn": "crossfade"}, {"slot": "closing", "durationSec": 2.8, "transitionOut": "none", "title": "Rangkai momen ini", "subtitle": "{{coupleTitle}} • {{eventDate}}", "textPosition": "center", "textAnimation": "fade", "transitionInSec": 0.5, "transitionIn": "crossfade"}], "showMiddleHooks": true, "hookPresets": ["Detail yang disiapkan dengan cinta", "Pelukan hangat yang nggak mau selesai.", "Setiap sudut bercerita tentang mereka", "Tawa kecil di hari besar mereka", "Hari yang disiapkan dengan sepenuh hati"]}]};
 
 var wccIdx=-1,_wccNow=null;
+var hookTeks='Detail yang disiapkan dengan cinta',showMiddleHooks=true;
+var HOOK_KNOWN=['Detail kecil sebelum "ya".','Detail yang disiapkan dengan cinta','Pelukan hangat yang nggak mau selesai.','Setiap sudut bercerita tentang mereka','Tawa kecil di hari besar mereka','Hari yang disiapkan dengan sepenuh hati'];
 function jadwalWcc(){
 var tpl=WCC_PACK.templates[wccIdx];if(!tpl||!items.length)return[];
 var sc=tpl.scenes,n=items.length,counts=sc.map(function(){return 0});
@@ -554,12 +562,23 @@ items[o.item].trans=peta[prev.transitionOut]||'dissolve'}
 else items[o.item].trans='dissolve'});
 var el=$('paketInfo');
 if(el)el.textContent='Template '+WCC_PACK.templates[wccIdx].name+': '+items.length+' media dibagi '+WCC_PACK.templates[wccIdx].scenes.length+' babak, total '+String(durasi).replace('.',',')+' detik. Teks babak hanya di foto pembuka babak.'}
+function isiHookPreset(){
+var tpl=WCC_PACK.templates[wccIdx];
+var daftar=(tpl&&tpl.hookPresets&&tpl.hookPresets.length)?tpl.hookPresets:HOOK_KNOWN;
+if(daftar.indexOf(hookTeks)<0&&HOOK_KNOWN.indexOf(hookTeks)>-1)hookTeks=daftar[0];
+var sel=$('hookPreset');if(!sel)return;
+sel.innerHTML='';
+daftar.forEach(function(h){var o=document.createElement('option');o.value=h;o.textContent=h;sel.appendChild(o)});
+var bebas=document.createElement('option');bebas.value='__bebas';bebas.textContent='Ketik bebas di bawah';sel.appendChild(bebas);
+sel.value=daftar.indexOf(hookTeks)>-1?hookTeks:'__bebas';
+$('hookTeks').value=hookTeks}
 function pakaiWcc(i){
 wccIdx=i;beatAktif=false;kenBurns='auto';transMode='default';transDur=5;
 var td=$('transDur');if(td){td.value=5;$('transDurV').textContent='0,5 detik'}
 $('wmOp').value=30;$('wmOpV').textContent=30;wmPos='kanan-bawah';wmTextOn=true;
 ['cormorant','greatvibes','jakarta','playfair','alexbrush'].forEach(function(k){muatFont(k)});
-sesuaikanWcc();renderChips()}
+if(WCC_PACK.templates[i])showMiddleHooks=WCC_PACK.templates[i].showMiddleHooks!==false;
+isiHookPreset();sesuaikanWcc();renderChips()}
 function wrapLinesWcc(ctx,text,maxW){
 var words=text.trim().split(/\s+/).filter(Boolean);if(!words.length)return[];
 var lines=[],cur=words[0];
@@ -578,11 +597,14 @@ var safe={top:220*scaleY,bottom:320*scaleY,left:72*scaleX,right:72*scaleX};
 var maxTextWidth=Math.max(120,W-safe.left-safe.right);
 var elapsed=t-_wccNow.sceneMulai;
 var batasTeks=_wccNow.durPertama<1.5?2.35:_wccNow.durPertama;
-var tampilTeks=elapsed<batasTeks;
+var tahanTeks=scene.slot==='opening'?0:(scene.transitionInSec!=null?scene.transitionInSec:transDur/10);
+var elapsedTeks=elapsed-tahanTeks;
+var babakTengah=scene.slot!=='opening'&&scene.slot!=='closing';
+var tampilTeks=elapsedTeks>=0&&elapsed<batasTeks&&!(babakTengah&&!showMiddleHooks);
 var alphaTeks=1;
 if(batasTeks-elapsed<0.35)alphaTeks=Math.max(0,(batasTeks-elapsed)/0.35);
 if(tampilTeks){
-var animP=Math.min(1,Math.max(0,elapsed/0.45));
+var animP=Math.min(1,Math.max(0,elapsedTeks/0.45));
 var eased=1-Math.pow(1-animP,3);
 var slideY=scene.textAnimation==='fade-up'?(1-eased)*(24*scaleY):0;
 var aksen=scene.slot==='opening'||scene.slot==='closing';
@@ -592,7 +614,7 @@ var titlePx=W*(aksen?tpl.typography.accentSizeRatio:tpl.typography.titleSizeRati
 if(tumpuk)titlePx=W*0.064;
 var bodyPx=W*tpl.typography.bodySizeRatio;
 var titleLH=titlePx*(aksen?1.32:tpl.typography.lineHeight),bodyLH=bodyPx*1.35;
-var titleText=scene.title.replace(/\{\{coupleTitle\}\}/g,vars.coupleTitle).replace(/\{\{eventDate\}\}/g,vars.eventDate);
+var titleText=scene.title.replace(/\{\{hook\}\}/g,hookTeks).replace(/\{\{coupleTitle\}\}/g,vars.coupleTitle).replace(/\{\{eventDate\}\}/g,vars.eventDate);
 var subText=scene.subtitle.replace(/\{\{coupleTitle\}\}/g,nama.toUpperCase()).replace(/\{\{eventDate\}\}/g,vars.eventDate.toUpperCase());
 ctx.save();ctx.textAlign='center';ctx.textBaseline='top';
 ctx.font=(aksen?'400 ':'600 ')+titlePx+'px "'+titleFont+'", '+(aksen?'cursive,Georgia,serif':'Georgia,serif');
@@ -613,9 +635,15 @@ var startY=safe.top+(usable-totalH)*0.5;
 if(scene.textPosition==='center-lower')startY=safe.top+(usable-totalH)*0.68;
 else if(scene.textPosition==='bottom-safe')startY=H-safe.bottom-totalH-96*scaleY;
 startY+=slideY;
-if(aksen){ctx.save();var rg=ctx.createRadialGradient(W/2,startY+totalH/2,10,W/2,startY+totalH/2,W*0.66);
-rg.addColorStop(0,'rgba(0,0,0,'+(0.30*eased*alphaTeks)+')');rg.addColorStop(1,'rgba(0,0,0,0)');
-ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);ctx.restore()}
+if(aksen){ctx.save();ctx.shadowBlur=0;
+var blockCenterY=startY+totalH/2,radius=totalH*0.95+80*scaleY;
+var grad=ctx.createLinearGradient(0,blockCenterY-radius,0,blockCenterY+radius);
+grad.addColorStop(0,'rgba(0,0,0,0)');
+grad.addColorStop(0.5,'rgba(0,0,0,'+(0.42*eased*alphaTeks)+')');
+grad.addColorStop(1,'rgba(0,0,0,0)');
+ctx.fillStyle=grad;
+ctx.fillRect(0,Math.max(0,blockCenterY-radius),W,radius*2);
+ctx.restore()}
 ctx.globalAlpha=eased*alphaTeks;ctx.fillStyle=tpl.typography.textColor;
 ctx.shadowOffsetY=2*scaleY;ctx.shadowBlur=12*scaleX;ctx.shadowColor='rgba(0,0,0,0.5)';
 var cy=startY;
@@ -651,7 +679,7 @@ var wmPx=Math.max(minWmPx,W*wm.scaleRatio*0.13);
 ctx.font='500 '+wmPx+'px "'+tpl.typography.bodyFont+'", system-ui, sans-serif';
 ctx.fillStyle='#FFFFFF';ctx.textAlign=isRight?'right':'left';
 ctx.textBaseline=isBottom?'bottom':'top';
-ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=6*scaleX;
+ctx.shadowOffsetX=0;ctx.shadowOffsetY=1*scaleY;ctx.shadowBlur=6*scaleX;ctx.shadowColor='rgba(0,0,0,0.55)';
 ctx.fillText($('wmText').value.trim(),anchorX,anchorY,maxTextWidth);
 ctx.restore()}}
 
@@ -665,7 +693,8 @@ d.templates.every(function(x){return x&&x.name&&Array.isArray(x.scenes)&&x.scene
 if(!sah)return;
 WCC_PACK=d;
 if(wccIdx>=d.templates.length)wccIdx=-1;
-renderTpls();sesuaikanWcc();
+renderTpls();if(wccIdx>-1&&WCC_PACK.templates[wccIdx])showMiddleHooks=WCC_PACK.templates[wccIdx].showMiddleHooks!==false;
+isiHookPreset();sesuaikanWcc();renderChips();
 if(!renderState&&!playing)draw(0);
 }catch(e){/* offline / file belum ada: pakai template cadangan yang tertanam */}}
 
@@ -798,6 +827,7 @@ else if(kenBurns==='zoomin'){zoom=1.02+local*.12;panx=0;pany=0}
 else if(kenBurns==='zoomout'){zoom=1.14-local*.12;panx=0;pany=0}
 else if(kenBurns==='geserkiri'){zoom=1.12;panx=(.5-local)*46;pany=0}
 else if(kenBurns==='geserkanan'){zoom=1.12;panx=(local-.5)*46;pany=0}}
+if(it.kind==='video'){zoom=1.02;panx=0;pany=0}
 zoom*=zoomMul||1;
 var src=it.kind==='foto'?((renderState&&it._exp)?it._exp:it.img)
 :((it.vid&&it.vid.videoWidth)?it.vid:(it._poster||it.vid));
@@ -1144,6 +1174,11 @@ function loop(ts){if(!playing||renderState)return;var t=((ts-t0)/1000)%durasi;dr
 function togglePlay(){playing=!playing;$('playBtn').textContent=playing?'⏸ Jeda Pratinjau':'▶ Putar Pratinjau';
 if(playing){t0=performance.now();requestAnimationFrame(loop);playMusic()}else{stopMusic();items.forEach(function(it){if(it.vid)it.vid.pause()})}}
 ['namaW','namaP','tgl','kontak','wmText'].forEach(function(id){$(id).addEventListener('input',function(){draw(0)})});
+$('hookPreset').addEventListener('change',function(){
+if(this.value!=='__bebas'){hookTeks=this.value;$('hookTeks').value=hookTeks;draw(0)}
+else $('hookTeks').focus()});
+$('hookTeks').addEventListener('input',function(){hookTeks=this.value;
+var sel=$('hookPreset');sel.value=[].some.call(sel.options,function(o){return o.value===hookTeks})?hookTeks:'__bebas';draw(0)});
 $('fontSize').oninput=function(e){$('fontSizeV').textContent=e.target.value;draw(0)};
 $('capSize').oninput=function(e){$('capSizeV').textContent=e.target.value;draw(0)};
 $('transDur').oninput=function(e){transDur=+e.target.value;$('transDurV').textContent=(transDur/10).toFixed(1).replace('.',',')+' detik';draw(0)};
@@ -1180,11 +1215,12 @@ function stopMusic(){if(melTimer)clearInterval(melTimer);melTimer=null;audioEl.p
 function buatCaption(){var nama=[$('namaW').value,$('namaP').value].filter(Boolean).join(' & ')||'pasangan berbahagia';
 $('caption').value='✨ The Wedding of '+nama+' ✨\n'+($('tgl').value?'📅 '+$('tgl').value+'\n':'')+'Dekorasi impian, detail yang bicara. Terima kasih sudah mempercayakan hari bahagianya kepada Fandy Mukty Wedding Planner 💛\n'+($('kontak').value?'📲 '+$('kontak').value+'\n':'')+'\n#FandyMukty #WeddingPlanner #DekorasiPernikahan #WeddingDecoration #WOIndonesia #PernikahanImpian #DekorBandung #WeddingContentCreator'}
 function salinCaption(){navigator.clipboard&&navigator.clipboard.writeText($('caption').value);$('capInfo').textContent='✓ Caption tersalin, tinggal tempel di Instagram/TikTok.'}
-function simpan(){var d={};['namaW','namaP','tgl','kontak','wmText'].forEach(function(id){d[id]=$(id).value});d.wmTextOn=wmTextOn;d.exportRes=exportRes;
+function simpan(){var d={};['namaW','namaP','tgl','kontak','wmText'].forEach(function(id){d[id]=$(id).value});d.wmTextOn=wmTextOn;d.exportRes=exportRes;d.hookTeks=hookTeks;d.showMiddleHooks=showMiddleHooks;
 d.tpl=tpl;d.fmt=fmt;d.durasi=durasi;d.wmSize=$('wmSize').value;d.wmOp=$('wmOp').value;d.fontStyle=fontStyle;d.textPos=textPos;d.textColor=textColor;d.wmPos=wmPos;d.fontSize=$('fontSize').value;d.capSize=$('capSize').value;d.transMode=transMode;d.transDur=transDur;d.transSeed=transSeed;d.kenBurns=kenBurns;d.textStyle=textStyle;d.letterSpace=letterSpace;d.lineSpace=lineSpace;d.logoHapus=logoHapus;d.logoTol=logoTol;
 try{localStorage.setItem('fandy',JSON.stringify(d));idbSimpanWatermark();$('simpanInfo').textContent='✓ Pengaturan tersimpan di HP ini.'}catch(e){$('simpanInfo').textContent='Tidak bisa menyimpan di browser ini.'}}
 function muat(){idbMuatWatermark();try{var d=JSON.parse(localStorage.getItem('fandy')||'{}');
 ['namaW','namaP','tgl','kontak','wmText'].forEach(function(id){if(d[id]!=null)$(id).value=d[id]});if(d.wmTextOn!=null)wmTextOn=d.wmTextOn;if(d.exportRes)exportRes=d.exportRes;
+if(d.hookTeks!=null)hookTeks=d.hookTeks;if(d.showMiddleHooks!=null)showMiddleHooks=!!d.showMiddleHooks;
 if(d.tpl!=null)tpl=d.tpl;if(d.fmt)fmt=d.fmt;if(d.durasi)durasi=d.durasi;
 if(d.wmSize){$('wmSize').value=d.wmSize;$('wmSizeV').textContent=d.wmSize}
 if(d.wmOp){$('wmOp').value=d.wmOp;$('wmOpV').textContent=d.wmOp}
@@ -1408,7 +1444,7 @@ $('recInfo').textContent='Bagikan file tidak didukung browser ini. Video diunduh
 }catch(err){
 $('recInfo').textContent='Bagikan file tidak didukung browser ini. Pakai video yang baru diunduh, caption salin pakai tombol Salin Caption.';}}}
 var hl=$('headerLogo');if(hl)hl.src=WM_LOGO;
-muat();renderChips();renderTpls();muatTemplateWcc();renderList();isiMusik();infoBeban();resizeCanvas();muatFont(fontStyle);draw(0);
+muat();renderChips();renderTpls();isiHookPreset();muatTemplateWcc();renderList();isiMusik();infoBeban();resizeCanvas();muatFont(fontStyle);draw(0);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){draw(0)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){if(r.update)r.update()}).catch(function(){});
 </script>
