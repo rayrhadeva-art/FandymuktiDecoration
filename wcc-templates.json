@@ -1,5 +1,7 @@
 {
+  "schemaVersion": "2.0",
   "canvas": {
+    "aspectRatio": "9:16",
     "width": 1080,
     "height": 1920,
     "safeZone": {
@@ -10,6 +12,14 @@
     }
   },
   "defaults": {
+    "coupleTitle": "[Nama Pengantin]",
+    "eventDate": "[Tanggal Acara]",
+    "hookMode": "dekor",
+    "defaultTransition": {
+      "type": "crossfade",
+      "durationMs": 500,
+      "easing": "ease-in-out"
+    },
     "watermark": {
       "enabled": true,
       "mode": "text_or_logo",
@@ -26,10 +36,86 @@
       "marginBottom": 340
     }
   },
+  "symbols": {
+    "diamond-rule": {
+      "viewBox": [
+        0,
+        0,
+        120,
+        20
+      ],
+      "path": "M0 10 H52 M60 3 L67 10 L60 17 L53 10 Z M68 10 H120",
+      "mode": "stroke"
+    },
+    "botanical-sprig": {
+      "viewBox": [
+        0,
+        0,
+        120,
+        28
+      ],
+      "path": "M8 14 H50 M70 14 H112 M60 14 C56 6, 48 6, 52 14 C48 22, 56 22, 60 14 Z M60 14 C64 6, 72 6, 68 14 C72 22, 64 22, 60 14 Z",
+      "mode": "stroke"
+    },
+    "rings-interlock": {
+      "viewBox": [
+        0,
+        0,
+        48,
+        28
+      ],
+      "path": "M18 14 m-9 0 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M30 14 m-9 0 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0",
+      "mode": "stroke"
+    },
+    "four-point-spark": {
+      "viewBox": [
+        0,
+        0,
+        28,
+        28
+      ],
+      "path": "M14 2 L16.8 11.2 L26 14 L16.8 16.8 L14 26 L11.2 16.8 L2 14 L11.2 11.2 Z",
+      "mode": "fill"
+    },
+    "corner-bracket": {
+      "viewBox": [
+        0,
+        0,
+        26,
+        26
+      ],
+      "path": "M2 24 V2 H24",
+      "mode": "stroke"
+    },
+    "minimal-dot": {
+      "viewBox": [
+        0,
+        0,
+        60,
+        12
+      ],
+      "path": "M0 6 H24 M30 6 m-2.2 0 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M36 6 H60",
+      "mode": "stroke"
+    }
+  },
   "templates": [
     {
       "id": "romantic-editorial",
       "name": "Romantic Editorial",
+      "preview": {
+        "palette": [
+          "#241C16",
+          "#6E5540",
+          "#F6EFE4"
+        ],
+        "badges": [
+          "❦",
+          "◇",
+          "9:16",
+          "12.5s"
+        ],
+        "thumbnailSvg": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20180%20320%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%233A2C22%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2318120E%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27180%27%20height%3D%27320%27%20fill%3D%27url%28%23g%29%27%2F%3E%3Crect%20x%3D%2714%27%20y%3D%2728%27%20width%3D%27152%27%20height%3D%27250%27%20fill%3D%27none%27%20stroke%3D%27%23E9D8B8%27%20stroke-opacity%3D%27.45%27%2F%3E%3Cpath%20d%3D%27M54%20162%20H84%20M90%20157%20L95%20162%20L90%20167%20L85%20162%20Z%20M96%20162%20H126%27%20fill%3D%27none%27%20stroke%3D%27%23FFFDF9%27%20stroke-opacity%3D%27.8%27%2F%3E%3Ctext%20x%3D%2790%27%20y%3D%27146%27%20fill%3D%27%23FFFDF9%27%20font-family%3D%27Georgia%2Cserif%27%20font-style%3D%27italic%27%20font-size%3D%2718%27%20text-anchor%3D%27middle%27%3ERaka%20%26amp%3B%20Naya%3C%2Ftext%3E%3Ctext%20x%3D%2790%27%20y%3D%27182%27%20fill%3D%27%23E9D8B8%27%20font-family%3D%27sans-serif%27%20font-size%3D%278%27%20letter-spacing%3D%271.4%27%20text-anchor%3D%27middle%27%3E23%20.%2001%20.%202027%3C%2Ftext%3E%3C%2Fsvg%3E"
+      },
       "typography": {
         "titleFont": "Cormorant Garamond",
         "accentFont": "Great Vibes",
@@ -44,15 +130,67 @@
       },
       "decor": {
         "enabled": true,
-        "style": "thin-divider",
-        "color": "rgba(255, 253, 249, 0.65)",
-        "widthRatio": 0.18,
-        "strokePx": 1.5
+        "style": "symbol-divider",
+        "symbol": "diamond-rule",
+        "color": "rgba(255, 253, 249, 0.78)",
+        "widthRatio": 0.24,
+        "strokePx": 1.6
+      },
+      "elements": [
+        {
+          "id": "frame-corners",
+          "symbol": "corner-bracket",
+          "slots": [
+            "opening",
+            "closing"
+          ],
+          "placement": "safe-corners",
+          "widthRatio": 0.055,
+          "color": "rgba(245, 226, 188, 0.52)",
+          "strokePx": 1.5,
+          "opacity": 0.85
+        },
+        {
+          "id": "closing-rings",
+          "symbol": "rings-interlock",
+          "slots": [
+            "closing"
+          ],
+          "placement": "above-title",
+          "widthRatio": 0.085,
+          "color": "rgba(255, 253, 249, 0.82)",
+          "strokePx": 1.6,
+          "opacity": 0.9
+        }
+      ],
+      "showMiddleHooks": true,
+      "hookSets": {
+        "dekor": [
+          {
+            "title": "Detail yang disiapkan dengan cinta",
+            "subtitle": "Setiap sudut dirangkai untuk hari istimewa."
+          },
+          {
+            "title": "Ruang yang siap menyambut bahagia",
+            "subtitle": ""
+          }
+        ],
+        "momen": [
+          {
+            "title": "Detail kecil sebelum \"ya\".",
+            "subtitle": ""
+          },
+          {
+            "title": "Sah. Satu janji, selamanya.",
+            "subtitle": "Momen paling hening & haru hari ini."
+          }
+        ]
       },
       "scenes": [
         {
           "slot": "opening",
           "durationSec": 3.0,
+          "transitionInSec": 0,
           "transitionOut": "crossfade",
           "title": "{{coupleTitle}}",
           "subtitle": "{{eventDate}}",
@@ -62,24 +200,27 @@
         {
           "slot": "detail",
           "durationSec": 2.5,
-          "transitionOut": "soft-zoom",
-          "title": "Detail kecil sebelum \"ya\".",
-          "subtitle": "",
+          "transitionInSec": 0.5,
+          "transitionOut": "crossfade",
+          "title": "{{hook}}",
+          "subtitle": "{{hookSub}}",
           "textPosition": "bottom-safe",
           "textAnimation": "fade"
         },
         {
           "slot": "akad",
           "durationSec": 4.0,
+          "transitionInSec": 0.5,
           "transitionOut": "crossfade",
-          "title": "Sah. Satu janji, selamanya.",
-          "subtitle": "Momen paling hening & haru hari ini.",
+          "title": "{{hook}}",
+          "subtitle": "{{hookSub}}",
           "textPosition": "bottom-safe",
           "textAnimation": "fade-up"
         },
         {
           "slot": "closing",
           "durationSec": 3.0,
+          "transitionInSec": 0.5,
           "transitionOut": "none",
           "title": "Forever starts here",
           "subtitle": "{{coupleTitle}} • {{eventDate}}",
@@ -91,6 +232,20 @@
     {
       "id": "minimal-clean",
       "name": "Minimal Clean",
+      "preview": {
+        "palette": [
+          "#191A1C",
+          "#3B3D42",
+          "#FFFFFF"
+        ],
+        "badges": [
+          "·",
+          "✦",
+          "9:16",
+          "8.8s"
+        ],
+        "thumbnailSvg": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20180%20320%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%232D2F34%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23121315%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27180%27%20height%3D%27320%27%20fill%3D%27url%28%23g%29%27%2F%3E%3Cpath%20d%3D%27M90%20120%20L92.5%20127.5%20L100%20130%20L92.5%20132.5%20L90%20140%20L87.5%20132.5%20L80%20130%20L87.5%20127.5%20Z%27%20fill%3D%27%23FFFFFF%27%20fill-opacity%3D%27.85%27%2F%3E%3Ctext%20x%3D%2790%27%20y%3D%27162%27%20fill%3D%27%23FFFFFF%27%20font-family%3D%27Georgia%2Cserif%27%20font-style%3D%27italic%27%20font-size%3D%2717%27%20text-anchor%3D%27middle%27%3ERaka%20%26amp%3B%20Naya%3C%2Ftext%3E%3Cpath%20d%3D%27M62%20174%20H86%20M90%20174%20m-1.6%200%20a1.6%201.6%200%201%200%203.2%200%20a1.6%201.6%200%201%200%20-3.2%200%20M94%20174%20H118%27%20stroke%3D%27%23FFFFFF%27%20stroke-opacity%3D%27.65%27%20fill%3D%27none%27%2F%3E%3Ctext%20x%3D%2790%27%20y%3D%27190%27%20fill%3D%27%23D5D7DC%27%20font-family%3D%27sans-serif%27%20font-size%3D%277.5%27%20letter-spacing%3D%271.5%27%20text-anchor%3D%27middle%27%3E23%20.%2001%20.%202027%3C%2Ftext%3E%3C%2Fsvg%3E"
+      },
       "typography": {
         "titleFont": "Playfair Display",
         "accentFont": "Alex Brush",
@@ -101,20 +256,60 @@
         "lineHeight": 1.22,
         "letterSpacingEm": 0.06,
         "textColor": "#FFFFFF",
-        "shadow": "0 1px 8px rgba(0, 0, 0, 0.3)"
+        "shadow": "0 1px 8px rgba(0, 0, 0, 0.35)"
       },
       "decor": {
-        "enabled": false,
-        "style": "none",
-        "color": "transparent",
-        "widthRatio": 0,
-        "strokePx": 0
+        "enabled": true,
+        "style": "symbol-divider",
+        "symbol": "minimal-dot",
+        "color": "rgba(255, 255, 255, 0.65)",
+        "widthRatio": 0.14,
+        "strokePx": 1.4
+      },
+      "elements": [
+        {
+          "id": "opening-spark",
+          "symbol": "four-point-spark",
+          "slots": [
+            "opening",
+            "closing"
+          ],
+          "placement": "above-title",
+          "widthRatio": 0.036,
+          "color": "rgba(255, 255, 255, 0.85)",
+          "strokePx": 0,
+          "opacity": 0.9
+        }
+      ],
+      "showMiddleHooks": true,
+      "hookSets": {
+        "dekor": [
+          {
+            "title": "Detail yang disiapkan dengan cinta",
+            "subtitle": ""
+          },
+          {
+            "title": "Setiap sudut bercerita tentang mereka",
+            "subtitle": ""
+          }
+        ],
+        "momen": [
+          {
+            "title": "Pelukan hangat yang nggak mau selesai.",
+            "subtitle": ""
+          },
+          {
+            "title": "Tawa kecil di hari besar mereka",
+            "subtitle": ""
+          }
+        ]
       },
       "scenes": [
         {
           "slot": "opening",
           "durationSec": 2.8,
-          "transitionOut": "slide-up",
+          "transitionInSec": 0,
+          "transitionOut": "crossfade",
           "title": "{{coupleTitle}}",
           "subtitle": "{{eventDate}}",
           "textPosition": "center",
@@ -123,18 +318,120 @@
         {
           "slot": "candid",
           "durationSec": 3.2,
+          "transitionInSec": 0.5,
           "transitionOut": "crossfade",
-          "title": "Pelukan hangat yang nggak mau selesai.",
-          "subtitle": "",
+          "title": "{{hook}}",
+          "subtitle": "{{hookSub}}",
           "textPosition": "bottom-safe",
           "textAnimation": "fade-up"
         },
         {
           "slot": "closing",
           "durationSec": 2.8,
+          "transitionInSec": 0.5,
           "transitionOut": "none",
-          "title": "Rangkai momen {{coupleTitle}}",
+          "title": "Rangkai momen ini",
+          "subtitle": "{{coupleTitle}} • {{eventDate}}",
+          "textPosition": "center",
+          "textAnimation": "fade"
+        }
+      ]
+    },
+    {
+      "id": "garden-botanical",
+      "name": "Garden Botanical",
+      "preview": {
+        "palette": [
+          "#1C2820",
+          "#4A6150",
+          "#F3F5EF"
+        ],
+        "badges": [
+          "🌿",
+          "◎",
+          "9:16",
+          "10.0s"
+        ],
+        "thumbnailSvg": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20180%20320%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%232A3B2E%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23141D16%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%27180%27%20height%3D%27320%27%20fill%3D%27url%28%23g%29%27%2F%3E%3Cpath%20d%3D%27M38%20168%20H74%20M106%20168%20H142%20M90%20168%20C84%20154%2070%20154%2076%20168%20C70%20182%2084%20182%2090%20168%20Z%20M90%20168%20C96%20154%20110%20154%20104%20168%20C110%20182%2096%20182%2090%20168%20Z%27%20fill%3D%27none%27%20stroke%3D%27%23D6E8D6%27%20stroke-opacity%3D%27.85%27%2F%3E%3Ctext%20x%3D%2790%27%20y%3D%27148%27%20fill%3D%27%23F4F7F1%27%20font-family%3D%27Georgia%2Cserif%27%20font-style%3D%27italic%27%20font-size%3D%2718%27%20text-anchor%3D%27middle%27%3ERaka%20%26amp%3B%20Naya%3C%2Ftext%3E%3Ctext%20x%3D%2790%27%20y%3D%27192%27%20fill%3D%27%23C9D8C9%27%20font-family%3D%27sans-serif%27%20font-size%3D%278%27%20letter-spacing%3D%271.4%27%20text-anchor%3D%27middle%27%3E23%20.%2001%20.%202027%3C%2Ftext%3E%3C%2Fsvg%3E"
+      },
+      "typography": {
+        "titleFont": "Cormorant Garamond",
+        "accentFont": "Great Vibes",
+        "bodyFont": "Plus Jakarta Sans",
+        "titleSizeRatio": 0.046,
+        "accentSizeRatio": 0.055,
+        "bodySizeRatio": 0.023,
+        "lineHeight": 1.2,
+        "letterSpacingEm": 0.04,
+        "textColor": "#F4F7F1",
+        "shadow": "0 2px 10px rgba(0, 0, 0, 0.36)"
+      },
+      "decor": {
+        "enabled": true,
+        "style": "symbol-divider",
+        "symbol": "botanical-sprig",
+        "color": "rgba(214, 232, 214, 0.82)",
+        "widthRatio": 0.26,
+        "strokePx": 1.6
+      },
+      "elements": [
+        {
+          "id": "garden-corners",
+          "symbol": "corner-bracket",
+          "slots": [
+            "opening",
+            "closing"
+          ],
+          "placement": "safe-corners",
+          "widthRatio": 0.05,
+          "color": "rgba(214, 232, 214, 0.48)",
+          "strokePx": 1.4,
+          "opacity": 0.8
+        }
+      ],
+      "showMiddleHooks": true,
+      "hookSets": {
+        "dekor": [
+          {
+            "title": "Rangkaian bunga di hari bahagia",
+            "subtitle": "Detail yang disiapkan dengan cinta."
+          }
+        ],
+        "momen": [
+          {
+            "title": "Langkah tenang menuju awal baru",
+            "subtitle": ""
+          }
+        ]
+      },
+      "scenes": [
+        {
+          "slot": "opening",
+          "durationSec": 3.0,
+          "transitionInSec": 0,
+          "transitionOut": "crossfade",
+          "title": "{{coupleTitle}}",
           "subtitle": "{{eventDate}}",
+          "textPosition": "center-lower",
+          "textAnimation": "fade-up"
+        },
+        {
+          "slot": "detail",
+          "durationSec": 4.0,
+          "transitionInSec": 0.5,
+          "transitionOut": "crossfade",
+          "title": "{{hook}}",
+          "subtitle": "{{hookSub}}",
+          "textPosition": "bottom-safe",
+          "textAnimation": "fade-up"
+        },
+        {
+          "slot": "closing",
+          "durationSec": 3.0,
+          "transitionInSec": 0.5,
+          "transitionOut": "none",
+          "title": "Forever starts here",
+          "subtitle": "{{coupleTitle}} • {{eventDate}}",
           "textPosition": "center",
           "textAnimation": "fade"
         }
