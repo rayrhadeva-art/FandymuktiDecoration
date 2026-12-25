@@ -1,7 +1,7 @@
-const C='fandy-mukty-wcc-editorial-3';
-const STATIS=['./','index.html','manifest.json','icon-512.png'];
+const C='fandy-mukty-wcc-editorial-4';
+const STATIS=['./','index.html','manifest.json','icon-512.png','wcc-templates.json'];
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(C).then(c=>c.addAll(STATIS)));
+  e.waitUntil(caches.open(C).then(c=>Promise.allSettled(STATIS.map(s=>c.add(s)))));
   self.skipWaiting();
 });
 self.addEventListener('activate',e=>{
@@ -18,7 +18,8 @@ self.addEventListener('fetch',e=>{
     url.pathname.endsWith('/')||
     url.pathname.endsWith('/index.html')||
     url.pathname.endsWith('/manifest.json')||
-    url.pathname.endsWith('/icon-512.png'));
+    url.pathname.endsWith('/icon-512.png')||
+    url.pathname.endsWith('/wcc-templates.json'));
   const font=url.hostname==='fonts.googleapis.com'||url.hostname==='fonts.gstatic.com';
   if(!statis&&!font)return;
   e.respondWith(fetch(req).then(res=>{
