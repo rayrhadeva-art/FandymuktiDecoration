@@ -1,0 +1,144 @@
+{
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "safeZone": {
+      "top": 220,
+      "bottom": 320,
+      "left": 72,
+      "right": 72
+    }
+  },
+  "defaults": {
+    "watermark": {
+      "enabled": true,
+      "mode": "text_or_logo",
+      "text": "FANDY MUKTY • @fandymuktydekorasi",
+      "logoUrl": "",
+      "blendMode": "soft-light",
+      "textBlendMode": "source-over",
+      "opacity": 0.3,
+      "textOpacity": 0.3,
+      "position": "bottom-right",
+      "scaleRatio": 0.14,
+      "marginX": 72,
+      "marginTop": 240,
+      "marginBottom": 340
+    }
+  },
+  "templates": [
+    {
+      "id": "romantic-editorial",
+      "name": "Romantic Editorial",
+      "typography": {
+        "titleFont": "Cormorant Garamond",
+        "accentFont": "Great Vibes",
+        "bodyFont": "Plus Jakarta Sans",
+        "titleSizeRatio": 0.048,
+        "accentSizeRatio": 0.056,
+        "bodySizeRatio": 0.024,
+        "lineHeight": 1.18,
+        "letterSpacingEm": 0.03,
+        "textColor": "#FFFDF9",
+        "shadow": "0 2px 10px rgba(0, 0, 0, 0.35)"
+      },
+      "decor": {
+        "enabled": true,
+        "style": "thin-divider",
+        "color": "rgba(255, 253, 249, 0.65)",
+        "widthRatio": 0.18,
+        "strokePx": 1.5
+      },
+      "scenes": [
+        {
+          "slot": "opening",
+          "durationSec": 3.0,
+          "transitionOut": "crossfade",
+          "title": "{{coupleTitle}}",
+          "subtitle": "{{eventDate}}",
+          "textPosition": "center-lower",
+          "textAnimation": "fade-up"
+        },
+        {
+          "slot": "detail",
+          "durationSec": 2.5,
+          "transitionOut": "soft-zoom",
+          "title": "Detail kecil sebelum \"ya\".",
+          "subtitle": "",
+          "textPosition": "bottom-safe",
+          "textAnimation": "fade"
+        },
+        {
+          "slot": "akad",
+          "durationSec": 4.0,
+          "transitionOut": "crossfade",
+          "title": "Sah. Satu janji, selamanya.",
+          "subtitle": "Momen paling hening & haru hari ini.",
+          "textPosition": "bottom-safe",
+          "textAnimation": "fade-up"
+        },
+        {
+          "slot": "closing",
+          "durationSec": 3.0,
+          "transitionOut": "none",
+          "title": "Forever starts here",
+          "subtitle": "{{coupleTitle}} • {{eventDate}}",
+          "textPosition": "center",
+          "textAnimation": "fade"
+        }
+      ]
+    },
+    {
+      "id": "minimal-clean",
+      "name": "Minimal Clean",
+      "typography": {
+        "titleFont": "Playfair Display",
+        "accentFont": "Alex Brush",
+        "bodyFont": "Plus Jakarta Sans",
+        "titleSizeRatio": 0.042,
+        "accentSizeRatio": 0.05,
+        "bodySizeRatio": 0.022,
+        "lineHeight": 1.22,
+        "letterSpacingEm": 0.06,
+        "textColor": "#FFFFFF",
+        "shadow": "0 1px 8px rgba(0, 0, 0, 0.3)"
+      },
+      "decor": {
+        "enabled": false,
+        "style": "none",
+        "color": "transparent",
+        "widthRatio": 0,
+        "strokePx": 0
+      },
+      "scenes": [
+        {
+          "slot": "opening",
+          "durationSec": 2.8,
+          "transitionOut": "slide-up",
+          "title": "{{coupleTitle}}",
+          "subtitle": "{{eventDate}}",
+          "textPosition": "center",
+          "textAnimation": "fade"
+        },
+        {
+          "slot": "candid",
+          "durationSec": 3.2,
+          "transitionOut": "crossfade",
+          "title": "Pelukan hangat yang nggak mau selesai.",
+          "subtitle": "",
+          "textPosition": "bottom-safe",
+          "textAnimation": "fade-up"
+        },
+        {
+          "slot": "closing",
+          "durationSec": 2.8,
+          "transitionOut": "none",
+          "title": "Rangkai momen {{coupleTitle}}",
+          "subtitle": "{{eventDate}}",
+          "textPosition": "center",
+          "textAnimation": "fade"
+        }
+      ]
+    }
+  ]
+}
