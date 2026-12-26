@@ -10,12 +10,14 @@
     :root {
       --bg: #0e0e11;
       --card: #18181d;
+      --card-2: #121216;
       --border: #2a2a32;
       --gold: #f0d48a;
       --gold-dim: #bfa15a;
       --text: #f5f5f7;
       --muted: #9898a6;
       --danger: #e05252;
+      --ok: #52c48a;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -23,203 +25,168 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 84px;
+      padding-bottom: 88px;
     }
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(14,14,17,0.92);
+      background: rgba(14,14,17,0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
-    header h1 { font-size: 16px; color: var(--gold); letter-spacing: 0.4px; }
+    .brand-hdr { display: flex; align-items: center; gap: 8px; }
+    .brand-chip {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: #232018; border: 1px solid #5a4b26;
+      color: var(--gold); font-size: 11px; font-weight: 700;
+      display: grid; place-items: center; overflow: hidden;
+    }
+    .brand-chip img { width: 100%; height: 100%; object-fit: contain; }
+    header h1 { font-size: 15px; color: var(--gold); letter-spacing: 0.3px; }
     .badge {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: #232018;
-      color: var(--gold);
-      border: 1px solid #4a3f22;
+      font-size: 11px; padding: 3px 8px; border-radius: 999px;
+      background: #232018; color: var(--gold); border: 1px solid #4a3f22;
+      white-space: nowrap;
     }
-    main { max-width: 520px; margin: 0 auto; padding: 14px; }
+    main { max-width: 540px; margin: 0 auto; padding: 14px; }
     .preview-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin-bottom: 14px;
+      display: flex; flex-direction: column; align-items: center; margin-bottom: 14px;
     }
     canvas#stage {
-      width: 100%;
-      max-width: 280px;
-      aspect-ratio: 9 / 16;
-      background: #000;
-      border-radius: 14px;
-      border: 1px solid var(--border);
+      width: 100%; max-width: 284px; aspect-ratio: 9 / 16;
+      background: #000; border-radius: 14px; border: 1px solid var(--border);
       box-shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
     .transport {
-      width: 100%;
-      max-width: 280px;
-      margin-top: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      width: 100%; max-width: 284px; margin-top: 10px;
+      display: flex; align-items: center; gap: 8px;
     }
     .progress-bar {
-      flex: 1;
-      height: 6px;
-      background: #26262e;
-      border-radius: 999px;
-      overflow: hidden;
-      cursor: pointer;
+      flex: 1; height: 6px; background: #26262e; border-radius: 999px;
+      overflow: hidden; cursor: pointer;
     }
     .progress-fill { height: 100%; width: 0%; background: var(--gold); transition: width 0.08s linear; }
-    .time-label { font-size: 11px; color: var(--muted); min-width: 44px; text-align: right; }
+    .time-label { font-size: 11px; color: var(--muted); min-width: 56px; text-align: right; }
 
     .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px;
     }
     .tab-btn {
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 6px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 4px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .tab-btn.active {
-      color: #0e0e11;
-      background: var(--gold);
-      border-color: var(--gold);
-    }
+    .tab-btn.active { color: #0e0e11; background: var(--gold); border-color: var(--gold); }
+
     .panel {
-      display: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      display: none; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
     }
     .panel.active { display: block; }
 
+    .section-title {
+      font-size: 12px; font-weight: 700; color: var(--gold);
+      text-transform: uppercase; letter-spacing: 0.5px;
+      margin: 14px 0 8px; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .section-title:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: 1px solid var(--border);
-      background: #22222a;
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--border); background: #22222a; color: var(--text);
+      border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .btn-primary {
-      background: var(--gold);
-      color: #0e0e11;
-      border-color: var(--gold);
-    }
+    .btn-primary { background: var(--gold); color: #0e0e11; border-color: var(--gold); }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
     .btn-block { width: 100%; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-    .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 12px;
+    .media-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .media-item {
+      position: relative; aspect-ratio: 9 / 16; border-radius: 8px;
+      overflow: hidden; border: 1px solid var(--border); background: #0b0b0e;
     }
-    .photo-item {
-      position: relative;
-      aspect-ratio: 9 / 16;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #0b0b0e;
+    .media-item img, .media-item video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-tag {
+      position: absolute; top: 4px; left: 4px;
+      background: rgba(0,0,0,0.75); color: var(--gold);
+      font-size: 10px; padding: 2px 6px; border-radius: 999px;
     }
-    .photo-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .photo-idx {
-      position: absolute;
-      top: 4px; left: 4px;
-      background: rgba(0,0,0,0.7);
-      color: var(--gold);
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 999px;
-    }
-    .photo-del {
-      position: absolute;
-      top: 4px; right: 4px;
-      background: rgba(224,82,82,0.9);
-      color: #fff;
-      border: none;
-      width: 20px; height: 20px;
-      border-radius: 50%;
-      font-size: 12px;
-      cursor: pointer;
+    .media-del {
+      position: absolute; top: 4px; right: 4px;
+      background: rgba(224,82,82,0.92); color: #fff; border: none;
+      width: 20px; height: 20px; border-radius: 50%; font-size: 12px; cursor: pointer;
     }
 
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .logo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .logo-box {
+      background: var(--card-2); border: 1px dashed #3b3b47; border-radius: 12px;
+      padding: 10px; text-align: center;
+    }
+    .logo-box .lbl { font-size: 11px; color: var(--muted); margin-bottom: 6px; display: block; }
+    .logo-preview {
+      width: 68px; height: 68px; margin: 0 auto 8px; border-radius: 10px;
+      background: #0b0b0e; border: 1px solid var(--border);
+      display: grid; place-items: center; overflow: hidden; font-size: 11px; color: var(--gold);
+    }
+    .logo-preview img { width: 100%; height: 100%; object-fit: contain; }
+
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--muted); margin-bottom: 5px;
+    }
     .field input[type="text"],
     .field input[type="number"],
+    .field input[type="color"],
     .field select {
-      width: 100%;
-      background: #101014;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 13px;
+      width: 100%; background: #101014; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font-size: 13px;
     }
+    .field input[type="color"] { height: 38px; padding: 3px; }
+    .field input[type="range"] { width: 100%; accent-color: var(--gold); }
+
+    .check-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px;
+    }
+    .check-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--gold); }
+
     .logic-card {
-      border: 1px solid var(--border);
-      background: #121216;
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
+      border: 1px solid var(--border); background: var(--card-2);
+      border-radius: 10px; padding: 10px; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 12px;
     }
     .logic-card strong { color: var(--gold); display: block; margin-bottom: 2px; }
     .logic-card span { color: var(--muted); font-size: 11px; }
 
     .status {
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--gold-dim);
-      text-align: center;
-      min-height: 16px;
+      margin-top: 10px; font-size: 12px; color: var(--gold-dim);
+      text-align: center; min-height: 16px;
     }
+    .status.ok { color: var(--ok); }
+
     footer.action-bar {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: rgba(14,14,17,0.96);
-      border-top: 1px solid var(--border);
-      padding: 10px 14px;
-      display: flex;
-      justify-content: center;
-      gap: 10px;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(14,14,17,0.96); border-top: 1px solid var(--border);
+      padding: 10px 14px; display: flex; justify-content: center; gap: 10px;
     }
-    footer.action-bar > * { max-width: 240px; flex: 1; }
+    footer.action-bar > * { max-width: 250px; flex: 1; }
   </style>
 </head>
 <body>
   <header>
-    <h1>WCC Studio</h1>
+    <div class="brand-hdr">
+      <div class="brand-chip" id="hdrLogoWcc">WCC</div>
+      <div class="brand-chip" id="hdrLogoWp">WP</div>
+      <h1>WCC Studio</h1>
+    </div>
     <span class="badge" id="tplBadge">5 Logika</span>
   </header>
 
@@ -236,48 +203,134 @@
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="media" type="button">Foto</button>
-      <button class="tab-btn" data-tab="atur" type="button">Atur</button>
+      <button class="tab-btn active" data-tab="media" type="button">Media</button>
+      <button class="tab-btn" data-tab="logo" type="button">Logo</button>
+      <button class="tab-btn" data-tab="atur" type="button">Pengaturan</button>
       <button class="tab-btn" data-tab="logika" type="button">5 Logika</button>
     </div>
 
-    <!-- TAB FOTO -->
+    <!-- TAB MEDIA (FOTO + VIDEO) -->
     <section class="panel active" id="tab-media">
-      <input type="file" id="photoInput" accept="image/*" multiple hidden />
-      <button class="btn btn-primary btn-block" id="btnAddPhoto" type="button">+ Tambah Foto (Galeri)</button>
-      <div class="photo-grid" id="photoGrid"></div>
-      <div class="status" id="photoHint">Tambahkan minimal 1 foto untuk mulai preview.</div>
+      <input type="file" id="mediaInput" accept="image/*,video/*" multiple hidden />
+      <div class="row-2">
+        <button class="btn btn-primary" id="btnAddPhoto" type="button">+ Tambah Foto</button>
+        <button class="btn" id="btnAddVideo" type="button">+ Tambah Video</button>
+      </div>
+      <div class="media-grid" id="mediaGrid"></div>
+      <div class="status" id="mediaHint">Unggah foto dan/atau video WCC untuk mulai menyusun reel.</div>
     </section>
 
-    <!-- TAB ATUR -->
-    <section class="panel" id="tab-atur">
-      <div class="field">
-        <label>Judul Utama</label>
-        <input type="text" id="inpTitle" value="WCC Moments" placeholder="Contoh: The Wedding of..." />
+    <!-- TAB LOGO (WCC + WEDDING PLANNER) -->
+    <section class="panel" id="tab-logo">
+      <input type="file" id="logoWccInput" accept="image/*" hidden />
+      <input type="file" id="logoWpInput" accept="image/*" hidden />
+
+      <div class="logo-grid">
+        <div class="logo-box">
+          <span class="lbl">Logo WCC</span>
+          <div class="logo-preview" id="prevLogoWcc">WCC</div>
+          <button class="btn btn-sm btn-block" id="btnLogoWcc" type="button">Pilih Logo WCC</button>
+        </div>
+        <div class="logo-box">
+          <span class="lbl">Logo Wedding Planner</span>
+          <div class="logo-preview" id="prevLogoWp">WP</div>
+          <button class="btn btn-sm btn-block" id="btnLogoWp" type="button">Pilih Logo WP</button>
+        </div>
       </div>
+
       <div class="field">
-        <label>Subjudul / Tanggal</label>
-        <input type="text" id="inpSub" value="Bandung, 2026" placeholder="Contoh: Bandung, 2026" />
-      </div>
-      <div class="field">
-        <label>Posisi Teks</label>
-        <select id="inpPos">
-          <option value="bawah" selected>Bawah</option>
-          <option value="tengah">Tengah</option>
-          <option value="atas">Atas</option>
+        <label>Posisi Logo di Canvas</label>
+        <select id="inpLogoPos">
+          <option value="atas-kiri-kanan" selected>Atas (WCC Kiri · WP Kanan)</option>
+          <option value="atas-tengah">Atas Tengah (Bersebelahan)</option>
+          <option value="bawah-kiri-kanan">Bawah (WCC Kiri · WP Kanan)</option>
         </select>
       </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Ukuran Logo <span id="valLogoSize">76px</span></label>
+          <input type="range" id="inpLogoSize" min="44" max="130" value="76" />
+        </div>
+        <div class="field">
+          <label>Opasitas Logo <span id="valLogoOp">92%</span></label>
+          <input type="range" id="inpLogoOp" min="20" max="100" value="92" />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Label Fallback WCC</label>
+          <input type="text" id="inpWccLabel" value="WCC" />
+        </div>
+        <div class="field">
+          <label>Label Fallback Wedding Planner</label>
+          <input type="text" id="inpWpLabel" value="Wedding Planner" />
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB PENGATURAN -->
+    <section class="panel" id="tab-atur">
+      <div class="section-title">Teks & Tipografi</div>
       <div class="field">
-        <label>Durasi Total (detik)</label>
-        <input type="number" id="inpDur" value="15" min="5" max="60" />
+        <label>Judul Utama</label>
+        <input type="text" id="inpTitle" value="WCC Moments" />
       </div>
       <div class="field">
-        <label>Audio Latar (opsional .mp3 / .m4a / .wav)</label>
+        <label>Subjudul / Nama Pasangan / Tanggal</label>
+        <input type="text" id="inpSub" value="Bandung, 2026" />
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Posisi Teks</label>
+          <select id="inpPos">
+            <option value="bawah" selected>Bawah</option>
+            <option value="tengah">Tengah</option>
+            <option value="atas">Atas</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Warna Teks</label>
+          <input type="color" id="inpColor" value="#f0d48a" />
+        </div>
+      </div>
+
+      <div class="section-title">Durasi, Audio & Video</div>
+      <div class="row-2">
+        <div class="field">
+          <label>Durasi Total (detik)</label>
+          <input type="number" id="inpDur" value="20" min="5" max="90" />
+        </div>
+        <div class="field">
+          <label>FPS Rekaman</label>
+          <select id="inpFps">
+            <option value="30" selected>30 FPS (Stabil)</option>
+            <option value="24">24 FPS (Sinematik)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Audio Latar (.mp3 / .m4a / .wav)</label>
         <input type="file" id="audioInput" accept="audio/*" />
       </div>
-      <div class="field">
-        <label>Watermark Teks (ringan, tanpa base64 berat)</label>
-        <input type="text" id="inpWm" value="@wcc.studio" placeholder="Kosongkan jika tidak perlu" />
+
+      <div class="check-row">
+        <span>Mute audio asli klip video saat rekam</span>
+        <input type="checkbox" id="chkMuteVideo" checked />
+      </div>
+      <div class="check-row">
+        <span>Tampilkan watermark teks pojok</span>
+        <input type="checkbox" id="chkWm" checked />
+      </div>
+      <div class="field" id="wmField">
+        <label>Teks Watermark</label>
+        <input type="text" id="inpWm" value="@wcc.studio" />
+      </div>
+
+      <div class="row-2" style="margin-top: 10px;">
+        <button class="btn btn-sm" id="btnSaveCfg" type="button">Simpan Pengaturan</button>
+        <button class="btn btn-sm" id="btnClearCfg" type="button">Reset Pengaturan</button>
       </div>
     </section>
 
@@ -296,26 +349,29 @@
   </footer>
 
   <script>
+    const STORAGE_KEY = "wcc_studio_cfg_v3";
     const FALLBACK_TEMPLATE = {
-      template_id: "fm-wcc-capcut-5logic",
+      template_id: "fm-wcc-capcut-5logic-v3",
       name: "WCC CapCut Velocity & Editorial",
-      version: "2.0",
-      default_duration_sec: 15,
+      version: "3.0",
+      default_duration_sec: 20,
       playback_logics: [
-        { id: 1, code: "beat_cut_zoom", label: "Beat Cut Zoom In", duration_ratio: 0.18, ken_burns: { scale_from: 1.0, scale_to: 1.18, x_offset: 0, y_offset: 0 }, transition_in: "flash", transition_duration_ms: 250 },
-        { id: 2, code: "velocity_slowmo", label: "CapCut Velocity Ramp", duration_ratio: 0.24, ken_burns: { scale_from: 1.12, scale_to: 1.02, x_offset: 0, y_offset: -10 }, transition_in: "whipkiri", transition_duration_ms: 300 },
-        { id: 3, code: "editorial_fade", label: "Soft Editorial Hold", duration_ratio: 0.20, ken_burns: { scale_from: 1.03, scale_to: 1.09, x_offset: -6, y_offset: 0 }, transition_in: "dissolve", transition_duration_ms: 600, overlay_fx: "lightleak_warm" },
-        { id: 4, code: "blur_snap_out", label: "Zoom Out Blur Snap", duration_ratio: 0.16, ken_burns: { scale_from: 1.22, scale_to: 1.0, x_offset: 0, y_offset: 0 }, transition_in: "zoomoutblur", transition_duration_ms: 350 },
-        { id: 5, code: "cinematic_outro", label: "Cinematic Fade Outro", duration_ratio: 0.22, ken_burns: { scale_from: 1.0, scale_to: 1.10, x_offset: 0, y_offset: 0 }, transition_in: "fadehangat", transition_duration_ms: 800, overlay_fx: "vignette_gold" }
+        { id: 1, code: "beat_cut_zoom", label: "Beat Cut Zoom In", duration_ratio: 0.18, ken_burns: { scale_from: 1.0, scale_to: 1.18, x_offset: 0, y_offset: 0 }, transition_in: "flash" },
+        { id: 2, code: "velocity_slowmo", label: "CapCut Velocity Ramp", duration_ratio: 0.24, ken_burns: { scale_from: 1.12, scale_to: 1.02, x_offset: 0, y_offset: -10 }, transition_in: "whipkiri" },
+        { id: 3, code: "editorial_fade", label: "Soft Editorial Hold", duration_ratio: 0.20, ken_burns: { scale_from: 1.03, scale_to: 1.09, x_offset: -6, y_offset: 0 }, transition_in: "dissolve" },
+        { id: 4, code: "blur_snap_out", label: "Zoom Out Blur Snap", duration_ratio: 0.16, ken_burns: { scale_from: 1.22, scale_to: 1.0, x_offset: 0, y_offset: 0 }, transition_in: "zoomoutblur" },
+        { id: 5, code: "cinematic_outro", label: "Cinematic Fade Outro", duration_ratio: 0.22, ken_burns: { scale_from: 1.0, scale_to: 1.10, x_offset: 0, y_offset: 0 }, transition_in: "fadehangat" }
       ],
       typography: { text_color: "#f0d48a", text_position: "bawah" }
     };
 
     const state = {
       template: FALLBACK_TEMPLATE,
-      photos: [],
+      clips: [], // { type: 'image'|'video', el: HTMLImageElement|HTMLVideoElement, url: string, name: string }
+      logoWcc: null,
+      logoWp: null,
       playing: false,
-      recording: false,
+      activeClipIdx: -1,
       elapsedMs: 0,
       lastTs: 0,
       rafId: null,
@@ -330,15 +386,68 @@
     const elTimeLabel = document.getElementById("timeLabel");
     const elStatus = document.getElementById("globalStatus");
 
+    function setStatus(msg, ok = false) {
+      elStatus.textContent = msg;
+      elStatus.className = ok ? "status ok" : "status";
+    }
+
     function getTotalMs() {
-      const sec = Math.max(5, Math.min(60, Number(document.getElementById("inpDur").value) || 15));
+      const sec = Math.max(5, Math.min(90, Number(document.getElementById("inpDur").value) || 20));
       return sec * 1000;
     }
 
-    function setStatus(msg) { elStatus.textContent = msg; }
-
     function easeOutQuad(t) { return 1 - (1 - t) * (1 - t); }
     function easeOutExpo(t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
+
+    function saveConfig() {
+      const cfg = {
+        title: document.getElementById("inpTitle").value,
+        sub: document.getElementById("inpSub").value,
+        pos: document.getElementById("inpPos").value,
+        color: document.getElementById("inpColor").value,
+        dur: document.getElementById("inpDur").value,
+        fps: document.getElementById("inpFps").value,
+        muteVideo: document.getElementById("chkMuteVideo").checked,
+        showWm: document.getElementById("chkWm").checked,
+        wm: document.getElementById("inpWm").value,
+        logoPos: document.getElementById("inpLogoPos").value,
+        logoSize: document.getElementById("inpLogoSize").value,
+        logoOp: document.getElementById("inpLogoOp").value,
+        wccLabel: document.getElementById("inpWccLabel").value,
+        wpLabel: document.getElementById("inpWpLabel").value
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {}
+      setStatus("Pengaturan tersimpan di perangkat.", true);
+    }
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        if (cfg.title !== undefined) document.getElementById("inpTitle").value = cfg.title;
+        if (cfg.sub !== undefined) document.getElementById("inpSub").value = cfg.sub;
+        if (cfg.pos) document.getElementById("inpPos").value = cfg.pos;
+        if (cfg.color) document.getElementById("inpColor").value = cfg.color;
+        if (cfg.dur) document.getElementById("inpDur").value = cfg.dur;
+        if (cfg.fps) document.getElementById("inpFps").value = cfg.fps;
+        if (cfg.muteVideo !== undefined) document.getElementById("chkMuteVideo").checked = cfg.muteVideo;
+        if (cfg.showWm !== undefined) document.getElementById("chkWm").checked = cfg.showWm;
+        if (cfg.wm !== undefined) document.getElementById("inpWm").value = cfg.wm;
+        if (cfg.logoPos) document.getElementById("inpLogoPos").value = cfg.logoPos;
+        if (cfg.logoSize) document.getElementById("inpLogoSize").value = cfg.logoSize;
+        if (cfg.logoOp) document.getElementById("inpLogoOp").value = cfg.logoOp;
+        if (cfg.wccLabel) document.getElementById("inpWccLabel").value = cfg.wccLabel;
+        if (cfg.wpLabel) document.getElementById("inpWpLabel").value = cfg.wpLabel;
+      } catch (e) {}
+      syncRangeLabels();
+    }
+
+    function syncRangeLabels() {
+      document.getElementById("valLogoSize").textContent = document.getElementById("inpLogoSize").value + "px";
+      document.getElementById("valLogoOp").textContent = document.getElementById("inpLogoOp").value + "%";
+      document.getElementById("wmField").style.display = document.getElementById("chkWm").checked ? "block" : "none";
+    }
 
     async function loadTemplate() {
       const tplStatus = document.getElementById("tplStatus");
@@ -348,7 +457,7 @@
         const data = await res.json();
         if (Array.isArray(data.playback_logics) && data.playback_logics.length > 0) {
           state.template = data;
-          tplStatus.textContent = "Template aktif: " + data.name + " (v" + (data.version || "2.0") + ")";
+          tplStatus.textContent = "Template aktif: " + data.name + " (v" + (data.version || "3.0") + ")";
         }
       } catch (err) {
         tplStatus.textContent = "Mode offline/lokal: memakai template bawaan 5 logika.";
@@ -372,67 +481,126 @@
       `).join("");
     }
 
-    function drawCoverImage(img, scale, offsetX, offsetY) {
+    function drawCoverMedia(el, sw, sh, scale, offsetX, offsetY) {
+      if (!sw || !sh) return;
       const cw = canvas.width, ch = canvas.height;
-      const ir = img.width / img.height;
+      const ir = sw / sh;
       const cr = cw / ch;
       let dw, dh;
-      if (ir > cr) {
-        dh = ch * scale;
-        dw = dh * ir;
-      } else {
-        dw = cw * scale;
-        dh = dw / ir;
-      }
+      if (ir > cr) { dh = ch * scale; dw = dh * ir; }
+      else { dw = cw * scale; dh = dw / ir; }
       const dx = (cw - dw) / 2 + offsetX;
       const dy = (ch - dh) / 2 + offsetY;
-      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.drawImage(el, dx, dy, dw, dh);
+    }
+
+    function drawSingleLogo(img, fallbackText, x, y, size) {
+      ctx.save();
+      if (img && img.complete && img.naturalWidth > 0) {
+        const ratio = img.naturalWidth / img.naturalHeight;
+        let dw = size, dh = size;
+        if (ratio > 1) dh = size / ratio;
+        else dw = size * ratio;
+        ctx.drawImage(img, x - dw / 2, y - dh / 2, dw, dh);
+      } else {
+        ctx.fillStyle = "rgba(18,18,22,0.78)";
+        ctx.strokeStyle = "rgba(240,212,138,0.65)";
+        ctx.lineWidth = 2;
+        const w = Math.max(size, 84);
+        const h = Math.max(36, size * 0.48);
+        ctx.beginPath();
+        ctx.roundRect(x - w / 2, y - h / 2, w, h, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#f0d48a";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "bold 18px sans-serif";
+        ctx.fillText(fallbackText, x, y);
+      }
+      ctx.restore();
+    }
+
+    function drawLogos() {
+      const pos = document.getElementById("inpLogoPos").value;
+      const size = Number(document.getElementById("inpLogoSize").value) || 76;
+      const op = (Number(document.getElementById("inpLogoOp").value) || 92) / 100;
+      const wccLbl = (document.getElementById("inpWccLabel").value || "WCC").trim();
+      const wpLbl = (document.getElementById("inpWpLabel").value || "Wedding Planner").trim();
+
+      ctx.save();
+      ctx.globalAlpha = op;
+      const pad = 64;
+      if (pos === "atas-kiri-kanan") {
+        drawSingleLogo(state.logoWcc, wccLbl, pad + size * 0.35, 68, size);
+        drawSingleLogo(state.logoWp, wpLbl, canvas.width - pad - size * 0.35, 68, size);
+      } else if (pos === "atas-tengah") {
+        drawSingleLogo(state.logoWcc, wccLbl, canvas.width / 2 - size * 0.72, 68, size);
+        drawSingleLogo(state.logoWp, wpLbl, canvas.width / 2 + size * 0.72, 68, size);
+      } else {
+        drawSingleLogo(state.logoWcc, wccLbl, pad + size * 0.35, canvas.height - 92, size);
+        drawSingleLogo(state.logoWp, wpLbl, canvas.width - pad - size * 0.35, canvas.height - 92, size);
+      }
+      ctx.restore();
     }
 
     function drawOverlayText(progress) {
       const title = document.getElementById("inpTitle").value.trim();
       const sub = document.getElementById("inpSub").value.trim();
       const pos = document.getElementById("inpPos").value;
+      const color = document.getElementById("inpColor").value || "#f0d48a";
+      const showWm = document.getElementById("chkWm").checked;
       const wm = document.getElementById("inpWm").value.trim();
-      const color = (state.template.typography && state.template.typography.text_color) || "#f0d48a";
 
-      let yBase = canvas.height - 220;
-      if (pos === "atas") yBase = 170;
+      let yBase = canvas.height - 230;
+      if (pos === "atas") yBase = 210;
       else if (pos === "tengah") yBase = canvas.height / 2;
 
-      const grad = ctx.createLinearGradient(0, canvas.height * 0.55, 0, canvas.height);
+      const grad = ctx.createLinearGradient(0, canvas.height * 0.58, 0, canvas.height);
       grad.addColorStop(0, "rgba(0,0,0,0)");
       grad.addColorStop(1, "rgba(0,0,0,0.68)");
       ctx.fillStyle = grad;
-      ctx.fillRect(0, canvas.height * 0.55, canvas.width, canvas.height * 0.45);
+      ctx.fillRect(0, canvas.height * 0.58, canvas.width, canvas.height * 0.42);
 
       ctx.save();
       ctx.textAlign = "center";
-      ctx.shadowColor = "rgba(0,0,0,0.75)";
+      ctx.shadowColor = "rgba(0,0,0,0.78)";
       ctx.shadowBlur = 14;
-      const alpha = Math.min(1, progress * 3);
-      ctx.globalAlpha = Math.max(0.25, alpha);
+      ctx.globalAlpha = Math.max(0.25, Math.min(1, progress * 3));
 
       if (title) {
         ctx.fillStyle = color;
-        ctx.font = "bold 54px Georgia, serif";
+        ctx.font = "bold 52px Georgia, serif";
         ctx.fillText(title, canvas.width / 2, yBase);
       }
       if (sub) {
         ctx.fillStyle = "#ffffff";
-        ctx.font = "28px sans-serif";
-        ctx.fillText(sub, canvas.width / 2, yBase + 48);
+        ctx.font = "27px sans-serif";
+        ctx.fillText(sub, canvas.width / 2, yBase + 46);
       }
       ctx.restore();
 
-      if (wm) {
+      if (showWm && wm) {
         ctx.save();
         ctx.textAlign = "right";
-        ctx.font = "600 22px sans-serif";
-        ctx.fillStyle = "rgba(255,255,255,0.65)";
-        ctx.fillText(wm, canvas.width - 28, 48);
+        ctx.font = "600 20px sans-serif";
+        ctx.fillStyle = "rgba(255,255,255,0.62)";
+        ctx.fillText(wm, canvas.width - 26, canvas.height - 28);
         ctx.restore();
       }
+    }
+
+    function syncVideoPlayback(activeIdx) {
+      const muteVid = document.getElementById("chkMuteVideo").checked;
+      state.clips.forEach((c, i) => {
+        if (c.type !== "video") return;
+        c.el.muted = muteVid;
+        if (state.playing && i === activeIdx) {
+          if (c.el.paused) c.el.play().catch(() => {});
+        } else {
+          if (!c.el.paused) c.el.pause();
+        }
+      });
     }
 
     function drawFrame(elapsedMs) {
@@ -443,55 +611,63 @@
       ctx.fillStyle = "#0e0e11";
       ctx.fillRect(0, 0, cw, ch);
 
-      if (state.photos.length === 0) {
+      if (state.clips.length === 0) {
         ctx.fillStyle = "#f0d48a";
         ctx.textAlign = "center";
         ctx.font = "bold 38px Georgia, serif";
         ctx.fillText("WCC Studio", cw / 2, ch / 2 - 20);
         ctx.fillStyle = "#9898a6";
-        ctx.font = "24px sans-serif";
-        ctx.fillText("Tambahkan foto di tab Foto", cw / 2, ch / 2 + 28);
+        ctx.font = "23px sans-serif";
+        ctx.fillText("Unggah foto atau video di tab Media", cw / 2, ch / 2 + 28);
+        drawLogos();
         return;
       }
 
       const logics = state.template.playback_logics || FALLBACK_TEMPLATE.playback_logics;
-      const count = state.photos.length;
+      const count = state.clips.length;
       const slotMs = totalMs / count;
       const idx = Math.min(count - 1, Math.floor(elapsedMs / slotMs));
       const localT = Math.max(0, Math.min(1, (elapsedMs - idx * slotMs) / slotMs));
       const logic = logics[idx % logics.length];
+      const clip = state.clips[idx];
+
+      if (state.activeClipIdx !== idx) {
+        state.activeClipIdx = idx;
+        if (clip.type === "video") {
+          try { clip.el.currentTime = 0; } catch (e) {}
+        }
+      }
+      syncVideoPlayback(idx);
 
       const kb = logic.ken_burns || { scale_from: 1.0, scale_to: 1.1, x_offset: 0, y_offset: 0 };
       const eased = logic.code === "beat_cut_zoom" ? easeOutExpo(localT) : easeOutQuad(localT);
-      const scale = kb.scale_from + (kb.scale_to - kb.scale_from) * eased;
-      const ox = (kb.x_offset || 0) * eased * 3;
-      const oy = (kb.y_offset || 0) * eased * 3;
+      const scale = clip.type === "video" ? 1.0 + eased * 0.06 : kb.scale_from + (kb.scale_to - kb.scale_from) * eased;
+      const ox = (kb.x_offset || 0) * eased * 2.5;
+      const oy = (kb.y_offset || 0) * eased * 2.5;
 
       ctx.save();
-      drawCoverImage(state.photos[idx], scale, ox, oy);
+      if (clip.type === "video") {
+        drawCoverMedia(clip.el, clip.el.videoWidth, clip.el.videoHeight, scale, ox, oy);
+      } else {
+        drawCoverMedia(clip.el, clip.el.naturalWidth, clip.el.naturalHeight, scale, ox, oy);
+      }
 
       if (localT < 0.14) {
         const transP = 1 - localT / 0.14;
-        if (logic.transition_in === "flash") {
-          ctx.fillStyle = `rgba(255,255,255,${transP * 0.75})`;
-          ctx.fillRect(0, 0, cw, ch);
-        } else if (logic.transition_in === "fadehangat") {
-          ctx.fillStyle = `rgba(240,212,138,${transP * 0.45})`;
-          ctx.fillRect(0, 0, cw, ch);
-        } else {
-          ctx.fillStyle = `rgba(0,0,0,${transP * 0.45})`;
-          ctx.fillRect(0, 0, cw, ch);
-        }
+        if (logic.transition_in === "flash") ctx.fillStyle = `rgba(255,255,255,${transP * 0.72})`;
+        else if (logic.transition_in === "fadehangat") ctx.fillStyle = `rgba(240,212,138,${transP * 0.42})`;
+        else ctx.fillStyle = `rgba(0,0,0,${transP * 0.42})`;
+        ctx.fillRect(0, 0, cw, ch);
       }
       ctx.restore();
 
+      drawLogos();
       drawOverlayText(tNorm);
     }
 
     function updateProgressUI() {
       const totalMs = getTotalMs();
-      const pct = Math.min(100, (state.elapsedMs / totalMs) * 100);
-      elProgressFill.style.width = pct + "%";
+      elProgressFill.style.width = Math.min(100, (state.elapsedMs / totalMs) * 100) + "%";
       elTimeLabel.textContent = (state.elapsedMs / 1000).toFixed(1) + "s";
     }
 
@@ -516,11 +692,14 @@
     }
 
     function startPlayback() {
-      if (state.photos.length === 0) {
-        setStatus("Tambahkan minimal 1 foto dulu.");
+      if (state.clips.length === 0) {
+        setStatus("Tambahkan minimal 1 foto atau video dulu.");
         return;
       }
-      if (state.elapsedMs >= getTotalMs()) state.elapsedMs = 0;
+      if (state.elapsedMs >= getTotalMs()) {
+        state.elapsedMs = 0;
+        state.activeClipIdx = -1;
+      }
       state.playing = true;
       state.lastTs = 0;
       elPlay.textContent = "❚❚ Pause";
@@ -535,31 +714,89 @@
       state.playing = false;
       if (state.rafId) cancelAnimationFrame(state.rafId);
       if (state.audioEl) state.audioEl.pause();
+      state.clips.forEach(c => { if (c.type === "video") c.el.pause(); });
       elPlay.textContent = "▶ Play";
     }
 
-    function renderPhotoGrid() {
-      const grid = document.getElementById("photoGrid");
-      const hint = document.getElementById("photoHint");
+    function renderMediaGrid() {
+      const grid = document.getElementById("mediaGrid");
+      const hint = document.getElementById("mediaHint");
       grid.innerHTML = "";
-      state.photos.forEach((img, i) => {
+      state.clips.forEach((c, i) => {
         const div = document.createElement("div");
-        div.className = "photo-item";
-        div.innerHTML = `<img src="${img.src}" alt="Foto ${i+1}" /><span class="photo-idx">${i+1}</span><button class="photo-del" type="button" data-idx="${i}">×</button>`;
+        div.className = "media-item";
+        const thumb = c.type === "video"
+          ? `<video src="${c.url}" muted playsinline preload="metadata"></video>`
+          : `<img src="${c.url}" alt="${c.name}" />`;
+        div.innerHTML = `${thumb}<span class="media-tag">${i + 1} · ${c.type === "video" ? "VID" : "IMG"}</span><button class="media-del" type="button" data-idx="${i}">×</button>`;
         grid.appendChild(div);
       });
-      hint.textContent = state.photos.length > 0
-        ? `${state.photos.length} foto siap diputar dengan 5 logika.`
-        : "Tambahkan minimal 1 foto untuk mulai preview.";
-      grid.querySelectorAll(".photo-del").forEach(btn => {
+      const vCount = state.clips.filter(c => c.type === "video").length;
+      const pCount = state.clips.length - vCount;
+      hint.textContent = state.clips.length > 0
+        ? `${state.clips.length} media siap (${pCount} foto, ${vCount} video).`
+        : "Unggah foto dan/atau video WCC untuk mulai menyusun reel.";
+      grid.querySelectorAll(".media-del").forEach(btn => {
         btn.addEventListener("click", () => {
-          state.photos.splice(Number(btn.dataset.idx), 1);
-          renderPhotoGrid();
+          const idx = Number(btn.dataset.idx);
+          const removed = state.clips.splice(idx, 1)[0];
+          if (removed && removed.url) URL.revokeObjectURL(removed.url);
+          state.activeClipIdx = -1;
+          renderMediaGrid();
           drawFrame(state.elapsedMs);
         });
       });
     }
 
+    function addMediaFiles(files, mode) {
+      Array.from(files || []).forEach(file => {
+        const isVid = mode === "video" || file.type.startsWith("video/");
+        const url = URL.createObjectURL(file);
+        if (isVid) {
+          const vid = document.createElement("video");
+          vid.src = url;
+          vid.muted = document.getElementById("chkMuteVideo").checked;
+          vid.playsinline = true;
+          vid.preload = "auto";
+          vid.loop = true;
+          vid.onloadeddata = () => {
+            state.clips.push({ type: "video", el: vid, url, name: file.name });
+            renderMediaGrid();
+            drawFrame(state.elapsedMs);
+          };
+        } else {
+          const img = new Image();
+          img.onload = () => {
+            state.clips.push({ type: "image", el: img, url, name: file.name });
+            renderMediaGrid();
+            drawFrame(state.elapsedMs);
+          };
+          img.src = url;
+        }
+      });
+    }
+
+    function applyLogo(file, target) {
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        if (target === "wcc") {
+          state.logoWcc = img;
+          document.getElementById("prevLogoWcc").innerHTML = `<img src="${url}" alt="Logo WCC" />`;
+          document.getElementById("hdrLogoWcc").innerHTML = `<img src="${url}" alt="WCC" />`;
+        } else {
+          state.logoWp = img;
+          document.getElementById("prevLogoWp").innerHTML = `<img src="${url}" alt="Logo WP" />`;
+          document.getElementById("hdrLogoWp").innerHTML = `<img src="${url}" alt="WP" />`;
+        }
+        drawFrame(state.elapsedMs);
+        setStatus(target === "wcc" ? "Logo WCC terpasang." : "Logo Wedding Planner terpasang.", true);
+      };
+      img.src = url;
+    }
+
+    // Tabs
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -569,47 +806,66 @@
       });
     });
 
+    // Media upload
+    let pendingMediaMode = "image";
     document.getElementById("btnAddPhoto").addEventListener("click", () => {
-      document.getElementById("photoInput").click();
+      pendingMediaMode = "image";
+      const inp = document.getElementById("mediaInput");
+      inp.accept = "image/*";
+      inp.click();
     });
-
-    document.getElementById("photoInput").addEventListener("change", (e) => {
-      const files = Array.from(e.target.files || []);
-      files.forEach(file => {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          state.photos.push(img);
-          renderPhotoGrid();
-          drawFrame(state.elapsedMs);
-        };
-        img.src = url;
-      });
+    document.getElementById("btnAddVideo").addEventListener("click", () => {
+      pendingMediaMode = "video";
+      const inp = document.getElementById("mediaInput");
+      inp.accept = "video/*";
+      inp.click();
+    });
+    document.getElementById("mediaInput").addEventListener("change", (e) => {
+      addMediaFiles(e.target.files, pendingMediaMode);
       e.target.value = "";
     });
 
+    // Logo upload
+    document.getElementById("btnLogoWcc").addEventListener("click", () => document.getElementById("logoWccInput").click());
+    document.getElementById("btnLogoWp").addEventListener("click", () => document.getElementById("logoWpInput").click());
+    document.getElementById("logoWccInput").addEventListener("change", (e) => { applyLogo((e.target.files || [])[0], "wcc"); e.target.value = ""; });
+    document.getElementById("logoWpInput").addEventListener("change", (e) => { applyLogo((e.target.files || [])[0], "wp"); e.target.value = ""; });
+
+    // Audio
     document.getElementById("audioInput").addEventListener("change", (e) => {
       const file = (e.target.files || [])[0];
       if (!file) return;
       if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
       state.audioUrl = URL.createObjectURL(file);
       state.audioEl = new Audio(state.audioUrl);
-      setStatus("Audio siap: " + file.name);
+      setStatus("Audio latar siap: " + file.name, true);
     });
 
-    ["inpTitle", "inpSub", "inpPos", "inpWm", "inpDur"].forEach(id => {
-      document.getElementById(id).addEventListener("input", () => drawFrame(state.elapsedMs));
+    // Settings live redraw
+    [
+      "inpTitle", "inpSub", "inpPos", "inpColor", "inpDur", "inpFps",
+      "chkMuteVideo", "chkWm", "inpWm", "inpLogoPos", "inpLogoSize",
+      "inpLogoOp", "inpWccLabel", "inpWpLabel"
+    ].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        syncRangeLabels();
+        drawFrame(state.elapsedMs);
+      });
     });
 
-    elPlay.addEventListener("click", () => {
-      if (state.playing) stopPlayback();
-      else startPlayback();
+    document.getElementById("btnSaveCfg").addEventListener("click", saveConfig);
+    document.getElementById("btnClearCfg").addEventListener("click", () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      location.reload();
     });
 
+    // Transport
+    elPlay.addEventListener("click", () => { if (state.playing) stopPlayback(); else startPlayback(); });
     document.getElementById("progressWrap").addEventListener("click", (e) => {
       const rect = e.currentTarget.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       state.elapsedMs = ratio * getTotalMs();
+      state.activeClipIdx = -1;
       drawFrame(state.elapsedMs);
       updateProgressUI();
     });
@@ -617,14 +873,15 @@
     document.getElementById("btnReset").addEventListener("click", () => {
       stopPlayback();
       state.elapsedMs = 0;
+      state.activeClipIdx = -1;
       drawFrame(0);
       updateProgressUI();
       setStatus("Posisi direset ke awal.");
     });
 
     document.getElementById("btnRecord").addEventListener("click", () => {
-      if (state.photos.length === 0) {
-        setStatus("Tambahkan minimal 1 foto sebelum merekam.");
+      if (state.clips.length === 0) {
+        setStatus("Tambahkan minimal 1 foto atau video sebelum merekam.");
         return;
       }
       if (typeof MediaRecorder === "undefined") {
@@ -633,33 +890,29 @@
       }
       stopPlayback();
       state.elapsedMs = 0;
-      const stream = canvas.captureStream(30);
+      state.activeClipIdx = -1;
+      const fps = Number(document.getElementById("inpFps").value) || 30;
+      const stream = canvas.captureStream(fps);
       const chunks = [];
       let recorder;
-      try {
-        recorder = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp8" });
-      } catch (e) {
-        recorder = new MediaRecorder(stream);
-      }
+      try { recorder = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp8" }); }
+      catch (e) { recorder = new MediaRecorder(stream); }
       recorder.ondataavailable = ev => { if (ev.data.size > 0) chunks.push(ev.data); };
       recorder.onstop = () => {
         const blob = new Blob(chunks, { type: "video/webm" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = "wcc-reel.webm";
+        a.download = "wcc-reel-v3.webm";
         a.click();
-        setStatus("Video berhasil disimpan (wcc-reel.webm).");
-        state.recording = false;
+        setStatus("Video berhasil disimpan (wcc-reel-v3.webm).", true);
       };
-      state.recording = true;
       recorder.start();
       setStatus("Merekam video... mohon tunggu sampai selesai.");
       startPlayback();
-      setTimeout(() => {
-        if (recorder.state === "recording") recorder.stop();
-      }, getTotalMs() + 250);
+      setTimeout(() => { if (recorder.state === "recording") recorder.stop(); }, getTotalMs() + 300);
     });
 
+    loadConfig();
     loadTemplate();
   </script>
 </body>
