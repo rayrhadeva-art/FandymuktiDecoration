@@ -1,7 +1,7 @@
 {
-  "name": "WCC Studio — CapCut Style Reel Maker",
+  "name": "WCC Studio — Wedding Reel Maker",
   "short_name": "WCC Studio",
-  "description": "Pembuat video reel 9:16 ringan bergaya CapCut dengan 5 logika pemutaran.",
+  "description": "Pembuat video reel 9:16 untuk foto & video WCC dengan logo WCC, logo Wedding Planner, dan 5 logika pemutaran.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
