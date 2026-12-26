@@ -1,4 +1,4 @@
-const C = 'wcc-studio-v3-1';
+const C = 'wcc-studio-v3-2';
 const STATIS = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'wcc-templates.json'];
 
 self.addEventListener('install', e => {
@@ -18,6 +18,20 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    e.respondWith((async () => {
+      const cache = await caches.open(C);
+      const cached = await cache.match(req);
+      if (cached) return cached;
+      const response = await fetch(req);
+      if (response && response.ok) {
+        const copy = response.clone();
+        e.waitUntil(cache.put(req, copy).catch(() => {}));
+      }
+      return response;
+    })().catch(() => Response.error()));
+    return;
+  }
   // Jangan pernah cache musik, foto/video unggahan, atau hasil export.
   if (url.pathname.includes('/musik/')) return;
   if (req.headers.has('range')) return;
