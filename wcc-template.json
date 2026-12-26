@@ -1,13 +1,13 @@
 {
-  "template_id": "fm-wcc-capcut-5logic",
+  "template_id": "fm-wcc-capcut-5logic-v3",
   "name": "WCC CapCut Velocity & Editorial",
-  "version": "2.0",
+  "version": "3.0",
   "aspect_ratio": "9:16",
   "resolution": {
     "width": 720,
     "height": 1280
   },
-  "default_duration_sec": 30,
+  "default_duration_sec": 20,
   "bpm": 118,
   "playback_logic_count": 5,
   "playback_logics": [
@@ -96,6 +96,13 @@
       "overlay_fx": "vignette_gold"
     }
   ],
+  "branding_defaults": {
+    "wcc_label": "WCC",
+    "planner_label": "Wedding Planner",
+    "logo_position": "atas",
+    "logo_opacity": 0.92,
+    "logo_size": 76
+  },
   "typography": {
     "primary_font": "Georgia, serif",
     "accent_font": "cursive",
