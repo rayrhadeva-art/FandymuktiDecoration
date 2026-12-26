@@ -608,7 +608,7 @@
       ctx.restore();
     }
 
-    function drawOverlayText(progress) {
+    function drawOverlayText(alpha = 1) {
       const title = document.getElementById("inpTitle").value.trim();
       const sub = document.getElementById("inpSub").value.trim();
       const pos = document.getElementById("inpPos").value;
@@ -620,13 +620,13 @@
       if (pos === "atas") yBase = 210;
       else if (pos === "tengah") yBase = canvas.height / 2;
 
-      if (pos === "bawah") {
+      if (alpha > 0 && pos === "bawah") {
         const grad = ctx.createLinearGradient(0, canvas.height * 0.58, 0, canvas.height);
         grad.addColorStop(0, "rgba(0,0,0,0)");
         grad.addColorStop(1, "rgba(0,0,0,0.68)");
         ctx.fillStyle = grad;
         ctx.fillRect(0, canvas.height * 0.58, canvas.width, canvas.height * 0.42);
-      } else if (pos === "atas") {
+      } else if (alpha > 0 && pos === "atas") {
         const grad = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.34);
         grad.addColorStop(0, "rgba(0,0,0,0.62)");
         grad.addColorStop(1, "rgba(0,0,0,0)");
@@ -638,7 +638,7 @@
       ctx.textAlign = "center";
       ctx.shadowColor = "rgba(0,0,0,0.78)";
       ctx.shadowBlur = 14;
-      ctx.globalAlpha = Math.max(0.25, Math.min(1, progress * 3));
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
 
       const fitFont = (text, startSize, weight, family, maxW) => {
         let fs = startSize;
@@ -649,12 +649,12 @@
         }
         return fs;
       };
-      if (title) {
+      if (alpha > 0 && title) {
         ctx.fillStyle = color;
         fitFont(title, 52, "bold", "Georgia, serif", canvas.width - 72);
         ctx.fillText(title, canvas.width / 2, yBase);
       }
-      if (sub) {
+      if (alpha > 0 && sub) {
         ctx.fillStyle = "#ffffff";
         fitFont(sub, 27, "400", "sans-serif", canvas.width - 72);
         ctx.fillText(sub, canvas.width / 2, yBase + 46);
@@ -696,7 +696,6 @@
 
     function drawFrame(elapsedMs) {
       const totalMs = getTotalMs();
-      const tNorm = Math.max(0, Math.min(1, elapsedMs / totalMs));
       const cw = canvas.width, ch = canvas.height;
 
       ctx.fillStyle = "#0e0e11";
@@ -724,9 +723,8 @@
       const localT = seg.dur > 0 ? localMs / seg.dur : 0;
       const logic = seg.logic || logics[idx % logics.length];
       const clipSpanMs = count > 0 ? totalMs / count : totalMs;
-      const clipIdx = count > 0
-        ? Math.max(0, Math.min(count - 1, Math.floor(elapsedMs / clipSpanMs)))
-        : 0;
+      const clipIndexAt = timeMs => Math.max(0, Math.min(count - 1, Math.floor(timeMs / clipSpanMs)));
+      const clipIdx = clipIndexAt(elapsedMs);
       const clip = state.clips[clipIdx];
 
       if (state.activeClipIdx !== clipIdx) {
@@ -755,29 +753,45 @@
         ctx.restore();
       };
 
-      const transMs = Math.min(seg.dur * 0.35, Number(logic.transition_duration_ms) || 300);
-      const transP = (transMs > 0 && localMs < transMs) ? 1 - localMs / transMs : 0;
-
-      if (logic.transition_in === "dissolve" && transP > 0 && idx > 0) {
-        const prevLogic = logics[(idx - 1) % logics.length];
-        const prevKb = prevLogic.ken_burns || {};
-        const prevClipIdx = count > 1 ? Math.max(0, clipIdx - 1) : 0;
-        drawClip(state.clips[prevClipIdx], prevKb.scale_to || 1.05, (prevKb.x_offset || 0) * 2.5, (prevKb.y_offset || 0) * 2.5, 1, 0);
-        drawClip(clip, scale, ox, oy, 1 - transP, 0);
-      } else if (logic.transition_in === "whipkiri" && transP > 0) {
-        drawClip(clip, scale, ox - transP * cw * 0.55, oy, 1, transP * 7);
-      } else if (logic.transition_in === "zoomoutblur" && transP > 0) {
-        drawClip(clip, scale + transP * 0.18, ox, oy, 1, transP * 14);
+      const fadeMs = 700;
+      const boundaries = segments.slice(1).map(s => ({ start: s.start, chapter: true }));
+      for (let i = 1; i < count; i++) boundaries.push({ start: i * clipSpanMs, chapter: false });
+      boundaries.sort((a, b) => a.start - b.start);
+      const uniqueBoundaries = boundaries.reduce((unique, boundary) => {
+        const existing = unique[unique.length - 1];
+        if (existing && boundary.start - existing.start <= 1) {
+          existing.chapter = existing.chapter || boundary.chapter;
+        } else {
+          unique.push({ ...boundary });
+        }
+        return unique;
+      }, []);
+      uniqueBoundaries.forEach((boundary, i) => {
+        boundary.dur = Math.min(fadeMs, (uniqueBoundaries[i + 1]?.start || totalMs) - boundary.start);
+      });
+      let activeTransition = null;
+      for (const boundary of uniqueBoundaries) {
+        if (boundary.start <= elapsedMs && elapsedMs < boundary.start + boundary.dur) activeTransition = boundary;
+      }
+      const transitionT = activeTransition ? (elapsedMs - activeTransition.start) / activeTransition.dur : 1;
+      const transitionProgress = transitionT * transitionT * (3 - 2 * transitionT);
+      if (activeTransition) {
+        const previousClip = state.clips[clipIndexAt(Math.max(0, activeTransition.start - 1))];
+        let previousScale = scale, previousOx = ox, previousOy = oy;
+        if (activeTransition.chapter) {
+          const previousSegmentIndex = segments.findIndex(s => Math.abs(s.start - activeTransition.start) < 1) - 1;
+          const previousLogic = segments[previousSegmentIndex]?.logic;
+          if (previousLogic) {
+            const previousKb = previousLogic.ken_burns || {};
+            previousScale = previousClip.type === "video" ? 1.06 : (previousKb.scale_to || 1.1);
+            previousOx = (previousKb.x_offset || 0) * 2.5;
+            previousOy = (previousKb.y_offset || 0) * 2.5;
+          }
+        }
+        drawClip(previousClip, previousScale, previousOx, previousOy, 1, 0);
+        drawClip(clip, scale, ox, oy, transitionProgress, 0);
       } else {
         drawClip(clip, scale, ox, oy, 1, 0);
-      }
-
-      if (transP > 0 && logic.transition_in === "flash") {
-        ctx.fillStyle = `rgba(255,255,255,${(transP * 0.72).toFixed(3)})`;
-        ctx.fillRect(0, 0, cw, ch);
-      } else if (transP > 0 && logic.transition_in === "fadehangat") {
-        ctx.fillStyle = `rgba(240,212,138,${(transP * 0.42).toFixed(3)})`;
-        ctx.fillRect(0, 0, cw, ch);
       }
 
       if (logic.overlay_fx === "lightleak_warm") {
@@ -800,7 +814,26 @@
       }
 
       drawLogos();
-      drawOverlayText(tNorm);
+      const chapterStartClip = clipIndexAt(seg.start);
+      const textEndMs = Math.min(
+        seg.start + 2500,
+        seg.start + seg.dur,
+        (chapterStartClip + 1) * clipSpanMs
+      );
+      const chapterTransition = uniqueBoundaries.find(boundary => boundary.chapter && Math.abs(boundary.start - seg.start) < 1);
+      const textStartMs = seg.start + (chapterTransition ? chapterTransition.dur * 0.8 : 0);
+      const textWindowMs = Math.max(0, textEndMs - textStartMs);
+      const textElapsedMs = elapsedMs - textStartMs;
+      const textAllowed = idx < segments.length - 1 || logic.code === "cinematic_outro";
+      let textAlpha = 0;
+      if (textAllowed && clipIdx === chapterStartClip && textElapsedMs >= 0 && textElapsedMs < textWindowMs) {
+        const fadeInMs = Math.min(250, textWindowMs / 2);
+        const fadeOutMs = Math.min(600, textWindowMs / 2);
+        const fadeIn = fadeInMs > 0 ? Math.min(1, textElapsedMs / fadeInMs) : 0;
+        const fadeOut = fadeOutMs > 0 ? Math.min(1, (textWindowMs - textElapsedMs) / fadeOutMs) : 0;
+        textAlpha = Math.min(fadeIn, fadeOut);
+      }
+      drawOverlayText(textAlpha);
     }
 
     function updateProgressUI() {
