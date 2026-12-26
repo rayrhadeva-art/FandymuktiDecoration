@@ -99,13 +99,14 @@
   "branding_defaults": {
     "wcc_label": "WCC",
     "planner_label": "Wedding Planner",
-    "logo_position": "atas-kiri-kanan",
-    "logo_opacity": 0.92,
-    "logo_size": 76
+    "logo_position": "top-right",
+    "logo_opacity": 0.55,
+    "logo_size": 46
   },
   "typography": {
     "primary_font": "Georgia, serif",
     "accent_font": "cursive",
+    "font_family": "Playfair Display",
     "text_color": "#f0d48a",
     "text_position": "bawah",
     "text_style": "shadow"
