@@ -41,11 +41,10 @@ label{color:#d8bd7e;font-size:14px;font-weight:600}
 .iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid #57451c;background:#1d1708;color:#e8c877;font-size:18px;cursor:pointer;margin-bottom:6px;display:block}
 .del{background:#3a0d0d;color:#ff8a8a;border-color:#6e1d1d}
 .grid{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
-.tpl{flex:0 0 158px;scroll-snap-align:start}
-.tpl{border:2px solid #3a2d12;border-radius:14px;padding:9px 11px;background:#141007;cursor:pointer;min-height:0}
+.tpl{flex:0 0 158px;scroll-snap-align:start;border:2px solid #3a2d12;border-radius:14px;padding:9px 11px;background:#141007;cursor:pointer;min-height:0}
 .tpl.on{border-color:#e8c877;background:#241a08}
 .tpl b{color:#fff;display:block;margin-bottom:3px;font-size:15px;line-height:1.25}
-.tpl span{color:#b7a67e;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tpl span{color:#b7a67e;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tpl img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:9px;display:block;margin-bottom:7px;background:#000}
 .tpl .badges{color:#e8c877;font-size:11px;letter-spacing:.04em}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
@@ -81,8 +80,8 @@ video#hasil{height:min(40vh,380px);width:auto;max-width:80vw;margin:0 auto;borde
 <div class="step">WCC OTOMATIS</div><div class="bar"><i style="width:20%"></i></div>
 <h2>Upload foto,<br>jadi konten.</h2>
 <div class="card"><p class="note">Pilih foto &amp; video dekor dari galeri HP, pilih template, atur nama pengantin dan watermark logo, lalu download videonya siap posting ke Story, Reels, atau TikTok.</p>
-<button class="btn gold" onclick="go('upload')">Mulai Upload Foto</button>
-<button class="btn dark" onclick="go('template')">Lihat 16 Template</button></div>
+<button type="button" class="btn gold" onclick="go('upload')">Mulai Upload Foto</button>
+<button type="button" class="btn dark" onclick="go('template')">Lihat 16 Template</button></div>
 <div class="card"><b style="color:#fff">Cara pakai</b><p class="note">1. Upload foto/video &nbsp; 2. Pilih template &nbsp; 3. Atur nama, tanggal, musik &nbsp; 4. Download / bagikan hasil.</p></div>
 </section>
 
@@ -101,7 +100,7 @@ video#hasil{height:min(40vh,380px);width:auto;max-width:80vw;margin:0 auto;borde
 <p class="note" id="loadInfo"></p>
 </div>
 <div id="list"></div>
-<button class="btn gold" onclick="go('template')">Lanjut: Pilih Template →</button>
+<button type="button" class="btn gold" onclick="go('template')">Lanjut: Pilih Template →</button>
 </section>
 
 <section class="screen" id="s-template">
@@ -114,7 +113,7 @@ video#hasil{height:min(40vh,380px);width:auto;max-width:80vw;margin:0 auto;borde
 <p class="note">Geser ke samping untuk lihat gaya lain. <b>Satu klik template = transisi + efek + gaya teks + musik langsung terpasang</b>, potongan foto mengikuti beat musiknya. Di menu Atur Bapak cukup isi nama, tanggal, dan watermark.</p>
 <p class="note" id="paketInfo"></p>
 <div class="grid" id="tpls"></div>
-<button class="btn gold" onclick="go('atur')">Lanjut: Atur →</button>
+<button type="button" class="btn gold" onclick="go('atur')">Lanjut: Atur →</button>
 </section>
 
 <section class="screen" id="s-atur">
@@ -123,8 +122,8 @@ video#hasil{height:min(40vh,380px);width:auto;max-width:80vw;margin:0 auto;borde
 <div id="prevWrap">
 <canvas id="prev" width="540" height="960" onclick="togglePlay()"></canvas>
 <div id="prevBar">
-<button class="btn dark small" id="playBtn" onclick="togglePlay()">▶ Putar Pratinjau</button>
-<button class="btn dark small" id="prevSizeBtn" onclick="togglePrevSize()">⤢ Perbesar</button>
+<button type="button" class="btn dark small" id="playBtn" onclick="togglePlay()">▶ Putar Pratinjau</button>
+<button type="button" class="btn dark small" id="prevSizeBtn" onclick="togglePrevSize()">⤢ Perbesar</button>
 </div>
 </div>
 <div class="card">
@@ -153,16 +152,16 @@ video#hasil{height:min(40vh,380px);width:auto;max-width:80vw;margin:0 auto;borde
 <label>Ukuran huruf nama: <span id="fontSizeV">100</span>%</label>
 <input type="range" id="fontSize" min="50" max="200" step="1" value="100">
 <div class="chips">
-<button class="chip" onclick="setUkuran('fontSize',75)">Kecil</button>
-<button class="chip" onclick="setUkuran('fontSize',100)">Sedang</button>
-<button class="chip" onclick="setUkuran('fontSize',145)">Besar</button>
+<button type="button" class="chip" onclick="setUkuran('fontSize',75)">Kecil</button>
+<button type="button" class="chip" onclick="setUkuran('fontSize',100)">Sedang</button>
+<button type="button" class="chip" onclick="setUkuran('fontSize',145)">Besar</button>
 </div>
 <label>Ukuran huruf caption: <span id="capSizeV">100</span>%</label>
 <input type="range" id="capSize" min="50" max="200" step="1" value="100">
 <div class="chips">
-<button class="chip" onclick="setUkuran('capSize',75)">Kecil</button>
-<button class="chip" onclick="setUkuran('capSize',100)">Sedang</button>
-<button class="chip" onclick="setUkuran('capSize',145)">Besar</button>
+<button type="button" class="chip" onclick="setUkuran('capSize',75)">Kecil</button>
+<button type="button" class="chip" onclick="setUkuran('capSize',100)">Sedang</button>
+<button type="button" class="chip" onclick="setUkuran('capSize',145)">Besar</button>
 </div>
 <label>Jarak antar huruf: <span id="letterSpaceV">0</span></label>
 <input type="range" id="letterSpace" min="-2" max="12" step="1" value="0">
@@ -184,7 +183,7 @@ video#hasil{height:min(40vh,380px);width:auto;max-width:80vw;margin:0 auto;borde
 <p class="note"><b>Sinematik</b></p>
 <div class="chips" id="transSinematik"></div>
 <p class="note" id="transInfo"></p>
-<button class="btn dark small" onclick="acakTransisi()">🎲 Acak Ulang Pola Campuran Ajaib</button>
+<button type="button" class="btn dark small" onclick="acakTransisi()">🎲 Acak Ulang Pola Campuran Ajaib</button>
 <p class="note">Mau tiap foto beda transisi seperti di Canva? Atur di menu Upload, di tiap foto ada pilihan “Transisi masuk”.</p>
 <label>Kecepatan transisi: <span id="transDurV">0,7 detik</span></label>
 <input type="range" id="transDur" min="3" max="15" value="7">
@@ -196,7 +195,7 @@ video#hasil{height:min(40vh,380px);width:auto;max-width:80vw;margin:0 auto;borde
 <div class="chips" id="logoBg"></div>
 <label>Toleransi hapus latar: <span id="logoTolV">32</span></label>
 <input type="range" id="logoTol" min="5" max="80" step="1" value="32">
-<button class="btn dark small" onclick="logoBawaan()">Pakai Logo Bawaan Lagi</button>
+<button type="button" class="btn dark small" onclick="logoBawaan()">Pakai Logo Bawaan Lagi</button>
 <p class="note" id="logoInfo"></p>
 <label>Ukuran watermark logo: <span id="wmSizeV">22</span>%</label>
 <input type="range" id="wmSize" min="8" max="45" value="22">
@@ -218,10 +217,10 @@ video#hasil{height:min(40vh,380px);width:auto;max-width:80vw;margin:0 auto;borde
 <input type="text" id="wmText" value="FANDY MUKTY • @fandymuktydekorasi">
 <label>Kontak (untuk caption otomatis)</label>
 <input type="text" id="kontak" placeholder="cth: WA 08xx • IG @fandymukty">
-<button class="btn dark small" onclick="simpan()">💾 Simpan Pengaturan</button>
+<button type="button" class="btn dark small" onclick="simpan()">💾 Simpan Pengaturan</button>
 <p class="note" id="simpanInfo"></p>
 </div>
-<button class="btn gold" onclick="go('hasil')">Lanjut: Hasil →</button>
+<button type="button" class="btn gold" onclick="go('hasil')">Lanjut: Hasil →</button>
 </section>
 
 <section class="screen" id="s-hasil">
@@ -231,36 +230,36 @@ video#hasil{height:min(40vh,380px);width:auto;max-width:80vw;margin:0 auto;borde
 <video id="hasil" controls playsinline></video>
 <label>Kualitas video hasil</label>
 <div class="chips" id="expRes"></div>
-<button class="btn gold" id="recBtn" onclick="rekam()">🎬 Buat &amp; Download Video</button>
+<button type="button" class="btn gold" id="recBtn" onclick="rekam()">🎬 Buat &amp; Download Video</button>
 <div id="renderBox" style="display:none;margin:12px 0">
 <div style="height:12px;background:#2a2110;border-radius:99px;overflow:hidden"><div id="renderBar" style="height:100%;width:0%;background:#e8c877;transition:width .2s"></div></div>
 <p class="note" id="renderStage">Menyiapkan media… 0%</p>
 <pre id="renderLog" style="white-space:pre-wrap;font-size:12px;color:#b7a67e;background:#141007;border:1px solid #3a2d12;border-radius:12px;padding:10px;max-height:150px;overflow:auto"></pre>
-<button class="btn dark small" id="cancelBtn" onclick="batalRender()">✕ Batal</button>
+<button type="button" class="btn dark small" id="cancelBtn" onclick="batalRender()">✕ Batal</button>
 </div>
-<button class="btn dark" id="shareBtn" onclick="bagikan()" style="display:none">↗ Bagikan Video</button>
+<button type="button" class="btn dark" id="shareBtn" onclick="bagikan()" style="display:none">↗ Bagikan Video</button>
 <div id="shareRow" style="display:none;gap:8px;margin:8px 0">
-<button class="btn dark small" style="flex:1;margin:0" onclick="bagikanKe('IG Story')">📸 IG Story</button>
-<button class="btn dark small" style="flex:1;margin:0" onclick="bagikanKe('TikTok')">🎵 TikTok</button>
-<button class="btn dark small" style="flex:1;margin:0" onclick="bagikanKe('Status WA')">💬 Status WA</button>
+<button type="button" class="btn dark small" style="flex:1;margin:0" onclick="bagikanKe('IG Story')">📸 IG Story</button>
+<button type="button" class="btn dark small" style="flex:1;margin:0" onclick="bagikanKe('TikTok')">🎵 TikTok</button>
+<button type="button" class="btn dark small" style="flex:1;margin:0" onclick="bagikanKe('Status WA')">💬 Status WA</button>
 </div>
 <p class="note" id="recInfo">Video dibuat langsung di HP sesuai durasi pilihan. Jangan tutup halaman selama proses.</p>
 <div class="card">
 <label>Caption otomatis</label>
 <textarea id="caption" rows="6"></textarea>
-<button class="btn dark small" onclick="buatCaption()">↻ Buat Ulang Caption</button>
-<button class="btn dark small" onclick="salinCaption()">📋 Salin Caption</button>
+<button type="button" class="btn dark small" onclick="buatCaption()">↻ Buat Ulang Caption</button>
+<button type="button" class="btn dark small" onclick="salinCaption()">📋 Salin Caption</button>
 <p class="note" id="capInfo"></p>
 </div>
 </section>
 </main>
 
 <nav id="nav">
-<button data-s="beranda" class="on" onclick="go('beranda')"><i>⌂</i>Beranda</button>
-<button data-s="upload" onclick="go('upload')"><i>⬆</i>Upload</button>
-<button data-s="template" onclick="go('template')"><i>▦</i>Template</button>
-<button data-s="atur" onclick="go('atur')"><i>⚙</i>Atur</button>
-<button data-s="hasil" onclick="go('hasil')"><i>🎬</i>Hasil</button>
+<button type="button" data-s="beranda" class="on" onclick="go('beranda')"><i>⌂</i>Beranda</button>
+<button type="button" data-s="upload" onclick="go('upload')"><i>⬆</i>Upload</button>
+<button type="button" data-s="template" onclick="go('template')"><i>▦</i>Template</button>
+<button type="button" data-s="atur" onclick="go('atur')"><i>⚙</i>Atur</button>
+<button type="button" data-s="hasil" onclick="go('hasil')"><i>🎬</i>Hasil</button>
 </nav>
 
 <script>
@@ -835,7 +834,7 @@ items.forEach(function(it,i){var d=document.createElement('div');d.className='it
 var media=it.kind==='foto'?'<img src="'+it.url+'">':'<video src="'+it.url+'" muted playsinline preload="none"></video>';
 d.innerHTML=media+'<div class="grow"><b>'+(it.kind==='foto'?'Foto':'Video')+' '+(i+1)+'</b><span>'+it.name+'</span><label>Caption '+(i+1)+'</label><input type="text" placeholder="cth: Detail Dekor" value="'+it.caption.replace(/"/g,'&quot;')+'">'
 +(i>0?'<label>Transisi masuk ke '+(it.kind==='foto'?'foto':'video')+' ini</label><select class="transSel"></select>':'')
-+'</div><div><button class="iconbtn">↑</button><button class="iconbtn">↓</button><button class="iconbtn del">🗑</button></div>';
++'</div><div><button type="button" class="iconbtn">↑</button><button type="button" class="iconbtn">↓</button><button type="button" class="iconbtn del">🗑</button></div>';
 d.querySelector('input').oninput=function(e){it.caption=e.target.value};
 var sel=d.querySelector('.transSel');
 if(sel){sel.innerHTML='<option value="ikut">Ikut Pengaturan</option>'+TRANS_OPTS.slice(1).map(function(o){return '<option value="'+o[1]+'">'+o[0]+'</option>'}).join('');
