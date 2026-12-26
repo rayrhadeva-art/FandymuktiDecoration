@@ -1,119 +1,668 @@
 {
-  "template_id": "fm-wcc-capcut-5logic-v3",
-  "name": "WCC CapCut Velocity & Editorial",
-  "version": "3.0",
-  "aspect_ratio": "9:16",
-  "resolution": {
-    "width": 720,
-    "height": 1280
-  },
-  "default_duration_sec": 20,
-  "bpm": 118,
-  "playback_logic_count": 5,
-  "playback_logics": [
+  "version": "4.0",
+  "templates": [
     {
-      "id": 1,
-      "code": "beat_cut_zoom",
-      "label": "Beat Cut Zoom In",
-      "duration_ratio": 0.18,
-      "speed_curve": "easeOutExpo",
-      "ken_burns": {
-        "scale_from": 1.0,
-        "scale_to": 1.18,
-        "x_offset": 0,
-        "y_offset": 0
+      "template_id": "romantic-editorial",
+      "name": "Romantic Editorial",
+      "style_label": "Lembut, elegan, editorial",
+      "version": "4.0",
+      "aspect_ratio": "9:16",
+      "resolution": {
+        "width": 720,
+        "height": 1280
       },
-      "transition_in": "flash",
-      "transition_duration_ms": 250
-    },
-    {
-      "id": 2,
-      "code": "velocity_slowmo",
-      "label": "CapCut Velocity Ramp",
-      "duration_ratio": 0.24,
-      "speed_curve": "ramp_fast_slow",
-      "speed_keyframes": [
-        2.2,
-        1.0,
-        0.45,
-        0.45,
-        1.6
+      "default_duration_sec": 20,
+      "bpm": 118,
+      "playback_logic_count": 5,
+      "playback_logics": [
+        {
+          "id": 1,
+          "code": "beat_cut_zoom",
+          "label": "Opening Lembut",
+          "duration_ratio": 0.18,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1,
+            "scale_to": 1.08,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 2,
+          "code": "velocity_slowmo",
+          "label": "Detail Dekor",
+          "duration_ratio": 0.22,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1.06,
+            "scale_to": 1.01,
+            "x_offset": 0,
+            "y_offset": -6
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 3,
+          "code": "editorial_fade",
+          "label": "Momen Editorial",
+          "duration_ratio": 0.22,
+          "speed_curve": "easeInOutCubic",
+          "ken_burns": {
+            "scale_from": 1.02,
+            "scale_to": 1.08,
+            "x_offset": -5,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700,
+          "overlay_fx": "lightleak_warm"
+        },
+        {
+          "id": 4,
+          "code": "blur_snap_out",
+          "label": "Zoom Halus",
+          "duration_ratio": 0.16,
+          "speed_curve": "easeOutQuad",
+          "ken_burns": {
+            "scale_from": 1.12,
+            "scale_to": 1.02,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 5,
+          "code": "cinematic_outro",
+          "label": "Outro Romantis",
+          "duration_ratio": 0.22,
+          "speed_curve": "easeOutQuad",
+          "ken_burns": {
+            "scale_from": 1,
+            "scale_to": 1.08,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700,
+          "overlay_fx": "vignette_gold"
+        }
       ],
-      "ken_burns": {
-        "scale_from": 1.12,
-        "scale_to": 1.02,
-        "x_offset": 0,
-        "y_offset": -10
+      "branding_defaults": {
+        "logo_position": "top-right",
+        "logo_opacity": 0.55,
+        "logo_size": 92,
+        "watermark_opacity": 0.65
       },
-      "transition_in": "whipkiri",
-      "transition_duration_ms": 300
+      "typography": {
+        "font_family": "Cormorant Garamond",
+        "text_color": "#fff7e8",
+        "text_position": "bawah",
+        "text_style": "shadow"
+      },
+      "audio_sync": {
+        "snap_to_beat": true,
+        "beat_interval_ms": 508,
+        "fade_out_ms": 1500
+      }
     },
     {
-      "id": 3,
-      "code": "editorial_fade",
-      "label": "Soft Editorial Hold",
-      "duration_ratio": 0.2,
-      "speed_curve": "linear_smooth",
-      "ken_burns": {
-        "scale_from": 1.03,
-        "scale_to": 1.09,
-        "x_offset": -6,
-        "y_offset": 0
+      "template_id": "minimal-clean",
+      "name": "Minimal Clean",
+      "style_label": "Bersih, modern, ringan",
+      "version": "4.0",
+      "aspect_ratio": "9:16",
+      "resolution": {
+        "width": 720,
+        "height": 1280
       },
-      "transition_in": "dissolve",
-      "transition_duration_ms": 600,
-      "overlay_fx": "lightleak_warm"
+      "default_duration_sec": 15,
+      "bpm": 118,
+      "playback_logic_count": 5,
+      "playback_logics": [
+        {
+          "id": 1,
+          "code": "beat_cut_zoom",
+          "label": "Opening Bersih",
+          "duration_ratio": 0.2,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1,
+            "scale_to": 1.05,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 2,
+          "code": "velocity_slowmo",
+          "label": "Detail Minimal",
+          "duration_ratio": 0.2,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1.04,
+            "scale_to": 1,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 3,
+          "code": "editorial_fade",
+          "label": "Ruang Dekor",
+          "duration_ratio": 0.2,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1,
+            "scale_to": 1.05,
+            "x_offset": -4,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 4,
+          "code": "blur_snap_out",
+          "label": "Geser Halus",
+          "duration_ratio": 0.2,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1.06,
+            "scale_to": 1.01,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 5,
+          "code": "cinematic_outro",
+          "label": "Outro Minimal",
+          "duration_ratio": 0.2,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1,
+            "scale_to": 1.05,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        }
+      ],
+      "branding_defaults": {
+        "logo_position": "top-right",
+        "logo_opacity": 0.55,
+        "logo_size": 92,
+        "watermark_opacity": 0.65
+      },
+      "typography": {
+        "font_family": "Montserrat",
+        "text_color": "#ffffff",
+        "text_position": "bawah",
+        "text_style": "shadow"
+      },
+      "audio_sync": {
+        "snap_to_beat": true,
+        "beat_interval_ms": 508,
+        "fade_out_ms": 1500
+      }
     },
     {
-      "id": 4,
-      "code": "blur_snap_out",
-      "label": "Zoom Out Blur Snap",
-      "duration_ratio": 0.16,
-      "speed_curve": "easeInOutCubic",
-      "ken_burns": {
-        "scale_from": 1.22,
-        "scale_to": 1.0,
-        "x_offset": 0,
-        "y_offset": 0
+      "template_id": "garden-botanical",
+      "name": "Garden Botanical",
+      "style_label": "Bunga, taman, feminin",
+      "version": "4.0",
+      "aspect_ratio": "9:16",
+      "resolution": {
+        "width": 720,
+        "height": 1280
       },
-      "transition_in": "zoomoutblur",
-      "transition_duration_ms": 350
+      "default_duration_sec": 20,
+      "bpm": 118,
+      "playback_logic_count": 5,
+      "playback_logics": [
+        {
+          "id": 1,
+          "code": "beat_cut_zoom",
+          "label": "Opening Bunga",
+          "duration_ratio": 0.18,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1,
+            "scale_to": 1.1,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 2,
+          "code": "velocity_slowmo",
+          "label": "Rangkaian Detail",
+          "duration_ratio": 0.24,
+          "speed_curve": "easeInOutCubic",
+          "ken_burns": {
+            "scale_from": 1.08,
+            "scale_to": 1.02,
+            "x_offset": 0,
+            "y_offset": -8
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 3,
+          "code": "editorial_fade",
+          "label": "Taman Pelaminan",
+          "duration_ratio": 0.22,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1.02,
+            "scale_to": 1.1,
+            "x_offset": -6,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700,
+          "overlay_fx": "lightleak_warm"
+        },
+        {
+          "id": 4,
+          "code": "blur_snap_out",
+          "label": "Zoom Botanical",
+          "duration_ratio": 0.14,
+          "speed_curve": "easeOutQuad",
+          "ken_burns": {
+            "scale_from": 1.14,
+            "scale_to": 1.03,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 5,
+          "code": "cinematic_outro",
+          "label": "Outro Bunga",
+          "duration_ratio": 0.22,
+          "speed_curve": "easeOutQuad",
+          "ken_burns": {
+            "scale_from": 1,
+            "scale_to": 1.09,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700,
+          "overlay_fx": "vignette_gold"
+        }
+      ],
+      "branding_defaults": {
+        "logo_position": "top-right",
+        "logo_opacity": 0.55,
+        "logo_size": 92,
+        "watermark_opacity": 0.65
+      },
+      "typography": {
+        "font_family": "Great Vibes",
+        "text_color": "#f4f7f1",
+        "text_position": "bawah",
+        "text_style": "shadow"
+      },
+      "audio_sync": {
+        "snap_to_beat": true,
+        "beat_interval_ms": 508,
+        "fade_out_ms": 1500
+      }
     },
     {
-      "id": 5,
-      "code": "cinematic_outro",
-      "label": "Cinematic Fade Outro",
-      "duration_ratio": 0.22,
-      "speed_curve": "easeOutQuad",
-      "ken_burns": {
-        "scale_from": 1.0,
-        "scale_to": 1.1,
-        "x_offset": 0,
-        "y_offset": 0
+      "template_id": "capcut-velocity",
+      "name": "CapCut Velocity",
+      "style_label": "Cepat, beat, energik",
+      "version": "4.0",
+      "aspect_ratio": "9:16",
+      "resolution": {
+        "width": 720,
+        "height": 1280
       },
-      "transition_in": "fadehangat",
-      "transition_duration_ms": 800,
-      "overlay_fx": "vignette_gold"
+      "default_duration_sec": 20,
+      "bpm": 118,
+      "playback_logic_count": 5,
+      "playback_logics": [
+        {
+          "id": 1,
+          "code": "beat_cut_zoom",
+          "label": "Beat Cut Zoom In",
+          "duration_ratio": 0.18,
+          "speed_curve": "easeOutExpo",
+          "ken_burns": {
+            "scale_from": 1,
+            "scale_to": 1.18,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 2,
+          "code": "velocity_slowmo",
+          "label": "Velocity Ramp",
+          "duration_ratio": 0.24,
+          "speed_curve": "ramp_fast_slow",
+          "ken_burns": {
+            "scale_from": 1.12,
+            "scale_to": 1.02,
+            "x_offset": 0,
+            "y_offset": -10
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700,
+          "speed_keyframes": [
+            2.2,
+            1.0,
+            0.45,
+            0.45,
+            1.6
+          ]
+        },
+        {
+          "id": 3,
+          "code": "editorial_fade",
+          "label": "Soft Editorial Hold",
+          "duration_ratio": 0.2,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1.03,
+            "scale_to": 1.09,
+            "x_offset": -6,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700,
+          "overlay_fx": "lightleak_warm"
+        },
+        {
+          "id": 4,
+          "code": "blur_snap_out",
+          "label": "Zoom Out Halus",
+          "duration_ratio": 0.16,
+          "speed_curve": "easeInOutCubic",
+          "ken_burns": {
+            "scale_from": 1.22,
+            "scale_to": 1,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 5,
+          "code": "cinematic_outro",
+          "label": "Cinematic Outro",
+          "duration_ratio": 0.22,
+          "speed_curve": "easeOutQuad",
+          "ken_burns": {
+            "scale_from": 1,
+            "scale_to": 1.1,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700,
+          "overlay_fx": "vignette_gold"
+        }
+      ],
+      "branding_defaults": {
+        "logo_position": "top-right",
+        "logo_opacity": 0.55,
+        "logo_size": 92,
+        "watermark_opacity": 0.65
+      },
+      "typography": {
+        "font_family": "Playfair Display",
+        "text_color": "#f0d48a",
+        "text_position": "bawah",
+        "text_style": "shadow"
+      },
+      "audio_sync": {
+        "snap_to_beat": true,
+        "beat_interval_ms": 508,
+        "fade_out_ms": 1500
+      }
+    },
+    {
+      "template_id": "adat-elegan",
+      "name": "Adat Elegan",
+      "style_label": "Klasik, megah, formal",
+      "version": "4.0",
+      "aspect_ratio": "9:16",
+      "resolution": {
+        "width": 720,
+        "height": 1280
+      },
+      "default_duration_sec": 25,
+      "bpm": 118,
+      "playback_logic_count": 5,
+      "playback_logics": [
+        {
+          "id": 1,
+          "code": "beat_cut_zoom",
+          "label": "Pembuka Adat",
+          "duration_ratio": 0.2,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1,
+            "scale_to": 1.07,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 2,
+          "code": "velocity_slowmo",
+          "label": "Detail Seserahan",
+          "duration_ratio": 0.2,
+          "speed_curve": "easeInOutCubic",
+          "ken_burns": {
+            "scale_from": 1.05,
+            "scale_to": 1.01,
+            "x_offset": 0,
+            "y_offset": -5
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 3,
+          "code": "editorial_fade",
+          "label": "Pelaminan Megah",
+          "duration_ratio": 0.24,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1.02,
+            "scale_to": 1.08,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 4,
+          "code": "blur_snap_out",
+          "label": "Zoom Klasik",
+          "duration_ratio": 0.14,
+          "speed_curve": "easeOutQuad",
+          "ken_burns": {
+            "scale_from": 1.1,
+            "scale_to": 1.02,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 5,
+          "code": "cinematic_outro",
+          "label": "Penutup Adat",
+          "duration_ratio": 0.22,
+          "speed_curve": "easeOutQuad",
+          "ken_burns": {
+            "scale_from": 1,
+            "scale_to": 1.07,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700,
+          "overlay_fx": "vignette_gold"
+        }
+      ],
+      "branding_defaults": {
+        "logo_position": "top-right",
+        "logo_opacity": 0.55,
+        "logo_size": 92,
+        "watermark_opacity": 0.65
+      },
+      "typography": {
+        "font_family": "Cinzel",
+        "text_color": "#f0d48a",
+        "text_position": "tengah",
+        "text_style": "shadow"
+      },
+      "audio_sync": {
+        "snap_to_beat": true,
+        "beat_interval_ms": 508,
+        "fade_out_ms": 1500
+      }
+    },
+    {
+      "template_id": "islami-soft",
+      "name": "Islami Soft",
+      "style_label": "Tenang, bersih, syahdu",
+      "version": "4.0",
+      "aspect_ratio": "9:16",
+      "resolution": {
+        "width": 720,
+        "height": 1280
+      },
+      "default_duration_sec": 20,
+      "bpm": 118,
+      "playback_logic_count": 5,
+      "playback_logics": [
+        {
+          "id": 1,
+          "code": "beat_cut_zoom",
+          "label": "Opening Tenang",
+          "duration_ratio": 0.2,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1,
+            "scale_to": 1.06,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 2,
+          "code": "velocity_slowmo",
+          "label": "Detail Akad",
+          "duration_ratio": 0.22,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1.05,
+            "scale_to": 1.01,
+            "x_offset": 0,
+            "y_offset": -5
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 3,
+          "code": "editorial_fade",
+          "label": "Ruang Syahdu",
+          "duration_ratio": 0.22,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1.01,
+            "scale_to": 1.07,
+            "x_offset": -4,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700,
+          "overlay_fx": "lightleak_warm"
+        },
+        {
+          "id": 4,
+          "code": "blur_snap_out",
+          "label": "Zoom Lembut",
+          "duration_ratio": 0.14,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1.09,
+            "scale_to": 1.02,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        },
+        {
+          "id": 5,
+          "code": "cinematic_outro",
+          "label": "Outro Doa",
+          "duration_ratio": 0.22,
+          "speed_curve": "linear_smooth",
+          "ken_burns": {
+            "scale_from": 1,
+            "scale_to": 1.06,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700
+        }
+      ],
+      "branding_defaults": {
+        "logo_position": "top-right",
+        "logo_opacity": 0.55,
+        "logo_size": 92,
+        "watermark_opacity": 0.65
+      },
+      "typography": {
+        "font_family": "Italiana",
+        "text_color": "#ffffff",
+        "text_position": "bawah",
+        "text_style": "shadow"
+      },
+      "audio_sync": {
+        "snap_to_beat": true,
+        "beat_interval_ms": 508,
+        "fade_out_ms": 1500
+      }
     }
-  ],
-  "branding_defaults": {
-    "wcc_label": "WCC",
-    "planner_label": "Wedding Planner",
-    "logo_position": "top-right",
-    "logo_opacity": 0.55,
-    "logo_size": 46
-  },
-  "typography": {
-    "primary_font": "Georgia, serif",
-    "accent_font": "cursive",
-    "font_family": "Playfair Display",
-    "text_color": "#f0d48a",
-    "text_position": "bawah",
-    "text_style": "shadow"
-  },
-  "audio_sync": {
-    "snap_to_beat": true,
-    "beat_interval_ms": 508,
-    "fade_out_ms": 1500
-  }
+  ]
 }
