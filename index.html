@@ -414,6 +414,9 @@
       rafId: null,
       audioEl: null,
       audioUrl: null,
+      audioSrc: "",
+      audioSource: "",
+      audioName: "",
       recording: false,
       recorder: null,
       recordingFinishScheduled: false,
@@ -647,6 +650,41 @@
       updateFileEstimate();
     }
 
+    function clearBackgroundAudio() {
+      if (state.audioEl) state.audioEl.pause();
+      if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
+      state.audioEl = null;
+      state.audioUrl = null;
+      state.audioSrc = "";
+      state.audioSource = "";
+      state.audioName = "";
+    }
+
+    function setBackgroundAudio(src, name, source, objectUrl = null) {
+      clearBackgroundAudio();
+      state.audioEl = new Audio(src);
+      state.audioEl.loop = true;
+      state.audioEl.preload = "auto";
+      state.audioUrl = objectUrl;
+      state.audioSrc = src;
+      state.audioSource = source;
+      state.audioName = name;
+      if (state.audioCtx) ensureAudioGraph();
+    }
+
+    function applyTemplateMusic(template) {
+      if (state.audioSource === "manual") return;
+      const music = template?.music;
+      const src = typeof music === "string" ? music : music?.src;
+      if (typeof src !== "string" || !src) {
+        if (state.audioSource === "template") clearBackgroundAudio();
+        return;
+      }
+      const name = typeof music === "object" && music.name ? music.name : src.split("/").pop();
+      if (state.audioSource === "template" && state.audioSrc === src) return;
+      setBackgroundAudio(src, name, "template");
+    }
+
     async function loadTemplate(templateUrl = state.templateUrl) {
       const tplStatus = document.getElementById("tplStatus");
       try {
@@ -663,6 +701,7 @@
           state.templateUrl = templateUrl;
           tplStatus.textContent = "Template aktif: " + data.name;
           applyTemplateDefaults(data);
+          applyTemplateMusic(data);
           document.getElementById("inpTemplate").value = templateUrl;
         }
       } catch (err) {
@@ -1241,10 +1280,6 @@
       invalidateExport("Template berubah; hasil export sebelumnya tidak berlaku.");
       if (!state.manualOverrides.coupleName) document.getElementById("inpTitle").value = "";
       if (!state.manualOverrides.date) document.getElementById("inpSub").value = "";
-      if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
-      state.audioUrl = null;
-      state.audioEl = null;
-      document.getElementById("audioInput").value = "";
       await loadTemplate(nextTemplate);
       persistConfig();
     });
@@ -1285,11 +1320,8 @@
       const file = (event.target.files || [])[0];
       if (!file) return;
       invalidateExport();
-      if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
-      state.audioUrl = URL.createObjectURL(file);
-      state.audioEl = new Audio(state.audioUrl);
-      state.audioEl.loop = true;
-      state.audioEl.preload = "auto";
+      const url = URL.createObjectURL(file);
+      setBackgroundAudio(url, file.name, "manual", url);
       setStatus("Audio latar siap dan akan ikut masuk hasil rekaman: " + file.name, true);
     });
 
