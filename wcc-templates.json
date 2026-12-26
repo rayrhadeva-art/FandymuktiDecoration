@@ -1,145 +1,118 @@
 {
-  "version": "1.1.0",
-  "meta": {
-    "app": "Fandy Mukty Wedding Planner",
-    "aspectRatio": "9:16",
-    "canvas": {
-      "width": 1080,
-      "height": 1920
-    },
-    "safeArea": {
-      "top": 180,
-      "bottom": 240,
-      "left": 80,
-      "right": 80
-    }
+  "template_id": "fm-wcc-capcut-5logic-v3",
+  "name": "WCC CapCut Velocity & Editorial",
+  "version": "3.0",
+  "aspect_ratio": "9:16",
+  "resolution": {
+    "width": 720,
+    "height": 1280
   },
-  "defaults": {
-    "coupleTitle": "Saskia Anastasya & Fandy Mukti",
-    "eventDate": "23 JANUARI 2027",
-    "watermark": {
-      "text": "FANDY MUKTY • @fandymuktydekorasi",
-      "position": {
-        "x": "center",
-        "y": 1760
-      },
-      "style": {
-        "fontSize": 26,
-        "color": "#FFFFFF",
-        "opacity": 0.9,
-        "letterSpacing": 2,
-        "backdrop": {
-          "enabled": true,
-          "color": "rgba(15, 12, 10, 0.45)",
-          "paddingX": 24,
-          "paddingY": 10,
-          "borderRadius": 999,
-          "blur": 6
-        }
-      }
-    }
-  },
-  "overlays": {
-    "captionScrim": {
-      "enabled": true,
-      "type": "linear-gradient",
-      "direction": "to top",
-      "stops": [
-        {
-          "offset": 0.0,
-          "color": "rgba(0, 0, 0, 0.62)"
-        },
-        {
-          "offset": 0.35,
-          "color": "rgba(0, 0, 0, 0.28)"
-        },
-        {
-          "offset": 1.0,
-          "color": "rgba(0, 0, 0, 0.0)"
-        }
-      ]
-    },
-    "outroVignette": {
-      "enabled": true,
-      "type": "radial-gradient",
-      "innerColor": "rgba(0, 0, 0, 0.28)",
-      "outerColor": "rgba(0, 0, 0, 0.72)"
-    }
-  },
-  "templates": [
+  "default_duration_sec": 20,
+  "bpm": 118,
+  "playback_logic_count": 5,
+  "playback_logics": [
     {
-      "id": "romance-vertical-9x16",
-      "name": "Romance 9:16",
-      "scenes": {
-        "caption": {
-          "layout": {
-            "x": "center",
-            "y": 1460,
-            "maxWidth": 900,
-            "textAlign": "center"
-          },
-          "style": {
-            "color": "#FFFDF7",
-            "fontSize": 46,
-            "lineHeight": 1.3,
-            "textShadow": "0 4px 18px rgba(0, 0, 0, 0.75)"
-          },
-          "useOverlay": "captionScrim"
-        },
-        "outro": {
-          "transition": {
-            "type": "crossfade",
-            "durationMs": 600,
-            "dipColor": null
-          },
-          "useOverlay": "outroVignette",
-          "blocks": {
-            "icon": {
-              "type": "ring-icon",
-              "x": "center",
-              "y": 730,
-              "size": 76,
-              "color": "#FFF8E7",
-              "dropShadow": "0 4px 16px rgba(0, 0, 0, 0.8)"
-            },
-            "headline": {
-              "text": "ROMANCE",
-              "x": "center",
-              "y": 870,
-              "fontSize": 96,
-              "fontWeight": 700,
-              "letterSpacing": 10,
-              "color": "#FFF6D6",
-              "textShadow": "0 6px 24px rgba(0, 0, 0, 0.85)"
-            },
-            "subline": {
-              "text": "Forever starts here",
-              "x": "center",
-              "y": 1010,
-              "fontSize": 44,
-              "fontStyle": "italic",
-              "color": "#FFFFFF",
-              "textShadow": "0 4px 18px rgba(0, 0, 0, 0.85)"
-            },
-            "couple": {
-              "x": "center",
-              "y": 1140,
-              "fontSize": 36,
-              "color": "#F7E7B4",
-              "textShadow": "0 3px 14px rgba(0, 0, 0, 0.85)"
-            },
-            "date": {
-              "x": "center",
-              "y": 1210,
-              "fontSize": 28,
-              "letterSpacing": 4,
-              "color": "#FFFFFF",
-              "opacity": 0.92,
-              "textShadow": "0 3px 12px rgba(0, 0, 0, 0.85)"
-            }
-          }
-        }
-      }
+      "id": 1,
+      "code": "beat_cut_zoom",
+      "label": "Beat Cut Zoom In",
+      "duration_ratio": 0.18,
+      "speed_curve": "easeOutExpo",
+      "ken_burns": {
+        "scale_from": 1.0,
+        "scale_to": 1.18,
+        "x_offset": 0,
+        "y_offset": 0
+      },
+      "transition_in": "flash",
+      "transition_duration_ms": 250
+    },
+    {
+      "id": 2,
+      "code": "velocity_slowmo",
+      "label": "CapCut Velocity Ramp",
+      "duration_ratio": 0.24,
+      "speed_curve": "ramp_fast_slow",
+      "speed_keyframes": [
+        2.2,
+        1.0,
+        0.45,
+        0.45,
+        1.6
+      ],
+      "ken_burns": {
+        "scale_from": 1.12,
+        "scale_to": 1.02,
+        "x_offset": 0,
+        "y_offset": -10
+      },
+      "transition_in": "whipkiri",
+      "transition_duration_ms": 300
+    },
+    {
+      "id": 3,
+      "code": "editorial_fade",
+      "label": "Soft Editorial Hold",
+      "duration_ratio": 0.2,
+      "speed_curve": "linear_smooth",
+      "ken_burns": {
+        "scale_from": 1.03,
+        "scale_to": 1.09,
+        "x_offset": -6,
+        "y_offset": 0
+      },
+      "transition_in": "dissolve",
+      "transition_duration_ms": 600,
+      "overlay_fx": "lightleak_warm"
+    },
+    {
+      "id": 4,
+      "code": "blur_snap_out",
+      "label": "Zoom Out Blur Snap",
+      "duration_ratio": 0.16,
+      "speed_curve": "easeInOutCubic",
+      "ken_burns": {
+        "scale_from": 1.22,
+        "scale_to": 1.0,
+        "x_offset": 0,
+        "y_offset": 0
+      },
+      "transition_in": "zoomoutblur",
+      "transition_duration_ms": 350
+    },
+    {
+      "id": 5,
+      "code": "cinematic_outro",
+      "label": "Cinematic Fade Outro",
+      "duration_ratio": 0.22,
+      "speed_curve": "easeOutQuad",
+      "ken_burns": {
+        "scale_from": 1.0,
+        "scale_to": 1.1,
+        "x_offset": 0,
+        "y_offset": 0
+      },
+      "transition_in": "fadehangat",
+      "transition_duration_ms": 800,
+      "overlay_fx": "vignette_gold"
     }
-  ]
+  ],
+  "branding_defaults": {
+    "wcc_label": "WCC",
+    "planner_label": "Wedding Planner",
+    "logo_position": "atas-kiri-kanan",
+    "logo_opacity": 0.92,
+    "logo_size": 76
+  },
+  "typography": {
+    "primary_font": "Georgia, serif",
+    "accent_font": "cursive",
+    "text_color": "#f0d48a",
+    "text_position": "bawah",
+    "text_style": "shadow"
+  },
+  "audio_sync": {
+    "snap_to_beat": true,
+    "beat_interval_ms": 508,
+    "fade_out_ms": 1500
+  }
 }
