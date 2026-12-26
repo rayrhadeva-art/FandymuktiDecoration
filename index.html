@@ -6,6 +6,11 @@
   <meta name="theme-color" content="#0e0e11" />
   <title>WCC Studio — Reel Maker</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <style>
     :root {
       --bg: #0e0e11;
@@ -337,7 +342,7 @@
     <!-- TAB 5 LOGIKA -->
     <section class="panel" id="tab-logika">
       <div id="logicList"></div>
-      <div class="status" id="tplStatus">Memuat wccc-template.json...</div>
+      <div class="status" id="tplStatus">Memuat wcc-templates.json...</div>
     </section>
 
     <div class="status" id="globalStatus"></div>
@@ -356,11 +361,11 @@
       version: "3.0",
       default_duration_sec: 20,
       playback_logics: [
-        { id: 1, code: "beat_cut_zoom", label: "Beat Cut Zoom In", duration_ratio: 0.18, ken_burns: { scale_from: 1.0, scale_to: 1.18, x_offset: 0, y_offset: 0 }, transition_in: "flash" },
-        { id: 2, code: "velocity_slowmo", label: "CapCut Velocity Ramp", duration_ratio: 0.24, ken_burns: { scale_from: 1.12, scale_to: 1.02, x_offset: 0, y_offset: -10 }, transition_in: "whipkiri" },
-        { id: 3, code: "editorial_fade", label: "Soft Editorial Hold", duration_ratio: 0.20, ken_burns: { scale_from: 1.03, scale_to: 1.09, x_offset: -6, y_offset: 0 }, transition_in: "dissolve" },
-        { id: 4, code: "blur_snap_out", label: "Zoom Out Blur Snap", duration_ratio: 0.16, ken_burns: { scale_from: 1.22, scale_to: 1.0, x_offset: 0, y_offset: 0 }, transition_in: "zoomoutblur" },
-        { id: 5, code: "cinematic_outro", label: "Cinematic Fade Outro", duration_ratio: 0.22, ken_burns: { scale_from: 1.0, scale_to: 1.10, x_offset: 0, y_offset: 0 }, transition_in: "fadehangat" }
+        { id: 1, code: "beat_cut_zoom", label: "Beat Cut Zoom In", duration_ratio: 0.18, speed_curve: "easeOutExpo", ken_burns: { scale_from: 1.0, scale_to: 1.18, x_offset: 0, y_offset: 0 }, transition_in: "flash", transition_duration_ms: 250 },
+        { id: 2, code: "velocity_slowmo", label: "CapCut Velocity Ramp", duration_ratio: 0.24, speed_curve: "ramp_fast_slow", speed_keyframes: [2.2, 1.0, 0.45, 0.45, 1.6], ken_burns: { scale_from: 1.12, scale_to: 1.02, x_offset: 0, y_offset: -10 }, transition_in: "whipkiri", transition_duration_ms: 300 },
+        { id: 3, code: "editorial_fade", label: "Soft Editorial Hold", duration_ratio: 0.20, speed_curve: "linear_smooth", ken_burns: { scale_from: 1.03, scale_to: 1.09, x_offset: -6, y_offset: 0 }, transition_in: "dissolve", transition_duration_ms: 600, overlay_fx: "lightleak_warm" },
+        { id: 4, code: "blur_snap_out", label: "Zoom Out Blur Snap", duration_ratio: 0.16, speed_curve: "easeInOutCubic", ken_burns: { scale_from: 1.22, scale_to: 1.0, x_offset: 0, y_offset: 0 }, transition_in: "zoomoutblur", transition_duration_ms: 350 },
+        { id: 5, code: "cinematic_outro", label: "Cinematic Fade Outro", duration_ratio: 0.22, speed_curve: "easeOutQuad", ken_burns: { scale_from: 1.0, scale_to: 1.10, x_offset: 0, y_offset: 0 }, transition_in: "fadehangat", transition_duration_ms: 800, overlay_fx: "vignette_gold" }
       ],
       typography: { text_color: "#f0d48a", text_position: "bawah" }
     };
@@ -376,7 +381,11 @@
       lastTs: 0,
       rafId: null,
       audioEl: null,
-      audioUrl: null
+      audioUrl: null,
+      recording: false,
+      configLoaded: false,
+      audioCtx: null,
+      audioDest: null
     };
 
     const canvas = document.getElementById("stage");
@@ -398,6 +407,42 @@
 
     function easeOutQuad(t) { return 1 - (1 - t) * (1 - t); }
     function easeOutExpo(t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
+    function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function escapeHtml(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function applySpeedCurve(logic, t) {
+      switch (logic.speed_curve) {
+        case "easeOutExpo": return easeOutExpo(t);
+        case "easeInOutCubic": return easeInOutCubic(t);
+        case "ramp_fast_slow": return t < 0.35 ? easeOutExpo(t / 0.35) * 0.55 : 0.55 + easeInOutCubic((t - 0.35) / 0.65) * 0.45;
+        case "linear_smooth": return t * t * (3 - 2 * t);
+        default: return easeOutQuad(t);
+      }
+    }
+    function velocityRate(logic, t) {
+      const kf = logic.speed_keyframes;
+      if (!Array.isArray(kf) || kf.length < 2) return 1;
+      const pos = Math.max(0, Math.min(1, t)) * (kf.length - 1);
+      const i = Math.min(kf.length - 2, Math.floor(pos));
+      const frac = pos - i;
+      return kf[i] + (kf[i + 1] - kf[i]) * frac;
+    }
+    function getSegments(totalMs) {
+      const logics = state.template.playback_logics || FALLBACK_TEMPLATE.playback_logics;
+      const weights = state.clips.map((_, i) => {
+        const r = Number(logics[i % logics.length].duration_ratio);
+        return r > 0 ? r : 0.2;
+      });
+      const sum = weights.reduce((a, b) => a + b, 0) || 1;
+      let acc = 0;
+      return weights.map(w => {
+        const dur = totalMs * w / sum;
+        const seg = { start: acc, dur };
+        acc += dur;
+        return seg;
+      });
+    }
 
     function saveConfig() {
       const cfg = {
@@ -423,7 +468,8 @@
     function loadConfig() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
+        if (!raw) { syncRangeLabels(); return; }
+        state.configLoaded = true;
         const cfg = JSON.parse(raw);
         if (cfg.title !== undefined) document.getElementById("inpTitle").value = cfg.title;
         if (cfg.sub !== undefined) document.getElementById("inpSub").value = cfg.sub;
@@ -452,18 +498,34 @@
     async function loadTemplate() {
       const tplStatus = document.getElementById("tplStatus");
       try {
-        const res = await fetch("wccc-template.json", { cache: "no-store" });
+        const res = await fetch("wcc-templates.json", { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         if (Array.isArray(data.playback_logics) && data.playback_logics.length > 0) {
           state.template = data;
           tplStatus.textContent = "Template aktif: " + data.name + " (v" + (data.version || "3.0") + ")";
+          if (!state.configLoaded) applyTemplateDefaults(data);
         }
       } catch (err) {
         tplStatus.textContent = "Mode offline/lokal: memakai template bawaan 5 logika.";
       }
       renderLogicList();
       drawFrame(state.elapsedMs);
+    }
+
+    function applyTemplateDefaults(data) {
+      const b = data.branding_defaults || {};
+      const t = data.typography || {};
+      const set = (id, v) => { if (v !== undefined && v !== null && v !== "") document.getElementById(id).value = v; };
+      set("inpDur", data.default_duration_sec);
+      set("inpColor", t.text_color);
+      set("inpPos", t.text_position);
+      set("inpLogoPos", b.logo_position);
+      set("inpLogoSize", b.logo_size);
+      if (b.logo_opacity !== undefined) set("inpLogoOp", Math.round(Number(b.logo_opacity) * 100));
+      set("inpWccLabel", b.wcc_label);
+      set("inpWpLabel", b.planner_label);
+      syncRangeLabels();
     }
 
     function renderLogicList() {
@@ -473,10 +535,10 @@
       list.innerHTML = logics.map(l => `
         <div class="logic-card">
           <div>
-            <strong>${l.id}. ${l.label}</strong>
-            <span>Transisi: ${l.transition_in || "dissolve"} · Rasio: ${Math.round((l.duration_ratio || 0.2) * 100)}%</span>
+            <strong>${escapeHtml(l.id)}. ${escapeHtml(l.label)}</strong>
+            <span>Transisi: ${escapeHtml(l.transition_in || "dissolve")} · Rasio: ${Math.round((l.duration_ratio || 0.2) * 100)}%</span>
           </div>
-          <span>${l.code}</span>
+          <span>${escapeHtml(l.code)}</span>
         </div>
       `).join("");
     }
@@ -502,21 +564,21 @@
         if (ratio > 1) dh = size / ratio;
         else dw = size * ratio;
         ctx.drawImage(img, x - dw / 2, y - dh / 2, dw, dh);
-      } else {
-        ctx.fillStyle = "rgba(18,18,22,0.78)";
-        ctx.strokeStyle = "rgba(240,212,138,0.65)";
-        ctx.lineWidth = 2;
-        const w = Math.max(size, 84);
-        const h = Math.max(36, size * 0.48);
-        ctx.beginPath();
-        ctx.roundRect(x - w / 2, y - h / 2, w, h, 10);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = "#f0d48a";
+      } else if (fallbackText) {
+        const maxW = size * 1.9;
+        let fs = Math.max(15, size * 0.30);
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.font = "bold 18px sans-serif";
+        ctx.font = `600 ${fs}px Georgia, serif`;
+        while (ctx.measureText(fallbackText).width > maxW && fs > 11) {
+          fs -= 1;
+          ctx.font = `600 ${fs}px Georgia, serif`;
+        }
+        ctx.shadowColor = "rgba(0,0,0,0.85)";
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = "rgba(240,212,138,0.95)";
         ctx.fillText(fallbackText, x, y);
+        ctx.shadowBlur = 0;
       }
       ctx.restore();
     }
@@ -556,11 +618,19 @@
       if (pos === "atas") yBase = 210;
       else if (pos === "tengah") yBase = canvas.height / 2;
 
-      const grad = ctx.createLinearGradient(0, canvas.height * 0.58, 0, canvas.height);
-      grad.addColorStop(0, "rgba(0,0,0,0)");
-      grad.addColorStop(1, "rgba(0,0,0,0.68)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, canvas.height * 0.58, canvas.width, canvas.height * 0.42);
+      if (pos === "bawah") {
+        const grad = ctx.createLinearGradient(0, canvas.height * 0.58, 0, canvas.height);
+        grad.addColorStop(0, "rgba(0,0,0,0)");
+        grad.addColorStop(1, "rgba(0,0,0,0.68)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, canvas.height * 0.58, canvas.width, canvas.height * 0.42);
+      } else if (pos === "atas") {
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.34);
+        grad.addColorStop(0, "rgba(0,0,0,0.62)");
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height * 0.34);
+      }
 
       ctx.save();
       ctx.textAlign = "center";
@@ -568,14 +638,23 @@
       ctx.shadowBlur = 14;
       ctx.globalAlpha = Math.max(0.25, Math.min(1, progress * 3));
 
+      const fitFont = (text, startSize, weight, family, maxW) => {
+        let fs = startSize;
+        ctx.font = `${weight} ${fs}px ${family}`;
+        while (ctx.measureText(text).width > maxW && fs > 16) {
+          fs -= 2;
+          ctx.font = `${weight} ${fs}px ${family}`;
+        }
+        return fs;
+      };
       if (title) {
         ctx.fillStyle = color;
-        ctx.font = "bold 52px Georgia, serif";
+        fitFont(title, 52, "bold", "Georgia, serif", canvas.width - 72);
         ctx.fillText(title, canvas.width / 2, yBase);
       }
       if (sub) {
         ctx.fillStyle = "#ffffff";
-        ctx.font = "27px sans-serif";
+        fitFont(sub, 27, "400", "sans-serif", canvas.width - 72);
         ctx.fillText(sub, canvas.width / 2, yBase + 46);
       }
       ctx.restore();
@@ -590,11 +669,21 @@
       }
     }
 
-    function syncVideoPlayback(activeIdx) {
+    function syncVideoPlayback(activeIdx, rate = 1) {
       const muteVid = document.getElementById("chkMuteVideo").checked;
       state.clips.forEach((c, i) => {
         if (c.type !== "video") return;
-        c.el.muted = muteVid;
+        if (c._gain) {
+          // Sudah lewat WebAudio: mute diatur gain, elemen jangan di-mute
+          // supaya suaranya tetap bisa masuk rekaman saat tidak di-mute.
+          c.el.muted = false;
+          c._gain.gain.value = muteVid ? 0 : 1;
+        } else {
+          c.el.muted = muteVid;
+        }
+        if (i === activeIdx) {
+          try { c.el.playbackRate = Math.max(0.25, Math.min(4, rate || 1)); } catch (e) {}
+        }
         if (state.playing && i === activeIdx) {
           if (c.el.paused) c.el.play().catch(() => {});
         } else {
@@ -625,41 +714,83 @@
 
       const logics = state.template.playback_logics || FALLBACK_TEMPLATE.playback_logics;
       const count = state.clips.length;
-      const slotMs = totalMs / count;
-      const idx = Math.min(count - 1, Math.floor(elapsedMs / slotMs));
-      const localT = Math.max(0, Math.min(1, (elapsedMs - idx * slotMs) / slotMs));
+      const segments = getSegments(totalMs);
+      let idx = segments.findIndex(s => elapsedMs < s.start + s.dur);
+      if (idx < 0) idx = count - 1;
+      const seg = segments[idx];
+      const localMs = Math.max(0, Math.min(seg.dur, elapsedMs - seg.start));
+      const localT = seg.dur > 0 ? localMs / seg.dur : 0;
       const logic = logics[idx % logics.length];
       const clip = state.clips[idx];
 
       if (state.activeClipIdx !== idx) {
         state.activeClipIdx = idx;
         if (clip.type === "video") {
-          try { clip.el.currentTime = 0; } catch (e) {}
+          try {
+            const d = clip.el.duration;
+            clip.el.currentTime = (isFinite(d) && d > 0) ? (localMs / 1000) % d : localMs / 1000;
+          } catch (e) {}
         }
       }
-      syncVideoPlayback(idx);
+      syncVideoPlayback(idx, velocityRate(logic, localT));
 
       const kb = logic.ken_burns || { scale_from: 1.0, scale_to: 1.1, x_offset: 0, y_offset: 0 };
-      const eased = logic.code === "beat_cut_zoom" ? easeOutExpo(localT) : easeOutQuad(localT);
-      const scale = clip.type === "video" ? 1.0 + eased * 0.06 : kb.scale_from + (kb.scale_to - kb.scale_from) * eased;
-      const ox = (kb.x_offset || 0) * eased * 2.5;
+      const eased = applySpeedCurve(logic, localT);
+      let scale = clip.type === "video" ? 1.0 + eased * 0.06 : kb.scale_from + (kb.scale_to - kb.scale_from) * eased;
+      let ox = (kb.x_offset || 0) * eased * 2.5;
       const oy = (kb.y_offset || 0) * eased * 2.5;
 
-      ctx.save();
-      if (clip.type === "video") {
-        drawCoverMedia(clip.el, clip.el.videoWidth, clip.el.videoHeight, scale, ox, oy);
+      const drawClip = (c, sc, dx, dy, alpha = 1, blur = 0) => {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        if (blur > 0.2) { try { ctx.filter = `blur(${blur.toFixed(1)}px)`; } catch (e) {} }
+        if (c.type === "video") drawCoverMedia(c.el, c.el.videoWidth, c.el.videoHeight, sc, dx, dy);
+        else drawCoverMedia(c.el, c.el.naturalWidth, c.el.naturalHeight, sc, dx, dy);
+        ctx.restore();
+      };
+
+      const transMs = Math.min(seg.dur * 0.35, Number(logic.transition_duration_ms) || 300);
+      const transP = (transMs > 0 && localMs < transMs) ? 1 - localMs / transMs : 0;
+
+      if (logic.transition_in === "dissolve" && transP > 0 && idx > 0) {
+        const prevLogic = logics[(idx - 1) % logics.length];
+        const prevKb = prevLogic.ken_burns || {};
+        drawClip(state.clips[idx - 1], prevKb.scale_to || 1.05, (prevKb.x_offset || 0) * 2.5, (prevKb.y_offset || 0) * 2.5, 1, 0);
+        drawClip(clip, scale, ox, oy, 1 - transP, 0);
+      } else if (logic.transition_in === "whipkiri" && transP > 0) {
+        drawClip(clip, scale, ox - transP * cw * 0.55, oy, 1, transP * 7);
+      } else if (logic.transition_in === "zoomoutblur" && transP > 0) {
+        drawClip(clip, scale + transP * 0.18, ox, oy, 1, transP * 14);
       } else {
-        drawCoverMedia(clip.el, clip.el.naturalWidth, clip.el.naturalHeight, scale, ox, oy);
+        drawClip(clip, scale, ox, oy, 1, 0);
       }
 
-      if (localT < 0.14) {
-        const transP = 1 - localT / 0.14;
-        if (logic.transition_in === "flash") ctx.fillStyle = `rgba(255,255,255,${transP * 0.72})`;
-        else if (logic.transition_in === "fadehangat") ctx.fillStyle = `rgba(240,212,138,${transP * 0.42})`;
-        else ctx.fillStyle = `rgba(0,0,0,${transP * 0.42})`;
+      if (transP > 0 && logic.transition_in === "flash") {
+        ctx.fillStyle = `rgba(255,255,255,${(transP * 0.72).toFixed(3)})`;
+        ctx.fillRect(0, 0, cw, ch);
+      } else if (transP > 0 && logic.transition_in === "fadehangat") {
+        ctx.fillStyle = `rgba(240,212,138,${(transP * 0.42).toFixed(3)})`;
         ctx.fillRect(0, 0, cw, ch);
       }
-      ctx.restore();
+
+      if (logic.overlay_fx === "lightleak_warm") {
+        const leak = ctx.createRadialGradient(cw * 0.92, ch * 0.06, 10, cw * 0.92, ch * 0.06, cw * 0.95);
+        leak.addColorStop(0, "rgba(255,190,110,0.34)");
+        leak.addColorStop(1, "rgba(255,190,110,0)");
+        ctx.fillStyle = leak;
+        ctx.fillRect(0, 0, cw, ch);
+      } else if (logic.overlay_fx === "vignette_gold") {
+        const vig = ctx.createRadialGradient(cw / 2, ch / 2, ch * 0.28, cw / 2, ch / 2, ch * 0.72);
+        vig.addColorStop(0, "rgba(0,0,0,0)");
+        vig.addColorStop(1, `rgba(46,32,6,${(0.34 + localT * 0.30).toFixed(3)})`);
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, cw, ch);
+      }
+
+      if (logic.code === "cinematic_outro" && idx === count - 1 && localT > 0.86) {
+        ctx.fillStyle = `rgba(0,0,0,${(((localT - 0.86) / 0.14) * 0.55).toFixed(3)})`;
+        ctx.fillRect(0, 0, cw, ch);
+      }
 
       drawLogos();
       drawOverlayText(tNorm);
@@ -691,6 +822,34 @@
       state.rafId = requestAnimationFrame(loop);
     }
 
+    // Sambungkan audio latar + suara klip video ke satu tujuan rekaman.
+    // Sekali elemen tersambung ke WebAudio, mute diatur lewat gain (lihat syncVideoPlayback).
+    function ensureAudioGraph() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!state.audioCtx) {
+        state.audioCtx = new AC();
+        state.audioDest = state.audioCtx.createMediaStreamDestination();
+      }
+      if (state.audioCtx.state === "suspended") state.audioCtx.resume().catch(() => {});
+      const connect = (el, clipObj) => {
+        if (!el || el._wccConnected) return;
+        try {
+          const src = state.audioCtx.createMediaElementSource(el);
+          const gain = state.audioCtx.createGain();
+          gain.gain.value = 1;
+          src.connect(gain);
+          gain.connect(state.audioDest);
+          gain.connect(state.audioCtx.destination);
+          el._wccConnected = true;
+          if (clipObj) clipObj._gain = gain;
+        } catch (e) {}
+      };
+      if (state.audioEl) connect(state.audioEl, null);
+      state.clips.forEach(c => { if (c.type === "video") connect(c.el, c); });
+      return state.audioDest;
+    }
+
     function startPlayback() {
       if (state.clips.length === 0) {
         setStatus("Tambahkan minimal 1 foto atau video dulu.");
@@ -700,11 +859,12 @@
         state.elapsedMs = 0;
         state.activeClipIdx = -1;
       }
+      if (state.audioCtx) ensureAudioGraph();
       state.playing = true;
       state.lastTs = 0;
       elPlay.textContent = "❚❚ Pause";
       if (state.audioEl) {
-        state.audioEl.currentTime = state.elapsedMs / 1000;
+        try { state.audioEl.currentTime = state.elapsedMs / 1000; } catch (e) {}
         state.audioEl.play().catch(() => {});
       }
       state.rafId = requestAnimationFrame(loop);
@@ -714,7 +874,9 @@
       state.playing = false;
       if (state.rafId) cancelAnimationFrame(state.rafId);
       if (state.audioEl) state.audioEl.pause();
-      state.clips.forEach(c => { if (c.type === "video") c.el.pause(); });
+      state.clips.forEach(c => {
+        if (c.type === "video") { c.el.pause(); try { c.el.playbackRate = 1; } catch (e) {} }
+      });
       elPlay.textContent = "▶ Play";
     }
 
@@ -727,7 +889,7 @@
         div.className = "media-item";
         const thumb = c.type === "video"
           ? `<video src="${c.url}" muted playsinline preload="metadata"></video>`
-          : `<img src="${c.url}" alt="${c.name}" />`;
+          : `<img src="${c.url}" alt="${escapeHtml(c.name)}" />`;
         div.innerHTML = `${thumb}<span class="media-tag">${i + 1} · ${c.type === "video" ? "VID" : "IMG"}</span><button class="media-del" type="button" data-idx="${i}">×</button>`;
         grid.appendChild(div);
       });
@@ -742,38 +904,52 @@
           const removed = state.clips.splice(idx, 1)[0];
           if (removed && removed.url) URL.revokeObjectURL(removed.url);
           state.activeClipIdx = -1;
+          if (state.clips.length === 0) { stopPlayback(); state.elapsedMs = 0; }
+          state.elapsedMs = Math.min(state.elapsedMs, getTotalMs());
           renderMediaGrid();
           drawFrame(state.elapsedMs);
         });
       });
     }
 
-    function addMediaFiles(files, mode) {
-      Array.from(files || []).forEach(file => {
-        const isVid = mode === "video" || file.type.startsWith("video/");
+    async function addMediaFiles(files, mode) {
+      const list = Array.from(files || []);
+      if (list.length === 0) return;
+      setStatus("Memuat " + list.length + " media...");
+      const loaded = await Promise.all(list.map(file => new Promise(resolve => {
+        const isVid = file.type ? file.type.startsWith("video/") : mode === "video";
         const url = URL.createObjectURL(file);
         if (isVid) {
           const vid = document.createElement("video");
+          const clip = { type: "video", el: vid, url, name: file.name };
+          let done = false;
+          const finish = ok => { if (!done) { done = true; resolve(ok ? clip : null); } };
           vid.src = url;
           vid.muted = document.getElementById("chkMuteVideo").checked;
           vid.playsinline = true;
           vid.preload = "auto";
           vid.loop = true;
-          vid.onloadeddata = () => {
-            state.clips.push({ type: "video", el: vid, url, name: file.name });
-            renderMediaGrid();
-            drawFrame(state.elapsedMs);
-          };
+          vid.addEventListener("seeked", () => {
+            if (!state.playing && state.clips[state.activeClipIdx] === clip) drawFrame(state.elapsedMs);
+          });
+          vid.onloadeddata = () => finish(true);
+          vid.onerror = () => finish(false);
+          setTimeout(() => finish(vid.videoWidth > 0), 15000);
         } else {
           const img = new Image();
-          img.onload = () => {
-            state.clips.push({ type: "image", el: img, url, name: file.name });
-            renderMediaGrid();
-            drawFrame(state.elapsedMs);
-          };
+          img.onload = () => resolve({ type: "image", el: img, url, name: file.name });
+          img.onerror = () => resolve(null);
           img.src = url;
         }
-      });
+      })));
+      const ok = loaded.filter(Boolean);
+      state.clips.push(...ok);
+      if (state.audioCtx) ensureAudioGraph();
+      renderMediaGrid();
+      drawFrame(state.elapsedMs);
+      setStatus(ok.length > 0
+        ? ok.length + " media ditambahkan sesuai urutan pilihan."
+        : "Media gagal dimuat, coba file lain.", ok.length > 0);
     }
 
     function applyLogo(file, target) {
@@ -838,7 +1014,9 @@
       if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
       state.audioUrl = URL.createObjectURL(file);
       state.audioEl = new Audio(state.audioUrl);
-      setStatus("Audio latar siap: " + file.name, true);
+      state.audioEl.loop = true;
+      state.audioEl.preload = "auto";
+      setStatus("Audio latar siap dan akan ikut masuk hasil rekaman: " + file.name, true);
     });
 
     // Settings live redraw
@@ -849,7 +1027,9 @@
     ].forEach(id => {
       document.getElementById(id).addEventListener("input", () => {
         syncRangeLabels();
+        state.elapsedMs = Math.min(state.elapsedMs, getTotalMs());
         drawFrame(state.elapsedMs);
+        updateProgressUI();
       });
     });
 
@@ -860,8 +1040,12 @@
     });
 
     // Transport
-    elPlay.addEventListener("click", () => { if (state.playing) stopPlayback(); else startPlayback(); });
+    elPlay.addEventListener("click", () => {
+      if (state.recording) { setStatus("Sedang merekam, tunggu sampai selesai."); return; }
+      if (state.playing) stopPlayback(); else startPlayback();
+    });
     document.getElementById("progressWrap").addEventListener("click", (e) => {
+      if (state.recording) return;
       const rect = e.currentTarget.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       state.elapsedMs = ratio * getTotalMs();
@@ -871,6 +1055,7 @@
     });
 
     document.getElementById("btnReset").addEventListener("click", () => {
+      if (state.recording) { setStatus("Sedang merekam, tunggu sampai selesai."); return; }
       stopPlayback();
       state.elapsedMs = 0;
       state.activeClipIdx = -1;
@@ -880,40 +1065,103 @@
     });
 
     document.getElementById("btnRecord").addEventListener("click", () => {
+      if (state.recording) return;
       if (state.clips.length === 0) {
         setStatus("Tambahkan minimal 1 foto atau video sebelum merekam.");
         return;
       }
-      if (typeof MediaRecorder === "undefined") {
-        setStatus("Browser ini belum mendukung MediaRecorder.");
+      if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
+        setStatus("Browser ini belum mendukung perekaman canvas.");
         return;
       }
       stopPlayback();
       state.elapsedMs = 0;
       state.activeClipIdx = -1;
+      drawFrame(0);
+      updateProgressUI();
+
       const fps = Number(document.getElementById("inpFps").value) || 30;
-      const stream = canvas.captureStream(fps);
+      const muteVid = document.getElementById("chkMuteVideo").checked;
+      const needAudio = !!state.audioEl || (!muteVid && state.clips.some(c => c.type === "video"));
+      let audioTracks = [];
+      if (needAudio) {
+        try {
+          const dest = ensureAudioGraph();
+          if (dest) audioTracks = dest.stream.getAudioTracks();
+        } catch (e) { audioTracks = []; }
+      }
+      const stream = new MediaStream([
+        ...canvas.captureStream(fps).getVideoTracks(),
+        ...audioTracks
+      ]);
+
+      const mimeCandidates = [
+        "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+        "video/mp4",
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm"
+      ];
+      const mimeType = mimeCandidates.find(m => {
+        try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; }
+      }) || "";
+      const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+
       const chunks = [];
       let recorder;
-      try { recorder = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp8" }); }
-      catch (e) { recorder = new MediaRecorder(stream); }
-      recorder.ondataavailable = ev => { if (ev.data.size > 0) chunks.push(ev.data); };
+      try {
+        recorder = new MediaRecorder(stream, {
+          ...(mimeType ? { mimeType } : {}),
+          videoBitsPerSecond: 8000000,
+          audioBitsPerSecond: 192000
+        });
+      } catch (e) {
+        try { recorder = new MediaRecorder(stream); }
+        catch (e2) { setStatus("Perekaman tidak didukung di browser ini."); return; }
+      }
+
+      const btnRecord = document.getElementById("btnRecord");
+      recorder.ondataavailable = ev => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
       recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: "video/webm" });
+        state.recording = false;
+        btnRecord.disabled = false;
+        btnRecord.textContent = "● Rekam & Simpan";
+        if (chunks.length === 0) {
+          setStatus("Rekaman kosong, coba lagi.");
+          return;
+        }
+        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
+        const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "wcc-reel-v3.webm";
+        a.href = url;
+        a.download = "wcc-reel-v3." + ext;
         a.click();
-        setStatus("Video berhasil disimpan (wcc-reel-v3.webm).", true);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        setStatus(
+          "Video berhasil disimpan (wcc-reel-v3." + ext + ")" +
+          (audioTracks.length > 0 ? ", audio ikut masuk." : ", tanpa audio."),
+          true
+        );
       };
-      recorder.start();
-      setStatus("Merekam video... mohon tunggu sampai selesai.");
+
+      state.recording = true;
+      btnRecord.disabled = true;
+      btnRecord.textContent = "● Merekam...";
+      recorder.start(250);
+      setStatus("Merekam video... mohon tunggu sampai selesai, jangan pindah tab.");
       startPlayback();
-      setTimeout(() => { if (recorder.state === "recording") recorder.stop(); }, getTotalMs() + 300);
+      setTimeout(() => { if (recorder.state === "recording") recorder.stop(); }, getTotalMs() + 350);
     });
 
     loadConfig();
+    syncRangeLabels();
+    drawFrame(0);
+    updateProgressUI();
     loadTemplate();
+
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
   </script>
 </body>
 </html>
