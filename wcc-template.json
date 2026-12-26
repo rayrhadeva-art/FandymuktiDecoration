@@ -1,0 +1,111 @@
+{
+  "template_id": "fm-wcc-capcut-5logic",
+  "name": "WCC CapCut Velocity & Editorial",
+  "version": "2.0",
+  "aspect_ratio": "9:16",
+  "resolution": {
+    "width": 720,
+    "height": 1280
+  },
+  "default_duration_sec": 30,
+  "bpm": 118,
+  "playback_logic_count": 5,
+  "playback_logics": [
+    {
+      "id": 1,
+      "code": "beat_cut_zoom",
+      "label": "Beat Cut Zoom In",
+      "duration_ratio": 0.18,
+      "speed_curve": "easeOutExpo",
+      "ken_burns": {
+        "scale_from": 1.0,
+        "scale_to": 1.18,
+        "x_offset": 0,
+        "y_offset": 0
+      },
+      "transition_in": "flash",
+      "transition_duration_ms": 250
+    },
+    {
+      "id": 2,
+      "code": "velocity_slowmo",
+      "label": "CapCut Velocity Ramp",
+      "duration_ratio": 0.24,
+      "speed_curve": "ramp_fast_slow",
+      "speed_keyframes": [
+        2.2,
+        1.0,
+        0.45,
+        0.45,
+        1.6
+      ],
+      "ken_burns": {
+        "scale_from": 1.12,
+        "scale_to": 1.02,
+        "x_offset": 0,
+        "y_offset": -10
+      },
+      "transition_in": "whipkiri",
+      "transition_duration_ms": 300
+    },
+    {
+      "id": 3,
+      "code": "editorial_fade",
+      "label": "Soft Editorial Hold",
+      "duration_ratio": 0.2,
+      "speed_curve": "linear_smooth",
+      "ken_burns": {
+        "scale_from": 1.03,
+        "scale_to": 1.09,
+        "x_offset": -6,
+        "y_offset": 0
+      },
+      "transition_in": "dissolve",
+      "transition_duration_ms": 600,
+      "overlay_fx": "lightleak_warm"
+    },
+    {
+      "id": 4,
+      "code": "blur_snap_out",
+      "label": "Zoom Out Blur Snap",
+      "duration_ratio": 0.16,
+      "speed_curve": "easeInOutCubic",
+      "ken_burns": {
+        "scale_from": 1.22,
+        "scale_to": 1.0,
+        "x_offset": 0,
+        "y_offset": 0
+      },
+      "transition_in": "zoomoutblur",
+      "transition_duration_ms": 350
+    },
+    {
+      "id": 5,
+      "code": "cinematic_outro",
+      "label": "Cinematic Fade Outro",
+      "duration_ratio": 0.22,
+      "speed_curve": "easeOutQuad",
+      "ken_burns": {
+        "scale_from": 1.0,
+        "scale_to": 1.1,
+        "x_offset": 0,
+        "y_offset": 0
+      },
+      "transition_in": "fadehangat",
+      "transition_duration_ms": 800,
+      "overlay_fx": "vignette_gold"
+    }
+  ],
+  "typography": {
+    "primary_font": "Georgia, serif",
+    "accent_font": "cursive",
+    "text_color": "#f0d48a",
+    "text_position": "bawah",
+    "text_style": "shadow"
+  },
+  "audio_sync": {
+    "snap_to_beat": true,
+    "beat_interval_ms": 508,
+    "fade_out_ms": 1500
+  }
+}
