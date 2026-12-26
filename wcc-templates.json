@@ -132,23 +132,10 @@
         "style": "symbol-divider",
         "symbol": "diamond-rule",
         "color": "rgba(255, 253, 249, 0.78)",
-        "widthRatio": 0.24,
+        "widthRatio": 0.42,
         "strokePx": 1.6
       },
       "elements": [
-        {
-          "id": "frame-corners",
-          "symbol": "corner-bracket",
-          "slots": [
-            "opening",
-            "closing"
-          ],
-          "placement": "safe-corners",
-          "widthRatio": 0.055,
-          "color": "rgba(245, 226, 188, 0.52)",
-          "strokePx": 1.5,
-          "opacity": 0.85
-        },
         {
           "id": "closing-rings",
           "symbol": "rings-interlock",
@@ -220,7 +207,7 @@
           "slot": "closing",
           "durationSec": 3.0,
           "transitionInSec": 0.5,
-          "transitionOut": "none",
+          "transitionOut": "crossfade",
           "title": "Forever starts here",
           "subtitle": "{{coupleTitle}} • {{eventDate}}",
           "textPosition": "center",
@@ -261,7 +248,7 @@
         "style": "symbol-divider",
         "symbol": "minimal-dot",
         "color": "rgba(255, 255, 255, 0.65)",
-        "widthRatio": 0.14,
+        "widthRatio": 0.2,
         "strokePx": 1.4
       },
       "elements": [
@@ -327,7 +314,7 @@
           "slot": "closing",
           "durationSec": 2.8,
           "transitionInSec": 0.5,
-          "transitionOut": "none",
+          "transitionOut": "crossfade",
           "title": "Rangkai momen ini",
           "subtitle": "{{coupleTitle}} • {{eventDate}}",
           "textPosition": "center",
@@ -368,24 +355,10 @@
         "style": "symbol-divider",
         "symbol": "botanical-sprig",
         "color": "rgba(214, 232, 214, 0.82)",
-        "widthRatio": 0.26,
+        "widthRatio": 0.38,
         "strokePx": 1.6
       },
-      "elements": [
-        {
-          "id": "garden-corners",
-          "symbol": "corner-bracket",
-          "slots": [
-            "opening",
-            "closing"
-          ],
-          "placement": "safe-corners",
-          "widthRatio": 0.05,
-          "color": "rgba(214, 232, 214, 0.48)",
-          "strokePx": 1.4,
-          "opacity": 0.8
-        }
-      ],
+      "elements": [],
       "showMiddleHooks": true,
       "hookSets": {
         "dekor": [
@@ -426,7 +399,7 @@
           "slot": "closing",
           "durationSec": 3.0,
           "transitionInSec": 0.5,
-          "transitionOut": "none",
+          "transitionOut": "crossfade",
           "title": "Forever starts here",
           "subtitle": "{{coupleTitle}} • {{eventDate}}",
           "textPosition": "center",
