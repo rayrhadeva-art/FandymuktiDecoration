@@ -1,4 +1,4 @@
-const C = 'wcc-studio-gabungan-1';
+const C = 'wcc-studio-gabungan-2';
 const STATIS = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'wcc-templates.json'];
 
 self.addEventListener('install', e => {
@@ -32,8 +32,7 @@ self.addEventListener('fetch', e => {
     })().catch(() => Response.error()));
     return;
   }
-  // Jangan pernah cache musik, foto/video unggahan, atau hasil export.
-  if (url.pathname.includes('/musik/')) return;
+  // Jangan pernah cache foto/video/musik unggahan atau hasil export.
   if (req.headers.has('range')) return;
 
   const statis = url.origin === location.origin && (
