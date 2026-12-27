@@ -269,7 +269,7 @@
       </div>
       <div class="media-grid" id="mediaGrid"></div>
       <div class="status" id="mediaHint">Unggah foto dan/atau video WCC untuk mulai menyusun reel.</div>
-      <p class="muted-note">Di tiap media: ◀ ▶ urutan, A/T/B fokus crop atas/tengah/bawah, ▦ penuh, ▣ utuh.</p>
+      <p class="muted-note">Crop otomatis mengikuti subjek utama. ◀ ▶ hanya untuk mengatur urutan media.</p>
     </section>
 
     <section class="panel" id="tab-template">
@@ -437,6 +437,7 @@
     <section class="panel" id="tab-musik">
       <div class="section-title">Musik Latar</div>
       <div class="status" id="musicStatus">Belum ada musik. Unggah musik dari perangkat.</div>
+      <div class="status" id="beatStatus"></div>
       <div class="field" style="margin-top:12px;">
         <label>Unggah musik</label>
         <input type="file" id="audioInput" accept="audio/*" />
@@ -458,11 +459,11 @@
           <input type="range" id="inpMusicFade" min="0" max="5" step="0.5" value="1.5" />
         </div>
         <div class="field">
-          <label>BPM musik</label>
+          <label>BPM (terbaca otomatis)</label>
           <input type="number" id="inpBpm" value="118" min="40" max="220" />
         </div>
       </div>
-      <label class="check-row"><span>Potongan media mengikuti beat</span><input type="checkbox" id="chkSnapBeat" checked /></label>
+      <label class="check-row"><span>Transisi mengikuti ketukan musik (tak-tak-tum)</span><input type="checkbox" id="chkSnapBeat" checked /></label>
       <label class="check-row"><span>Mute audio asli klip video</span><input type="checkbox" id="chkMuteVideo" checked /></label>
     </section>
 
@@ -514,7 +515,7 @@
       ],
       typography: { font_family: "Playfair Display", text_color: "#f0d48a", text_position: "bawah", name_mode: "awal-babak" },
       branding_defaults: { logo_position: "atas-kiri-kanan", logo_size: 150, logo_opacity: 0.92, watermark_opacity: 0.65 },
-      audio_sync: { snap_to_beat: true, fade_out_ms: 1500 }
+      audio_sync: { snap_to_beat: true, fade_out_ms: 1500, cut_every_beats: 2, pulse: 0.8 }
     };
 
     const state = {
@@ -540,6 +541,11 @@
       audioCtx: null,
       audioDest: null,
       audioGain: null,
+      beatMap: null,
+      beatPromise: null,
+      beatToken: 0,
+      candCache: null,
+      transitionFor: -1,
       recording: false,
       preparing: false,
       recordingCancelled: false,
@@ -627,15 +633,185 @@
     function musicOffsetMs() {
       return Math.max(0, (Number(val("inpMusicOffset")) || 0) * 1000);
     }
-    function snapToBeat(timeMs, totalMs) {
-      const bpm = Number(val("inpBpm")) || 0;
-      if (!checked("chkSnapBeat") || bpm < 40 || bpm > 220) return timeMs;
-      const interval = 60000 / bpm;
-      const musicTime = timeMs + musicOffsetMs();
-      const lowerBeat = Math.floor(musicTime / interval) * interval - musicOffsetMs();
-      const upperBeat = lowerBeat + interval;
-      const snapped = Math.abs(timeMs - lowerBeat) <= Math.abs(upperBeat - timeMs) ? lowerBeat : upperBeat;
-      return Math.max(0, Math.min(totalMs, snapped));
+    // Pola ketukan per template: cutEvery = pindah tiap berapa ketukan besar,
+    // pulse = kekuatan denyut zoom di ketukan kecil (tak-tak).
+    const BEAT_PATTERNS = {
+      "fm-wcc-capcut-5logic-v3": { cutEvery: 2, pulse: 0.8 },
+      "capcut-velocity": { cutEvery: 2, pulse: 0.6 },
+      "romantic-editorial": { cutEvery: 4, pulse: 0.35 },
+      "minimal-clean": { cutEvery: 4, pulse: 0.2 },
+      "garden-botanical": { cutEvery: 4, pulse: 0.3 },
+      "adat-elegan": { cutEvery: 4, pulse: 0.25 },
+      "islami-soft": { cutEvery: 4, pulse: 0.2 }
+    };
+    function beatPattern() {
+      const a = state.template.audio_sync || {};
+      const d = BEAT_PATTERNS[state.template.template_id] || { cutEvery: 2, pulse: 0.5 };
+      return {
+        cutEvery: Math.max(1, Number(a.cut_every_beats) || d.cutEvery),
+        pulse: a.pulse != null ? Number(a.pulse) : d.pulse
+      };
+    }
+    // Membaca ketukan asli dari gelombang suara: onset (bunyi tak/tum),
+    // tempo, garis ketukan, dan fase ketukan besar (tum).
+    function analyzeSamplesToBeatMap(samples, sampleRate) {
+      const durationMs = samples.length / sampleRate * 1000;
+      if (durationMs < 4000) return null;
+      const hop = Math.max(64, Math.round(sampleRate * 0.01)); // 10 ms
+      const frames = Math.floor(samples.length / hop);
+      const alpha = 1 - Math.exp(-2 * Math.PI * 160 / sampleRate); // lowpass bass
+      let low = 0;
+      const lowE = new Float32Array(frames);
+      const allE = new Float32Array(frames);
+      for (let f = 0; f < frames; f++) {
+        let sumLow = 0, sumAll = 0;
+        const start = f * hop;
+        for (let i = start; i < start + hop; i++) {
+          const x = samples[i];
+          low += alpha * (x - low);
+          sumLow += low * low;
+          sumAll += x * x;
+        }
+        lowE[f] = Math.sqrt(sumLow / hop);
+        allE[f] = Math.sqrt(sumAll / hop);
+      }
+      const onsetFn = new Float32Array(frames);
+      for (let f = 1; f < frames; f++) {
+        const dLow = Math.log(lowE[f] + 1e-4) - Math.log(lowE[f - 1] + 1e-4);
+        const dAll = Math.log(allE[f] + 1e-4) - Math.log(allE[f - 1] + 1e-4);
+        const jumpLow = Math.max(0, lowE[f] - lowE[f - 1]);
+        const jumpAll = Math.max(0, allE[f] - allE[f - 1]);
+        onsetFn[f] = Math.min(2.5, jumpLow * 4 + jumpAll * 2.5 + Math.max(0, dLow) * 0.4 + Math.max(0, dAll) * 0.25);
+      }
+      const sorted = Array.from(onsetFn).sort((a, b) => a - b);
+      const pct = p => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))] || 0;
+      const p90 = pct(0.9), p99 = sorted[sorted.length - 1] || 1;
+      const onsets = [];
+      for (let f = 2; f < frames - 2; f++) {
+        const v = onsetFn[f];
+        if (v < p90 * 0.4) continue;
+        if (v < onsetFn[f - 1] || v < onsetFn[f + 1] || v < onsetFn[f - 2] || v < onsetFn[f + 2]) continue;
+        let localSum = 0, localCount = 0;
+        for (let k = Math.max(0, f - 50); k <= Math.min(frames - 1, f + 50); k += 5) { localSum += onsetFn[k]; localCount++; }
+        if (v < (localSum / Math.max(1, localCount)) * 1.9) continue;
+        const t = f * 10;
+        const s = Math.min(1, v / p99);
+        const last = onsets[onsets.length - 1];
+        if (last && t - last.t < 220) { if (s > last.s) { last.t = t; last.s = s; } continue; }
+        onsets.push({ t, s });
+      }
+      if (onsets.length < 8) return null;
+      // Tempo dari jarak antar-onset, dilipat ke rentang 60-200 BPM.
+      const hist = new Map();
+      const folded = [];
+      for (let i = 1; i < onsets.length; i++) {
+        let d = onsets[i].t - onsets[i - 1].t;
+        if (d < 240 || d > 1600) continue;
+        while (d > 1000) d /= 2;
+        while (d < 300) d *= 2;
+        folded.push(d);
+        const bin = Math.round(d / 10) * 10;
+        hist.set(bin, (hist.get(bin) || 0) + Math.min(onsets[i].s, onsets[i - 1].s) + 0.2);
+      }
+      if (!folded.length) return null;
+      let interval = 500, bestHist = -1;
+      hist.forEach((w, bin) => { if (w > bestHist) { bestHist = w; interval = bin; } });
+      const near = folded.filter(d => Math.abs(d - interval) / interval < 0.12).sort((a, b) => a - b);
+      if (near.length) interval = near[Math.floor(near.length / 2)];
+      const nearestOnset = t => {
+        let lo = 0, hi = onsets.length - 1, best = null;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          if (!best || Math.abs(onsets[mid].t - t) < Math.abs(best.t - t)) best = onsets[mid];
+          if (onsets[mid].t < t) lo = mid + 1; else hi = mid - 1;
+        }
+        return best;
+      };
+      // Fase garis ketukan yang paling cocok dengan onset kuat.
+      let phase = 0, bestScore = -1;
+      for (let p = 0; p < interval; p += 10) {
+        let score = 0, count = 0;
+        for (let t = p; t < durationMs; t += interval) {
+          const o = nearestOnset(t);
+          if (o) score += o.s * Math.exp(-Math.pow((o.t - t) / 70, 2));
+          count++;
+        }
+        score /= Math.max(1, count);
+        if (score > bestScore) { bestScore = score; phase = p; }
+      }
+      const beats = [];
+      for (let t = phase; t < durationMs; t += interval) {
+        const o = nearestOnset(t);
+        if (o && Math.abs(o.t - t) <= 110) beats.push({ t: o.t, s: o.s });
+        else beats.push({ t, s: 0.25 });
+      }
+      if (beats.length < 4) return null;
+      let downbeat = 0, bestDown = -1;
+      for (let p = 0; p < 4; p++) {
+        const group = beats.filter((b, i) => i % 4 === p);
+        const avg = group.reduce((a, b) => a + b.s, 0) / Math.max(1, group.length);
+        if (avg > bestDown) { bestDown = avg; downbeat = p; }
+      }
+      return { durationMs, bpm: Math.round(60000 / interval), intervalMs: interval, beats, onsets, downbeat };
+    }
+    // Titik-titik tum (calon pindah video) dalam waktu timeline.
+    function beatCandidates(totalMs) {
+      if (!checked("chkSnapBeat")) return [];
+      const pat = beatPattern();
+      const offset = musicOffsetMs();
+      const cacheKey = [totalMs, offset, state.template.template_id, state.beatMap ? state.beatMap.durationMs + ":" + state.beatMap.beats.length : "bpm" + val("inpBpm")].join("|");
+      if (state.candCache && state.candCache.key === cacheKey) return state.candCache.list;
+      let list = [];
+      if (state.beatMap && state.beatMap.beats.length) {
+        const bm = state.beatMap;
+        const strong = [];
+        bm.beats.forEach((b, i) => {
+          const rel = ((i - bm.downbeat) % pat.cutEvery + pat.cutEvery) % pat.cutEvery;
+          if (rel === 0 || b.s >= 0.88) strong.push(b);
+        });
+        for (let base = -offset; base < totalMs; base += bm.durationMs) {
+          strong.forEach(b => {
+            const t = base + b.t;
+            if (t > 0 && t < totalMs) list.push({ t, s: b.s });
+          });
+          if (bm.durationMs <= 0) break;
+        }
+      } else {
+        const bpm = Number(val("inpBpm")) || 0;
+        if (bpm >= 40 && bpm <= 220) {
+          const step = 60000 / bpm * pat.cutEvery;
+          let t = ((-offset) % step + step) % step;
+          if (t === 0) t = step;
+          for (; t < totalMs; t += step) list.push({ t, s: 0.6 });
+        }
+      }
+      list.sort((a, b) => a.t - b.t);
+      state.candCache = { key: cacheKey, list };
+      return list;
+    }
+    function pickBoundary(ideal, minT, maxT, candidates) {
+      let best = null, bestScore = Infinity;
+      for (const c of candidates) {
+        if (c.t < minT || c.t > maxT) continue;
+        const score = Math.abs(c.t - ideal) - (c.s || 0.5) * 90;
+        if (score < bestScore) { bestScore = score; best = c; }
+      }
+      return best ? best.t : Math.max(minT, Math.min(maxT, ideal));
+    }
+    // Denyut tak-tak: 0..~1 tepat sesudah onset, lalu meluruh.
+    function beatPulseAt(elapsedMs) {
+      if (!state.beatMap || !checked("chkSnapBeat")) return 0;
+      const bm = state.beatMap;
+      const mt = ((elapsedMs + musicOffsetMs()) % bm.durationMs + bm.durationMs) % bm.durationMs;
+      let lo = 0, hi = bm.onsets.length - 1, found = null;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (bm.onsets[mid].t <= mt) { found = bm.onsets[mid]; lo = mid + 1; } else hi = mid - 1;
+      }
+      if (!found) return 0;
+      const dt = mt - found.t;
+      if (dt > 220) return 0;
+      return beatPattern().pulse * found.s * Math.pow(1 - dt / 220, 2);
     }
     function buildTimeline(totalMs = getTotalMs()) {
       const logics = state.template.playback_logics || FALLBACK_TEMPLATE.playback_logics;
@@ -645,10 +821,9 @@
       if (count > 0) {
         const boundaries = [0];
         const minGap = Math.min(650, totalMs / (count + 1));
+        const candidates = beatCandidates(totalMs);
         for (let i = 1; i < count; i++) {
-          let boundary = snapToBeat(totalMs * i / count, totalMs);
-          boundary = Math.max(boundary, boundaries[i - 1] + minGap);
-          boundary = Math.min(boundary, totalMs - minGap * (count - i));
+          const boundary = pickBoundary(totalMs * i / count, boundaries[i - 1] + minGap, totalMs - minGap * (count - i), candidates);
           boundaries.push(boundary);
         }
         boundaries.push(totalMs);
@@ -694,10 +869,9 @@
       } else {
         const boundaries = [0];
         const minGap = Math.min(500, totalMs / (logics.length + 1));
+        const candidates = beatCandidates(totalMs);
         for (let i = 1; i < logics.length; i++) {
-          let boundary = snapToBeat(rawChapters[i].start, totalMs);
-          boundary = Math.max(boundary, boundaries[i - 1] + minGap);
-          boundary = Math.min(boundary, totalMs - minGap * (logics.length - i));
+          const boundary = pickBoundary(rawChapters[i].start, boundaries[i - 1] + minGap, totalMs - minGap * (logics.length - i), candidates);
           boundaries.push(boundary);
         }
         boundaries.push(totalMs);
@@ -955,6 +1129,47 @@
         $("musicStatus").textContent = "Belum ada musik. Unggah musik dari perangkat.";
       }
     }
+    async function analyzeMusicFile(file, name) {
+      const token = ++state.beatToken;
+      state.beatMap = null;
+      state.candCache = null;
+      $("beatStatus").textContent = "Membaca ketukan musik...";
+      const task = (async () => {
+        try {
+          const buf = await file.arrayBuffer();
+          const AC = window.AudioContext || window.webkitAudioContext;
+          const tmp = new AC();
+          const audio = await tmp.decodeAudioData(buf.slice(0));
+          const len = audio.length;
+          const mono = new Float32Array(len);
+          for (let ch = 0; ch < audio.numberOfChannels; ch++) {
+            const data = audio.getChannelData(ch);
+            for (let i = 0; i < len; i++) mono[i] += data[i] / audio.numberOfChannels;
+          }
+          try { tmp.close(); } catch (e) {}
+          const map = analyzeSamplesToBeatMap(mono, audio.sampleRate);
+          if (token !== state.beatToken) return;
+          if (map) {
+            state.beatMap = map;
+            state.candCache = null;
+            $("inpBpm").value = map.bpm;
+            const tum = map.beats.filter((b, i) => i % 4 === map.downbeat).length;
+            $("beatStatus").textContent = "Ketukan terbaca: " + map.bpm + " BPM · " + tum + " titik tum. Transisi pindah mengikuti tum, denyut mengikuti tak-tak.";
+            setStatus("Ketukan musik terbaca: " + map.bpm + " BPM.", true);
+          } else {
+            $("beatStatus").textContent = "Ketukan lagu ini tidak terbaca jelas; potongan memakai BPM " + val("inpBpm") + ".";
+          }
+        } catch (e) {
+          if (token === state.beatToken) $("beatStatus").textContent = "Ketukan tidak bisa dibaca dari file ini; potongan memakai BPM " + val("inpBpm") + ".";
+        }
+        renderMediaGrid();
+        renderLogicList();
+        drawFrame(state.elapsedMs);
+      })();
+      state.beatPromise = task;
+      await task;
+      if (state.beatPromise === task) state.beatPromise = null;
+    }
     function clearBackgroundAudio() {
       if (state.audioEl) {
         try { state.audioEl.pause(); } catch (e) {}
@@ -966,9 +1181,14 @@
       state.audioSource = "";
       state.audioName = "";
       state.audioGain = null;
+      state.beatMap = null;
+      state.beatPromise = null;
+      state.beatToken++;
+      state.candCache = null;
+      $("beatStatus").textContent = "";
       updateMusicUI();
     }
-    function setBackgroundAudio(src, name, source, objectUrl = null) {
+    function setBackgroundAudio(src, name, source, objectUrl = null, file = null) {
       clearBackgroundAudio();
       state.audioEl = new Audio(src);
       state.audioEl.addEventListener("error", () => {
@@ -982,8 +1202,9 @@
       state.audioSrc = src;
       state.audioSource = source;
       state.audioName = name;
-      if (state.audioCtx) ensureAudioGraph();
+      if (state.audioCtx && state.audioCtx.state === "running") ensureAudioGraph();
       updateMusicUI();
+      if (file) analyzeMusicFile(file, name);
     }
     function applyMusicVolume(elapsedMs = state.elapsedMs) {
       const base = Math.max(0, Math.min(1, (Number(val("inpMusicVolume")) || 0) / 100));
@@ -1112,18 +1333,15 @@
       const cw = canvas.width, ch = canvas.height;
       const ir = sw / sh;
       const cr = cw / ch;
-      const focus = clip?.focus || "tengah";
+      const focusX = clip && clip.focusX != null ? clip.focusX : 0.5;
+      const focusY = clip && clip.focusY != null ? clip.focusY : 0.45;
       const fit = clip?.fit || "penuh";
       const drawCover = (drawScale, alpha = 1) => {
         let dw, dh;
         if (ir > cr) { dh = ch * drawScale; dw = dh * ir; }
         else { dw = cw * drawScale; dh = dw / ir; }
-        const dx = (cw - dw) / 2 + offsetX;
-        let dy = (ch - dh) / 2 + offsetY;
-        if (dh > ch) {
-          if (focus === "atas") dy = offsetY;
-          else if (focus === "bawah") dy = ch - dh + offsetY;
-        }
+        const dx = Math.max(Math.min(0, cw - dw), Math.min(Math.max(0, cw - dw), cw / 2 - dw * focusX)) + offsetX;
+        const dy = Math.max(Math.min(0, ch - dh), Math.min(Math.max(0, ch - dh), ch / 2 - dh * focusY)) + offsetY;
         ctx.save();
         ctx.globalAlpha *= alpha;
         ctx.drawImage(el, dx, dy, dw, dh);
@@ -1138,10 +1356,8 @@
         let dw, dh;
         if (ir > cr) { dw = cw * Math.min(scale, 1.04); dh = dw / ir; }
         else { dh = ch * Math.min(scale, 1.04); dw = dh * ir; }
-        const dx = (cw - dw) / 2 + offsetX;
-        let dy = (ch - dh) / 2 + offsetY;
-        if (focus === "atas") dy = Math.max(0, dy - ch * 0.12);
-        else if (focus === "bawah") dy = Math.min(ch - dh, dy + ch * 0.12);
+        const dx = Math.max(0, Math.min(cw - dw, (cw - dw) / 2 + (focusX - 0.5) * cw * 0.08)) + offsetX;
+        const dy = Math.max(0, Math.min(ch - dh, (ch - dh) / 2 + (focusY - 0.45) * ch * 0.08)) + offsetY;
         ctx.drawImage(el, dx, dy, dw, dh);
         return;
       }
@@ -1417,26 +1633,29 @@
         state.activeChapterIdx = at.chapterIdx;
         renderLogicList();
       }
+      // Transisi dimulai sebelum tum, gambar baru mendarat tepat di tum.
       let transition = null;
-      if (at.slotIdx > 0) {
-        const prevSlot = timeline.slots[at.slotIdx - 1];
-        const baseDuration = Number(logic.transition_duration_ms) || 700;
-        const duration = Math.max(120, Math.min(baseDuration, prevSlot.dur * 0.35, at.slot.dur * 0.35));
-        if (elapsedMs >= at.slot.start && elapsedMs < at.slot.start + duration) {
-          transition = { prevSlot, prevClip: state.clips[at.slotIdx - 1], duration };
+      if (at.slotIdx >= 0 && at.slotIdx < timeline.slots.length - 1) {
+        const nextSlot = timeline.slots[at.slotIdx + 1];
+        const nextAt = timelineAt(Math.min(totalMs - 1, nextSlot.start + 1), timeline);
+        const baseDuration = Number(nextAt.logic.transition_duration_ms) || 700;
+        const duration = Math.max(120, Math.min(baseDuration, at.slot.dur * 0.35, nextSlot.dur * 0.35));
+        if (elapsedMs >= nextSlot.start - duration && elapsedMs < nextSlot.start && nextAt.logic.transition_in !== "flash") {
+          transition = { nextSlot, nextClip: state.clips[at.slotIdx + 1], nextAt, duration, progress: (elapsedMs - (nextSlot.start - duration)) / duration };
         }
       }
       if (state.activeClipIdx !== at.slotIdx) {
         state.activeClipIdx = at.slotIdx;
+        state.transitionFor = -1;
         seekVideoClip(clip, at.clipLocalMs);
-        if (transition) seekVideoClip(transition.prevClip, transition.prevSlot.dur + (elapsedMs - at.slot.start));
+      }
+      if (transition && state.transitionFor !== at.slotIdx + 1) {
+        state.transitionFor = at.slotIdx + 1;
+        seekVideoClip(transition.nextClip, 0);
       }
       const activeRates = new Map();
       activeRates.set(at.slotIdx, velocityRate(logic, at.chapterLocalT));
-      if (transition) {
-        const prevAt = timelineAt(Math.max(0, at.slot.start - 1), timeline);
-        activeRates.set(at.slotIdx - 1, velocityRate(prevAt.logic, prevAt.chapterLocalT));
-      }
+      if (transition) activeRates.set(at.slotIdx + 1, velocityRate(transition.nextAt.logic, 0));
       syncVideoPlayback(activeRates);
       const drawClip = (c, visual, alpha = 1) => {
         ctx.save();
@@ -1449,30 +1668,35 @@
         ctx.restore();
       };
       const visual = clipVisual(clip, logic, at.clipLocalT, at.chapterLocalMs, at.chapterLocalT);
+      const pulse = beatPulseAt(elapsedMs);
+      if (pulse > 0.01) visual.scale *= 1 + 0.04 * pulse;
       if (transition) {
-        const prevAt = timelineAt(Math.max(0, at.slot.start - 1), timeline);
-        const prevVisual = clipVisual(transition.prevClip, prevAt.logic, 1, prevAt.chapterLocalMs, prevAt.chapterLocalT);
-        const rawProgress = Math.max(0, Math.min(1, (elapsedMs - at.slot.start) / transition.duration));
+        const rawProgress = Math.max(0, Math.min(1, transition.progress));
         const progress = rawProgress * rawProgress * (3 - 2 * rawProgress);
-        const type = logic.transition_in || "crossfade";
-        drawClip(transition.prevClip, prevVisual, 1);
+        const type = transition.nextAt.logic.transition_in || "crossfade";
+        const nextVisual = clipVisual(transition.nextClip, transition.nextAt.logic, 0, 0, 0);
+        drawClip(clip, visual, 1);
         if (type === "whipkiri") {
-          drawClip(clip, { ...visual, ox: visual.ox - (1 - progress) * cw * 0.22, blur: Math.max(visual.blur, (1 - progress) * 7) }, 1);
+          drawClip(transition.nextClip, { ...nextVisual, ox: nextVisual.ox + (1 - progress) * cw * 0.22, blur: Math.max(nextVisual.blur, (1 - progress) * 7) }, 1);
         } else if (type === "zoomoutblur") {
-          drawClip(clip, { ...visual, scale: visual.scale + (1 - progress) * 0.18, blur: Math.max(visual.blur, (1 - progress) * 8) }, progress);
-        } else if (type === "flash") {
-          drawClip(clip, visual, 1);
-          ctx.fillStyle = `rgba(255,244,214,${(0.55 * (1 - progress)).toFixed(3)})`;
-          ctx.fillRect(0, 0, cw, ch);
+          drawClip(transition.nextClip, { ...nextVisual, scale: nextVisual.scale + (1 - progress) * 0.18, blur: Math.max(nextVisual.blur, (1 - progress) * 8) }, progress);
         } else if (type === "fadehangat") {
-          drawClip(clip, visual, progress);
+          drawClip(transition.nextClip, nextVisual, progress);
           ctx.fillStyle = `rgba(255,190,110,${(0.20 * (1 - progress)).toFixed(3)})`;
           ctx.fillRect(0, 0, cw, ch);
         } else {
-          drawClip(clip, visual, progress);
+          drawClip(transition.nextClip, nextVisual, progress);
         }
       } else {
         drawClip(clip, visual, 1);
+      }
+      if (pulse > 0.3) {
+        ctx.fillStyle = `rgba(255,244,214,${(0.05 * pulse).toFixed(3)})`;
+        ctx.fillRect(0, 0, cw, ch);
+      }
+      if (logic.transition_in === "flash" && at.slotIdx > 0 && at.clipLocalMs < 260) {
+        ctx.fillStyle = `rgba(255,244,214,${(0.4 * (1 - at.clipLocalMs / 260)).toFixed(3)})`;
+        ctx.fillRect(0, 0, cw, ch);
       }
       if (logic.code === "beat_cut_zoom" && at.chapterLocalMs < 260) {
         ctx.fillStyle = `rgba(255,244,214,${(0.055 * (1 - at.chapterLocalMs / 260)).toFixed(3)})`;
@@ -1507,7 +1731,6 @@
         state.audioCtx = new AC();
         state.audioDest = state.audioCtx.createMediaStreamDestination();
       }
-      if (state.audioCtx.state === "suspended") state.audioCtx.resume().catch(() => {});
       const connect = (el, clipObj) => {
         if (!el || el._wccConnected) return;
         try {
@@ -1524,12 +1747,38 @@
           else state.audioGain = gain;
         } catch (e) {}
       };
-      if (state.audioEl) {
-        connect(state.audioEl, null);
-        if (state.audioEl._wccGain) state.audioGain = state.audioEl._wccGain;
-      }
-      state.clips.forEach(c => { if (c.type === "video") connect(c.el, c); });
+      const connectAll = () => {
+        if (state.audioEl) {
+          connect(state.audioEl, null);
+          if (state.audioEl._wccGain) state.audioGain = state.audioEl._wccGain;
+        }
+        state.clips.forEach(c => { if (c.type === "video") connect(c.el, c); });
+      };
+      // Jangan sambungkan elemen ke grafik yang masih tertidur: suara jadi sunyi.
+      if (state.audioCtx.state === "running") connectAll();
+      else state.audioCtx.resume().then(connectAll).catch(() => {});
       return state.audioDest;
+    }
+    // Dipanggil sinkron saat tombol ditekan, selagi izin suara dari sentuhan berlaku.
+    function primeAudioGraph() {
+      const dest = ensureAudioGraph();
+      if (state.audioCtx && state.audioCtx.state !== "running") {
+        return state.audioCtx.resume().then(() => ensureAudioGraph()).catch(() => dest);
+      }
+      return Promise.resolve(dest);
+    }
+    async function waitAudioReady(timeoutMs = 1800) {
+      if (!state.audioCtx) return false;
+      if (state.audioCtx.state !== "running") {
+        try {
+          await Promise.race([
+            state.audioCtx.resume(),
+            new Promise(resolve => setTimeout(resolve, timeoutMs))
+          ]);
+        } catch (e) {}
+      }
+      if (state.audioCtx.state === "running") { ensureAudioGraph(); return true; }
+      return false;
     }
     function seekAudioToElapsed() {
       if (!state.audioEl) return;
@@ -1551,7 +1800,7 @@
         state.activeClipIdx = -1;
         state.activeChapterIdx = -1;
       }
-      if (state.audioCtx) ensureAudioGraph();
+      primeAudioGraph();
       state.playing = true;
       state.lastTs = 0;
       elPlay.textContent = "❚❚ Pause";
@@ -1595,6 +1844,7 @@
         stopPlayback();
         return;
       }
+      if (state.audioEl && state.audioEl.paused && !state.audioEl.ended) state.audioEl.play().catch(() => {});
       drawFrame(state.elapsedMs);
       updateProgressUI();
       applyMusicVolume(state.elapsedMs);
@@ -1607,7 +1857,8 @@
       const timeline = buildTimeline(getTotalMs());
       grid.innerHTML = "";
       state.clips.forEach((c, i) => {
-        c.focus = c.focus || "tengah";
+        if (c.focusX == null) c.focusX = 0.5;
+        if (c.focusY == null) c.focusY = 0.45;
         c.fit = c.fit || "penuh";
         const div = document.createElement("div");
         div.className = "media-item";
@@ -1615,7 +1866,6 @@
           ? `<video src="${c.url}" muted playsinline preload="metadata"></video>`
           : `<img src="${c.url}" alt="${escapeHtml(c.name)}" />`;
         const chapterNo = (timeline.slots[i]?.chapterIndex ?? 0) + 1;
-        const focusLabel = c.focus === "atas" ? "Atas" : c.focus === "bawah" ? "Bawah" : "Tengah";
         div.innerHTML = `${thumb}
           <span class="media-tag">${i + 1} · ${c.type === "video" ? "VID" : "IMG"}</span>
           <span class="media-chapter">Babak ${chapterNo}</span>
@@ -1623,8 +1873,6 @@
           <div class="media-controls">
             <button type="button" data-action="left" data-idx="${i}" title="Geser ke kiri">◀</button>
             <button type="button" data-action="right" data-idx="${i}" title="Geser ke kanan">▶</button>
-            <button type="button" data-action="focus" data-idx="${i}" title="Fokus crop: ${focusLabel}">${focusLabel.slice(0, 1)}</button>
-            <button type="button" data-action="fit" data-idx="${i}" title="Tampilan: ${c.fit === "utuh" ? "Utuh" : "Penuh"}">${c.fit === "utuh" ? "▣" : "▦"}</button>
           </div>`;
         grid.appendChild(div);
       });
@@ -1651,12 +1899,6 @@
           } else if (action === "right" && idx < state.clips.length - 1) {
             [state.clips[idx + 1], state.clips[idx]] = [state.clips[idx], state.clips[idx + 1]];
             setStatus("Media digeser ke urutan " + (idx + 2) + ".", true);
-          } else if (action === "focus") {
-            clip.focus = clip.focus === "tengah" ? "atas" : clip.focus === "atas" ? "bawah" : "tengah";
-            setStatus("Fokus crop media " + (idx + 1) + ": " + clip.focus + ".", true);
-          } else if (action === "fit") {
-            clip.fit = clip.fit === "penuh" ? "utuh" : "penuh";
-            setStatus("Media " + (idx + 1) + (clip.fit === "utuh" ? " ditampilkan utuh." : " ditampilkan penuh."), true);
           }
           state.activeClipIdx = -1;
           state.activeChapterIdx = -1;
@@ -1667,6 +1909,92 @@
           updateProgressUI();
         });
       });
+    }
+    // Titik fokus crop otomatis: wajah bila terdeteksi, selain itu bagian
+    // paling berwarna/terang/detail (bunga, pelaminan, lampu).
+    function saliencyFocus(data, w, h) {
+      let sumW = 0, sumX = 0, sumY = 0;
+      const lumAt = i => (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) / 255;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const r = data[i] / 255, g = data[i + 1] / 255, b = data[i + 2] / 255;
+          const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          const sat = mx > 0 ? (mx - mn) / mx : 0;
+          const lum = lumAt(i);
+          let edge = 0;
+          if (x + 1 < w) edge += Math.abs(lum - lumAt(i + 4));
+          if (y + 1 < h) edge += Math.abs(lum - lumAt(i + w * 4));
+          const nx = x / w, ny = y / h;
+          const prior = Math.exp(-((nx - 0.5) * (nx - 0.5) + (ny - 0.45) * (ny - 0.45)) / 0.18);
+          const weight = (0.03 + sat * 1.6 + lum * 0.7 + edge * 2.6) * (0.25 + 0.75 * prior);
+          const w2 = weight * weight;
+          sumW += w2; sumX += w2 * nx; sumY += w2 * ny;
+        }
+      }
+      if (!sumW) return { x: 0.5, y: 0.45 };
+      return {
+        x: Math.max(0.18, Math.min(0.82, sumX / sumW)),
+        y: Math.max(0.15, Math.min(0.85, sumY / sumW))
+      };
+    }
+    async function detectFocus(el, sw, sh) {
+      try {
+        if ("FaceDetector" in window) {
+          const detector = new FaceDetector({ fastMode: true, maxDetectedFaces: 4 });
+          const faces = await detector.detect(el);
+          if (faces && faces.length) {
+            const bb = faces.map(f => f.boundingBox).sort((a, b) => b.width * b.height - a.width * a.height)[0];
+            return {
+              x: Math.max(0.1, Math.min(0.9, (bb.x + bb.width / 2) / sw)),
+              y: Math.max(0.1, Math.min(0.9, (bb.y + bb.height / 2) / sh))
+            };
+          }
+        }
+      } catch (e) {}
+      const scale = Math.min(1, 128 / Math.max(sw, sh));
+      const w = Math.max(8, Math.round(sw * scale));
+      const h = Math.max(8, Math.round(sh * scale));
+      const work = document.createElement("canvas");
+      work.width = w; work.height = h;
+      const wctx = work.getContext("2d", { willReadFrequently: true });
+      wctx.drawImage(el, 0, 0, w, h);
+      return saliencyFocus(wctx.getImageData(0, 0, w, h).data, w, h);
+    }
+    async function analyzeClipFocus(clip) {
+      try {
+        if (clip.type === "image") {
+          const f = await detectFocus(clip.el, clip.el.naturalWidth, clip.el.naturalHeight);
+          clip.focusX = f.x; clip.focusY = f.y;
+        } else {
+          const probe = document.createElement("video");
+          probe.src = clip.url;
+          probe.muted = true;
+          probe.playsInline = true;
+          probe.preload = "auto";
+          await new Promise(resolve => {
+            probe.addEventListener("loadedmetadata", resolve, { once: true });
+            probe.addEventListener("error", resolve, { once: true });
+            setTimeout(resolve, 3000);
+          });
+          if (!probe.videoWidth) return;
+          const dur = isFinite(probe.duration) && probe.duration > 0 ? probe.duration : 3;
+          const points = [];
+          for (const frac of [0.2, 0.5, 0.8]) {
+            await new Promise(resolve => {
+              const done = () => resolve();
+              probe.addEventListener("seeked", done, { once: true });
+              try { probe.currentTime = Math.min(dur - 0.05, dur * frac); } catch (e) { resolve(); }
+              setTimeout(done, 1200);
+            });
+            points.push(await detectFocus(probe, probe.videoWidth, probe.videoHeight));
+          }
+          clip.focusX = points.reduce((a, p) => a + p.x, 0) / points.length;
+          clip.focusY = points.reduce((a, p) => a + p.y, 0) / points.length;
+          probe.removeAttribute("src");
+        }
+        drawFrame(state.elapsedMs);
+      } catch (e) {}
     }
     async function addMediaFiles(files) {
       if (state.recording || state.preparing) return;
@@ -1682,7 +2010,9 @@
             await new Promise(resolve => { img.onload = resolve; img.onerror = resolve; });
           }
           if (img.naturalWidth > 0) {
-            state.clips.push({ type: "image", el: img, url, name: file.name, focus: "tengah", fit: "penuh" });
+            const clip = { type: "image", el: img, url, name: file.name, focusX: 0.5, focusY: 0.45, fit: "penuh" };
+            state.clips.push(clip);
+            analyzeClipFocus(clip);
           } else {
             URL.revokeObjectURL(url);
           }
@@ -1700,7 +2030,9 @@
             setTimeout(done, 4000);
           });
           if (vid.videoWidth > 0) {
-            state.clips.push({ type: "video", el: vid, url, name: file.name, focus: "tengah", fit: "penuh" });
+            const clip = { type: "video", el: vid, url, name: file.name, focusX: 0.5, focusY: 0.45, fit: "penuh" };
+            state.clips.push(clip);
+            analyzeClipFocus(clip);
           } else {
             URL.revokeObjectURL(url);
           }
@@ -1954,7 +2286,7 @@
       const file = (event.target.files || [])[0];
       if (!file) return;
       const url = URL.createObjectURL(file);
-      setBackgroundAudio(url, file.name, "manual", url);
+      setBackgroundAudio(url, file.name, "manual", url, file);
       invalidateExport("Musik berubah; hasil export lama masih bisa disimpan.");
       persistConfig();
       setStatus("Musik unggahan terpasang: " + file.name + ".", true);
@@ -1964,7 +2296,7 @@
     elPlay.addEventListener("click", () => {
       if (state.recording || state.preparing) return;
       if (state.playing) stopPlayback();
-      else startPlayback();
+      else { primeAudioGraph(); startPlayback(); }
     });
     $("progressWrap").addEventListener("click", event => {
       if (state.recording || state.preparing || state.clips.length === 0) return;
@@ -2190,6 +2522,7 @@
     });
     $("btnRecord").addEventListener("click", async () => {
       if (state.recording || state.preparing) return;
+      const audioPrime = primeAudioGraph();
       if (state.clips.length === 0) {
         setStatus("Tambahkan minimal 1 foto atau video sebelum merekam.");
         return;
@@ -2231,15 +2564,28 @@
         setStatus("Pengaturan berubah selama persiapan; mulai export kembali.");
         return;
       }
+      if (state.beatPromise) {
+        $("exportStatus").textContent = "Menunggu pembacaan ketukan musik selesai...";
+        await state.beatPromise;
+      }
       const fps = Number(val("inpFps")) || 30;
       const muteVid = checked("chkMuteVideo");
       const needAudio = !!state.audioEl || (!muteVid && state.clips.some(c => c.type === "video"));
       let audioTracks = [];
       if (needAudio) {
+        await audioPrime;
+        const ready = await waitAudioReady();
         try {
           const dest = ensureAudioGraph();
-          if (dest) audioTracks = dest.stream.getAudioTracks();
+          if (dest) audioTracks = dest.stream.getAudioTracks().filter(t => t.readyState === "live");
         } catch (e) { audioTracks = []; }
+        if (!ready || !audioTracks.length) {
+          state.preparing = false;
+          setRecordingUI(false);
+          $("exportStatus").textContent = "Jalur audio belum siap, rekaman dibatalkan supaya hasil tidak sunyi. Tekan Rekam Video sekali lagi.";
+          setStatus("Jalur audio belum siap. Tekan Rekam Video sekali lagi.");
+          return;
+        }
       }
       const stream = new MediaStream([
         ...canvas.captureStream(fps).getVideoTracks(),
