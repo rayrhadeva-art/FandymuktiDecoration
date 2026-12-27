@@ -64,7 +64,7 @@
       display: flex; flex-direction: column; align-items: center; margin-bottom: 14px;
     }
     canvas#stage {
-      width: 100%; max-width: 284px; aspect-ratio: 9 / 16;
+      width: 100%; max-width: 284px; aspect-ratio: 9 / 16; transition: max-width 0.25s ease;
       background: #000; border-radius: 14px; border: 1px solid var(--border);
       box-shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
@@ -79,6 +79,15 @@
     .progress-fill { height: 100%; width: 0%; background: var(--gold); transition: width 0.08s linear; }
     .time-label { font-size: 11px; color: var(--muted); min-width: 56px; text-align: right; }
 
+    /* Saat mengatur (tab Template/Nama/Musik) pratinjau mengecil dan nempel
+       di bawah header, jadi hasil setelan langsung kelihatan sambil scroll. */
+    body.compact-preview .preview-wrap {
+      position: sticky; top: 56px; z-index: 15;
+      background: rgba(14,14,17,0.97); padding: 8px 0 8px;
+      margin: -8px -14px 10px;
+    }
+    body.compact-preview canvas#stage { max-width: 164px; border-radius: 10px; }
+    body.compact-preview .transport { max-width: 236px; margin-top: 6px; }
     .tabs {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px;
     }
@@ -327,11 +336,15 @@
       </div>
       <div class="row-2">
         <div class="field">
-          <label>Posisi nama</label>
+          <label>Letak nama</label>
           <select id="inpPos">
-            <option value="bawah" selected>Bawah</option>
+            <option value="bawah" selected>Bawah tengah</option>
             <option value="tengah">Tengah</option>
-            <option value="atas">Atas</option>
+            <option value="atas">Atas tengah</option>
+            <option value="kiri-atas">Kiri atas</option>
+            <option value="kanan-atas">Kanan atas</option>
+            <option value="kiri-bawah">Kiri bawah</option>
+            <option value="kanan-bawah">Kanan bawah</option>
           </select>
         </div>
         <div class="field">
@@ -353,9 +366,15 @@
           <input type="range" id="inpNameOffset" min="-160" max="160" value="0" />
         </div>
       </div>
-      <div class="field">
-        <label>Warna nama</label>
-        <input type="color" id="inpColor" value="#f0d48a" />
+      <div class="row-2">
+        <div class="field">
+          <label>Warna nama</label>
+          <input type="color" id="inpColor" value="#f0d48a" />
+        </div>
+        <div class="field">
+          <label>Transparansi nama <span id="valNameOp">100%</span></label>
+          <input type="range" id="inpNameOp" min="10" max="100" value="100" />
+        </div>
       </div>
 
       <div class="section-title">Logo</div>
@@ -561,7 +580,7 @@
       manualFont: false,
       manualOverrides: {
         title: false, sub: false, textPos: false, textColor: false,
-        nameMode: false, nameSize: false, nameOffset: false,
+        nameMode: false, nameSize: false, nameOffset: false, nameOp: false,
         logoPos: false, logoSize: false, logoOp: false,
         showLogoWcc: false, wccLabel: false,
         duration: false, fps: false, resolution: false,
@@ -955,7 +974,7 @@
       return {
         title: val("inpTitle"), sub: val("inpSub"),
         textPos: val("inpPos"), textColor: val("inpColor"),
-        nameMode: val("inpNameMode"), nameSize: val("inpNameSize"), nameOffset: val("inpNameOffset"),
+        nameMode: val("inpNameMode"), nameSize: val("inpNameSize"), nameOffset: val("inpNameOffset"), nameOp: val("inpNameOp"),
         logoPos: val("inpLogoPos"), logoSize: val("inpLogoSize"), logoOp: val("inpLogoOp"),
         showLogoWcc: checked("chkLogoWcc"),
         wccLabel: val("inpWccLabel"),
@@ -1054,6 +1073,7 @@
       setManual("nameMode", "inpNameMode", cfg.nameMode);
       setManual("nameSize", "inpNameSize", cfg.nameSize);
       setManual("nameOffset", "inpNameOffset", cfg.nameOffset);
+      setManual("nameOp", "inpNameOp", cfg.nameOp);
       const logoPosMap = {
         "atas-kiri-kanan": "satu-kiri-atas", "atas-tengah": "satu-tengah-atas",
         "bawah-kiri-kanan": "satu-kiri-bawah", "bawah-tengah": "satu-tengah-bawah"
@@ -1113,6 +1133,7 @@
       $("valLogoSize").textContent = val("inpLogoSize") + "px";
       $("valLogoOp").textContent = val("inpLogoOp") + "%";
       $("valNameSize").textContent = val("inpNameSize") + "%";
+      $("valNameOp").textContent = val("inpNameOp") + "%";
       const nameOffset = Number(val("inpNameOffset")) || 0;
       $("valNameOffset").textContent = nameOffset === 0 ? "0" : (nameOffset > 0 ? "turun " + nameOffset : "naik " + Math.abs(nameOffset));
       const fmtSec = value => Number(value || 0).toFixed(1).replace(".", ",") + " dtk";
@@ -1224,7 +1245,7 @@
 
     // Tiga template dari tren Instagram + keterangan jelas untuk semua template.
     // Digabung di kode supaya tetap sembilan walau wcc-templates.json di repo masih lama.
-    const EXTRA_TEMPLATES = [{"template_id": "pov-first-look", "name": "POV First Look", "is_new": true, "visual_style": "pov", "style_label": "Cerita dari mata tamu, fokus reaksi first look", "description": "Tempo pelan, teks POV di atas, reveal mendarat dengan flash. Cocok untuk reaksi pengantin, orang tua, dan sahabat.", "tempo_label": "Tempo pelan", "best_for": "Reaksi first look", "version": "1.0", "aspect_ratio": "9:16", "resolution": {"width": 720, "height": 1280}, "default_duration_sec": 15, "bpm": 92, "playback_logic_count": 5, "playback_logics": [{"id": 1, "code": "editorial_fade", "label": "POV: Menuju Pintu", "duration_ratio": 0.16, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.02, "scale_to": 1.1, "x_offset": 0, "y_offset": -4}, "transition_in": "crossfade", "transition_duration_ms": 600, "effect_label": "Masuk pelan seperti pandangan tamu"}, {"id": 2, "code": "editorial_fade", "label": "POV: Detik Sebelum Reveal", "duration_ratio": 0.22, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.08, "scale_to": 1.14, "x_offset": 0, "y_offset": 0}, "transition_in": "crossfade", "transition_duration_ms": 700, "effect_label": "Tahan napas, zoom pelan ke wajah"}, {"id": 3, "code": "beat_cut_zoom", "label": "Reaksi First Look", "duration_ratio": 0.24, "speed_curve": "easeOutExpo", "ken_burns": {"scale_from": 1.0, "scale_to": 1.12, "x_offset": 0, "y_offset": 0}, "transition_in": "flash", "transition_duration_ms": 250, "effect_label": "Flash tepat di momen reveal"}, {"id": 4, "code": "velocity_slowmo", "label": "Peluk & Tawa", "duration_ratio": 0.18, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.12, "scale_to": 1.03, "x_offset": 4, "y_offset": 0}, "transition_in": "dissolve", "transition_duration_ms": 600, "speed_keyframes": [0.5, 0.45, 0.6, 1.0], "effect_label": "Slow motion saat peluk dan tawa"}, {"id": 5, "code": "cinematic_outro", "label": "Penutup POV", "duration_ratio": 0.2, "speed_curve": "easeOutQuad", "ken_burns": {"scale_from": 1.0, "scale_to": 1.08, "x_offset": 0, "y_offset": 0}, "transition_in": "fadehangat", "transition_duration_ms": 800, "overlay_fx": "vignette_gold", "speed_keyframes": "Penutup hangat dan fade out"}], "typography": {"font_family": "Montserrat", "text_color": "#ffffff", "text_position": "bawah", "text_style": "shadow", "name_mode": "pembuka-penutup"}, "branding_defaults": {"logo_position": "top-right", "logo_opacity": 0.55, "logo_size": 92, "watermark_opacity": 0.65}, "audio_sync": {"snap_to_beat": true, "fade_out_ms": 1500, "cut_every_beats": 4, "pulse": 0.25}}, {"template_id": "film-vintage-camcorder", "name": "Film Vintage Camcorder", "is_new": true, "visual_style": "film", "style_label": "Grain, warna hangat, seperti rekaman camcorder lama", "description": "Tempo pelan, bingkai camcorder dan cap tanggal. Cocok untuk momen candid keluarga dan tamu.", "tempo_label": "Tempo pelan", "best_for": "Momen candid keluarga", "version": "1.0", "aspect_ratio": "9:16", "resolution": {"width": 720, "height": 1280}, "default_duration_sec": 20, "bpm": 84, "playback_logic_count": 5, "playback_logics": [{"id": 1, "code": "editorial_fade", "label": "Pembuka Camcorder", "duration_ratio": 0.18, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.04, "scale_to": 1.1, "x_offset": -4, "y_offset": 0}, "transition_in": "crossfade", "transition_duration_ms": 500, "effect_label": "Geser pelan dengan grain film"}, {"id": 2, "code": "editorial_fade", "label": "Detail Seperti Film Lama", "duration_ratio": 0.22, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.1, "scale_to": 1.04, "x_offset": 5, "y_offset": 0}, "transition_in": "crossfade", "transition_duration_ms": 500, "effect_label": "Pan halus, warna hangat pudar"}, {"id": 3, "code": "velocity_slowmo", "label": "Momen Keluarga", "duration_ratio": 0.22, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.03, "scale_to": 1.09, "x_offset": 0, "y_offset": -3}, "transition_in": "crossfade", "transition_duration_ms": 500, "speed_keyframes": [0.7, 0.6, 0.7, 0.9], "effect_label": "Gerak lambat candid keluarga"}, {"id": 4, "code": "editorial_fade", "label": "Tawa Tanpa Pose", "duration_ratio": 0.18, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.09, "scale_to": 1.03, "x_offset": -5, "y_offset": 0}, "transition_in": "crossfade", "transition_duration_ms": 500, "effect_label": "Tahan momen tawa apa adanya"}, {"id": 5, "code": "cinematic_outro", "label": "Penutup Grain Hangat", "duration_ratio": 0.2, "speed_curve": "easeOutQuad", "ken_burns": {"scale_from": 1.0, "scale_to": 1.07, "x_offset": 0, "y_offset": 0}, "transition_in": "fadehangat", "transition_duration_ms": 800, "overlay_fx": "vignette_gold", "speed_keyframes": "Fade hangat seperti akhir kaset"}], "typography": {"font_family": "Montserrat", "text_color": "#fff3d6", "text_position": "bawah", "text_style": "shadow", "name_mode": "pembuka-penutup"}, "branding_defaults": {"logo_position": "top-right", "logo_opacity": 0.5, "logo_size": 92, "watermark_opacity": 0.6}, "audio_sync": {"snap_to_beat": true, "fade_out_ms": 1800, "cut_every_beats": 4, "pulse": 0.15}}, {"template_id": "prep-to-party", "name": "Prep to Party", "is_new": true, "visual_style": "prep", "style_label": "Sebelum-sesudah: prep berubah jadi party di tengah", "description": "Tempo cepat, whip dan flash di titik berubah. Cocok untuk makeup dan busana, lalu resepsi yang ramai.", "tempo_label": "Tempo cepat", "best_for": "Makeup lalu resepsi", "version": "1.0", "aspect_ratio": "9:16", "resolution": {"width": 720, "height": 1280}, "default_duration_sec": 15, "bpm": 124, "playback_logic_count": 5, "playback_logics": [{"id": 1, "code": "beat_cut_zoom", "label": "PREP: Makeup & Persiapan", "duration_ratio": 0.2, "speed_curve": "easeOutExpo", "ken_burns": {"scale_from": 1.0, "scale_to": 1.16, "x_offset": 0, "y_offset": 0}, "transition_in": "whipkiri", "transition_duration_ms": 300, "effect_label": "Potong cepat mengikuti tum"}, {"id": 2, "code": "velocity_slowmo", "label": "PREP: Detail Busana", "duration_ratio": 0.16, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.14, "scale_to": 1.02, "x_offset": 0, "y_offset": -6}, "transition_in": "whipkiri", "transition_duration_ms": 300, "speed_keyframes": [2.0, 0.6, 0.5, 1.6], "effect_label": "Cepat, slow di detail, cepat lagi"}, {"id": 3, "code": "beat_cut_zoom", "label": "Berubah Jadi Pengantin", "duration_ratio": 0.14, "speed_curve": "easeOutExpo", "ken_burns": {"scale_from": 1.0, "scale_to": 1.18, "x_offset": 0, "y_offset": 0}, "transition_in": "flash", "transition_duration_ms": 250, "effect_label": "Flash di titik berubahnya"}, {"id": 4, "code": "velocity_slowmo", "label": "PARTY: Resepsi Ramai", "duration_ratio": 0.3, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.12, "scale_to": 1.02, "x_offset": 6, "y_offset": 0}, "transition_in": "whipkiri", "transition_duration_ms": 300, "speed_keyframes": [2.2, 1.0, 0.5, 0.5, 1.8], "effect_label": "Velocity mengikuti ketukan party"}, {"id": 5, "code": "blur_snap_out", "label": "Outro Beat Cepat", "duration_ratio": 0.2, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.22, "scale_to": 1.0, "x_offset": 0, "y_offset": 0}, "transition_in": "zoomoutblur", "transition_duration_ms": 350, "effect_label": "Zoom keluar blur untuk penutup"}], "typography": {"font_family": "Montserrat", "text_color": "#ffffff", "text_position": "bawah", "text_style": "shadow", "name_mode": "awal-babak"}, "branding_defaults": {"logo_position": "top-right", "logo_opacity": 0.6, "logo_size": 92, "watermark_opacity": 0.65}, "audio_sync": {"snap_to_beat": true, "fade_out_ms": 1200, "cut_every_beats": 2, "pulse": 0.9}}];
+    const EXTRA_TEMPLATES = [{"template_id": "pov-first-look", "name": "POV First Look", "is_new": true, "visual_style": "pov", "style_label": "Cerita dari mata tamu, fokus reaksi first look", "description": "Tempo pelan, reveal mendarat dengan flash, tanpa tulisan bawaan. Cocok untuk reaksi pengantin, orang tua, dan sahabat.", "tempo_label": "Tempo pelan", "best_for": "Reaksi first look", "version": "1.0", "aspect_ratio": "9:16", "resolution": {"width": 720, "height": 1280}, "default_duration_sec": 15, "bpm": 92, "playback_logic_count": 5, "playback_logics": [{"id": 1, "code": "editorial_fade", "label": "POV: Menuju Pintu", "duration_ratio": 0.16, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.02, "scale_to": 1.1, "x_offset": 0, "y_offset": -4}, "transition_in": "crossfade", "transition_duration_ms": 600, "effect_label": "Masuk pelan seperti pandangan tamu"}, {"id": 2, "code": "editorial_fade", "label": "POV: Detik Sebelum Reveal", "duration_ratio": 0.22, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.08, "scale_to": 1.14, "x_offset": 0, "y_offset": 0}, "transition_in": "crossfade", "transition_duration_ms": 700, "effect_label": "Tahan napas, zoom pelan ke wajah"}, {"id": 3, "code": "beat_cut_zoom", "label": "Reaksi First Look", "duration_ratio": 0.24, "speed_curve": "easeOutExpo", "ken_burns": {"scale_from": 1.0, "scale_to": 1.12, "x_offset": 0, "y_offset": 0}, "transition_in": "flash", "transition_duration_ms": 250, "effect_label": "Flash tepat di momen reveal"}, {"id": 4, "code": "velocity_slowmo", "label": "Peluk & Tawa", "duration_ratio": 0.18, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.12, "scale_to": 1.03, "x_offset": 4, "y_offset": 0}, "transition_in": "dissolve", "transition_duration_ms": 600, "speed_keyframes": [0.5, 0.45, 0.6, 1.0], "effect_label": "Slow motion saat peluk dan tawa"}, {"id": 5, "code": "cinematic_outro", "label": "Penutup POV", "duration_ratio": 0.2, "speed_curve": "easeOutQuad", "ken_burns": {"scale_from": 1.0, "scale_to": 1.08, "x_offset": 0, "y_offset": 0}, "transition_in": "fadehangat", "transition_duration_ms": 800, "overlay_fx": "vignette_gold", "speed_keyframes": "Penutup hangat dan fade out"}], "typography": {"font_family": "Montserrat", "text_color": "#ffffff", "text_position": "bawah", "text_style": "shadow", "name_mode": "pembuka-penutup"}, "branding_defaults": {"logo_position": "top-right", "logo_opacity": 0.55, "logo_size": 92, "watermark_opacity": 0.65}, "audio_sync": {"snap_to_beat": true, "fade_out_ms": 1500, "cut_every_beats": 4, "pulse": 0.25}}, {"template_id": "film-vintage-camcorder", "name": "Film Vintage Camcorder", "is_new": true, "visual_style": "film", "style_label": "Grain, warna hangat, seperti rekaman camcorder lama", "description": "Tempo pelan, grain dan bingkai camcorder, tanpa tulisan bawaan. Cocok untuk momen candid keluarga dan tamu.", "tempo_label": "Tempo pelan", "best_for": "Momen candid keluarga", "version": "1.0", "aspect_ratio": "9:16", "resolution": {"width": 720, "height": 1280}, "default_duration_sec": 20, "bpm": 84, "playback_logic_count": 5, "playback_logics": [{"id": 1, "code": "editorial_fade", "label": "Pembuka Camcorder", "duration_ratio": 0.18, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.04, "scale_to": 1.1, "x_offset": -4, "y_offset": 0}, "transition_in": "crossfade", "transition_duration_ms": 500, "effect_label": "Geser pelan dengan grain film"}, {"id": 2, "code": "editorial_fade", "label": "Detail Seperti Film Lama", "duration_ratio": 0.22, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.1, "scale_to": 1.04, "x_offset": 5, "y_offset": 0}, "transition_in": "crossfade", "transition_duration_ms": 500, "effect_label": "Pan halus, warna hangat pudar"}, {"id": 3, "code": "velocity_slowmo", "label": "Momen Keluarga", "duration_ratio": 0.22, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.03, "scale_to": 1.09, "x_offset": 0, "y_offset": -3}, "transition_in": "crossfade", "transition_duration_ms": 500, "speed_keyframes": [0.7, 0.6, 0.7, 0.9], "effect_label": "Gerak lambat candid keluarga"}, {"id": 4, "code": "editorial_fade", "label": "Tawa Tanpa Pose", "duration_ratio": 0.18, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.09, "scale_to": 1.03, "x_offset": -5, "y_offset": 0}, "transition_in": "crossfade", "transition_duration_ms": 500, "effect_label": "Tahan momen tawa apa adanya"}, {"id": 5, "code": "cinematic_outro", "label": "Penutup Grain Hangat", "duration_ratio": 0.2, "speed_curve": "easeOutQuad", "ken_burns": {"scale_from": 1.0, "scale_to": 1.07, "x_offset": 0, "y_offset": 0}, "transition_in": "fadehangat", "transition_duration_ms": 800, "overlay_fx": "vignette_gold", "speed_keyframes": "Fade hangat seperti akhir kaset"}], "typography": {"font_family": "Montserrat", "text_color": "#fff3d6", "text_position": "bawah", "text_style": "shadow", "name_mode": "pembuka-penutup"}, "branding_defaults": {"logo_position": "top-right", "logo_opacity": 0.5, "logo_size": 92, "watermark_opacity": 0.6}, "audio_sync": {"snap_to_beat": true, "fade_out_ms": 1800, "cut_every_beats": 4, "pulse": 0.15}}, {"template_id": "prep-to-party", "name": "Prep to Party", "is_new": true, "visual_style": "prep", "style_label": "Sebelum-sesudah: prep berubah jadi party di tengah", "description": "Tempo cepat, whip dan flash di titik berubah. Cocok untuk makeup dan busana, lalu resepsi yang ramai.", "tempo_label": "Tempo cepat", "best_for": "Makeup lalu resepsi", "version": "1.0", "aspect_ratio": "9:16", "resolution": {"width": 720, "height": 1280}, "default_duration_sec": 15, "bpm": 124, "playback_logic_count": 5, "playback_logics": [{"id": 1, "code": "beat_cut_zoom", "label": "PREP: Makeup & Persiapan", "duration_ratio": 0.2, "speed_curve": "easeOutExpo", "ken_burns": {"scale_from": 1.0, "scale_to": 1.16, "x_offset": 0, "y_offset": 0}, "transition_in": "whipkiri", "transition_duration_ms": 300, "effect_label": "Potong cepat mengikuti tum"}, {"id": 2, "code": "velocity_slowmo", "label": "PREP: Detail Busana", "duration_ratio": 0.16, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.14, "scale_to": 1.02, "x_offset": 0, "y_offset": -6}, "transition_in": "whipkiri", "transition_duration_ms": 300, "speed_keyframes": [2.0, 0.6, 0.5, 1.6], "effect_label": "Cepat, slow di detail, cepat lagi"}, {"id": 3, "code": "beat_cut_zoom", "label": "Berubah Jadi Pengantin", "duration_ratio": 0.14, "speed_curve": "easeOutExpo", "ken_burns": {"scale_from": 1.0, "scale_to": 1.18, "x_offset": 0, "y_offset": 0}, "transition_in": "flash", "transition_duration_ms": 250, "effect_label": "Flash di titik berubahnya"}, {"id": 4, "code": "velocity_slowmo", "label": "PARTY: Resepsi Ramai", "duration_ratio": 0.3, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.12, "scale_to": 1.02, "x_offset": 6, "y_offset": 0}, "transition_in": "whipkiri", "transition_duration_ms": 300, "speed_keyframes": [2.2, 1.0, 0.5, 0.5, 1.8], "effect_label": "Velocity mengikuti ketukan party"}, {"id": 5, "code": "blur_snap_out", "label": "Outro Beat Cepat", "duration_ratio": 0.2, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.22, "scale_to": 1.0, "x_offset": 0, "y_offset": 0}, "transition_in": "zoomoutblur", "transition_duration_ms": 350, "effect_label": "Zoom keluar blur untuk penutup"}], "typography": {"font_family": "Montserrat", "text_color": "#ffffff", "text_position": "bawah", "text_style": "shadow", "name_mode": "awal-babak"}, "branding_defaults": {"logo_position": "top-right", "logo_opacity": 0.6, "logo_size": 92, "watermark_opacity": 0.65}, "audio_sync": {"snap_to_beat": true, "fade_out_ms": 1200, "cut_every_beats": 2, "pulse": 0.9}}];
     const TEMPLATE_INFO = {"fm-wcc-capcut-5logic-v3": {"style_label": "Tempo cepat, potong di tum, whip dan flash", "description": "Cocok acara ramai dan media banyak", "tempo_label": "Tempo cepat", "best_for": "Acara ramai"}, "romantic-editorial": {"style_label": "Tempo pelan, dissolve lembut dan elegan", "description": "Cocok akad dan momen haru", "tempo_label": "Tempo pelan", "best_for": "Akad dan momen haru"}, "minimal-clean": {"style_label": "Tempo sedang, bersih tanpa efek ramai", "description": "Cocok dekor modern dan terang", "tempo_label": "Tempo sedang", "best_for": "Dekor modern terang"}, "garden-botanical": {"style_label": "Tempo pelan, zoom halus nuansa bunga", "description": "Cocok outdoor, taman, dan dekor bunga", "tempo_label": "Tempo pelan", "best_for": "Outdoor dan taman"}, "adat-elegan": {"style_label": "Tempo pelan dan megah, nuansa klasik", "description": "Cocok seserahan dan pelaminan adat", "tempo_label": "Tempo pelan", "best_for": "Seserahan dan adat"}, "islami-soft": {"style_label": "Tempo tenang, bersih, dan syahdu", "description": "Cocok akad dan suasana religius", "tempo_label": "Tempo tenang", "best_for": "Akad syahdu"}};
     function mergeTemplateCatalog(list) {
       const seen = new Set();
@@ -1415,71 +1436,33 @@
       ctx.restore();
     }
 
-    // Ciri visual tiga template tren Instagram, digambar di atas media.
+    // Efek visual template tanpa tulisan bawaan. Teks di video hanya yang
+    // diatur editor: nama, tanggal, logo, dan watermark.
     function drawTemplateStyle(elapsedMs, at) {
       const style = state.template.visual_style;
-      if (!style) return;
+      if (style !== "film") return;
       const cw = canvas.width, ch = canvas.height, u = cw / 720;
       ctx.save();
-      if (style === "film") {
-        ctx.fillStyle = "rgba(255,176,92,0.10)";
-        ctx.fillRect(0, 0, cw, ch);
-        ctx.fillStyle = "rgba(70,40,10,0.08)";
-        ctx.fillRect(0, 0, cw, ch);
-        // grain berubah tiap frame
-        let seed = Math.floor(elapsedMs / 42) * 2654435761 % 4294967296;
-        const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
-        for (let i = 0; i < 260; i++) {
-          ctx.fillStyle = rnd() > 0.5 ? "rgba(255,240,210,0.16)" : "rgba(20,10,0,0.16)";
-          ctx.fillRect(rnd() * cw, rnd() * ch, 1.6 * u, 1.6 * u);
-        }
-        // bingkai camcorder
-        ctx.strokeStyle = "rgba(255,243,214,0.75)";
-        ctx.lineWidth = 3 * u;
-        const m = 30 * u, L = 54 * u;
-        [[m, m, 1, 1], [cw - m, m, -1, 1], [m, ch - m, 1, -1], [cw - m, ch - m, -1, -1]].forEach(([x, y, sx, sy]) => {
-          ctx.beginPath();
-          ctx.moveTo(x + sx * L, y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * L);
-          ctx.stroke();
-        });
-        ctx.font = `600 ${25 * u}px "Courier New", monospace`;
-        ctx.fillStyle = "#fff3d6";
-        ctx.shadowColor = "rgba(0,0,0,0.7)"; ctx.shadowBlur = 6 * u;
-        ctx.textAlign = "left"; ctx.textBaseline = "top";
-        if (Math.floor(elapsedMs / 600) % 2 === 0) {
-          ctx.fillStyle = "#ff5a4e";
-          ctx.beginPath(); ctx.arc(58 * u, 62 * u, 9 * u, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.fillStyle = "#fff3d6";
-        ctx.fillText("REC", 78 * u, 48 * u);
-        const sub = val("inpSub").trim();
-        ctx.textAlign = "right";
-        ctx.fillText(sub || "WEDDING DAY", cw - 48 * u, ch - 86 * u);
-      } else if (style === "pov") {
-        const label = at.logic.label || "POV";
-        ctx.font = `600 ${27 * u}px "Montserrat", sans-serif`;
-        const w = Math.min(cw - 64 * u, ctx.measureText(label).width + 44 * u);
-        ctx.fillStyle = "rgba(10,10,14,0.55)";
-        ctx.beginPath();
-        ctx.roundRect(32 * u, 118 * u, w, 52 * u, 26 * u);
-        ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.textAlign = "left"; ctx.textBaseline = "middle";
-        ctx.fillText(label, 54 * u, 145 * u, w - 40 * u);
-      } else if (style === "prep") {
-        const word = at.chapterIdx <= 1 ? "PREP" : at.chapterIdx === 2 ? "BERUBAH" : "PARTY";
-        const local = at.chapterLocalMs;
-        if (local < 900) {
-          const a = local < 150 ? local / 150 : Math.max(0, 1 - (local - 450) / 450);
-          ctx.globalAlpha = Math.max(0, Math.min(1, a));
-          ctx.font = `800 ${92 * u}px "Montserrat", sans-serif`;
-          ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.lineWidth = 3 * u;
-          ctx.strokeStyle = "rgba(255,255,255,0.95)";
-          ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = 16 * u;
-          ctx.strokeText(word, cw / 2, ch * 0.30);
-        }
+      ctx.fillStyle = "rgba(255,176,92,0.10)";
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.fillStyle = "rgba(70,40,10,0.08)";
+      ctx.fillRect(0, 0, cw, ch);
+      // grain berubah tiap frame
+      let seed = Math.floor(elapsedMs / 42) * 2654435761 % 4294967296;
+      const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+      for (let i = 0; i < 260; i++) {
+        ctx.fillStyle = rnd() > 0.5 ? "rgba(255,240,210,0.16)" : "rgba(20,10,0,0.16)";
+        ctx.fillRect(rnd() * cw, rnd() * ch, 1.6 * u, 1.6 * u);
       }
+      // bingkai sudut camcorder, tanpa tulisan
+      ctx.strokeStyle = "rgba(255,243,214,0.75)";
+      ctx.lineWidth = 3 * u;
+      const m = 30 * u, L = 54 * u;
+      [[m, m, 1, 1], [cw - m, m, -1, 1], [m, ch - m, 1, -1], [cw - m, ch - m, -1, -1]].forEach(([x, y, sx, sy]) => {
+        ctx.beginPath();
+        ctx.moveTo(x + sx * L, y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * L);
+        ctx.stroke();
+      });
       ctx.restore();
     }
     function drawLogos() {
@@ -1532,17 +1515,20 @@
       const textScale = canvas.width / 720;
       const nameScale = (Number(val("inpNameSize")) || 100) / 100;
       const nameOffset = (Number(val("inpNameOffset")) || 0) * textScale;
-      const safeAlpha = Math.max(0, Math.min(1, alpha));
+      const nameOpacity = Math.max(0.1, Math.min(1, (Number(val("inpNameOp")) || 100) / 100));
+      const safeAlpha = Math.max(0, Math.min(1, alpha)) * nameOpacity;
+      const align = pos.startsWith("kiri") ? "left" : pos.startsWith("kanan") ? "right" : "center";
+      const textX = align === "left" ? 44 * textScale : align === "right" ? canvas.width - 44 * textScale : canvas.width / 2;
       let yBase = canvas.height - 230 * textScale + nameOffset;
-      if (pos === "atas") yBase = 210 * textScale + nameOffset;
+      if (pos.includes("atas")) yBase = 210 * textScale + nameOffset;
       else if (pos === "tengah") yBase = canvas.height / 2 + nameOffset;
-      if (safeAlpha > 0 && pos === "bawah") {
+      if (safeAlpha > 0 && pos.includes("bawah")) {
         const grad = ctx.createLinearGradient(0, canvas.height * 0.60, 0, canvas.height);
         grad.addColorStop(0, "rgba(0,0,0,0)");
         grad.addColorStop(1, `rgba(0,0,0,${(0.52 * safeAlpha).toFixed(3)})`);
         ctx.fillStyle = grad;
         ctx.fillRect(0, canvas.height * 0.60, canvas.width, canvas.height * 0.40);
-      } else if (safeAlpha > 0 && pos === "atas") {
+      } else if (safeAlpha > 0 && pos.includes("atas")) {
         const grad = ctx.createLinearGradient(0, 0, 0, canvas.height * 0.34);
         grad.addColorStop(0, `rgba(0,0,0,${(0.48 * safeAlpha).toFixed(3)})`);
         grad.addColorStop(1, "rgba(0,0,0,0)");
@@ -1550,7 +1536,7 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height * 0.34);
       }
       ctx.save();
-      ctx.textAlign = "center";
+      ctx.textAlign = align;
       ctx.textBaseline = "alphabetic";
       ctx.shadowColor = "rgba(0,0,0,0.78)";
       ctx.shadowBlur = 14 * textScale;
@@ -1572,7 +1558,7 @@
         const fontChoice = FONT_CHOICES.find(choice => choice.family === font);
         const weight = fontChoice?.weight || 700;
         const letterSpacing = font === "Cinzel" || font === "Italiana" ? `${3 * textScale}px` : "0px";
-        const maxW = canvas.width - 110 * textScale;
+        const maxW = align === "center" ? canvas.width - 110 * textScale : canvas.width * 0.72;
         const wrapWords = text => {
           const words = text.split(/\s+/).filter(Boolean);
           const lines = [];
@@ -1612,15 +1598,15 @@
         const lineHeight = fontSize * 1.08;
         const firstY = yBase - (lines.length - 1) * lineHeight;
         lines.forEach((line, index) => {
-          ctx.fillText(line, canvas.width / 2, firstY + index * lineHeight);
+          ctx.fillText(line, textX, firstY + index * lineHeight);
         });
         dateY = yBase + 46 * textScale;
       }
       if (safeAlpha > 0 && sub) {
         try { ctx.letterSpacing = `${2 * textScale}px`; } catch (e) {}
         ctx.fillStyle = "#ffffff";
-        fitFont(sub, 25 * textScale * Math.max(0.8, nameScale), 500, `"Montserrat", sans-serif`, canvas.width - 120 * textScale, `${2 * textScale}px`);
-        ctx.fillText(sub, canvas.width / 2, dateY);
+        fitFont(sub, 25 * textScale * Math.max(0.8, nameScale), 500, `"Montserrat", sans-serif`, align === "center" ? canvas.width - 120 * textScale : canvas.width * 0.72, `${2 * textScale}px`);
+        ctx.fillText(sub, textX, dateY);
       }
       ctx.restore();
       drawWatermark();
@@ -2265,6 +2251,8 @@
         document.querySelectorAll(".panel").forEach(panel => {
           panel.classList.toggle("active", panel.id === "tab-" + btn.dataset.tab);
         });
+        document.body.classList.toggle("compact-preview", btn.dataset.tab !== "media");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       });
     });
     $("templateGrid").addEventListener("click", async event => {
@@ -2323,7 +2311,7 @@
 
     const settingMap = {
       inpTitle: "title", inpSub: "sub", inpPos: "textPos", inpColor: "textColor",
-      inpNameMode: "nameMode", inpNameSize: "nameSize", inpNameOffset: "nameOffset",
+      inpNameMode: "nameMode", inpNameSize: "nameSize", inpNameOffset: "nameOffset", inpNameOp: "nameOp",
       inpLogoPos: "logoPos", inpLogoSize: "logoSize", inpLogoOp: "logoOp",
       chkLogoWcc: "showLogoWcc",
       inpWccLabel: "wccLabel",
