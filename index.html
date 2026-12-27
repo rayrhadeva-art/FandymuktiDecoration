@@ -171,7 +171,7 @@
     .font-chip small { display: block; font-family: sans-serif; font-size: 9px; color: var(--muted); margin-top: 2px; }
     .font-chip.active { border-color: var(--gold); color: var(--gold); background: #242014; }
 
-    .logo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .logo-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
     .logo-box {
       background: var(--card-2); border: 1px dashed #3b3b47; border-radius: 12px;
       padding: 10px; text-align: center;
@@ -237,7 +237,6 @@
   <header>
     <div class="brand-hdr">
       <div class="brand-chip" id="hdrLogoWcc">WCC</div>
-      <div class="brand-chip" id="hdrLogoWp">WP</div>
       <h1>WCC Studio</h1>
     </div>
     <span class="badge" id="tplBadge">5 Babak</span>
@@ -357,44 +356,28 @@
         <input type="color" id="inpColor" value="#f0d48a" />
       </div>
 
-      <div class="section-title">Logo WCC & Wedding Planner</div>
+      <div class="section-title">Logo</div>
       <input type="file" id="logoWccInput" accept="image/*" hidden />
-      <input type="file" id="logoWpInput" accept="image/*" hidden />
       <div class="logo-grid">
         <div class="logo-box">
-          <span class="lbl">Logo WCC</span>
+          <span class="lbl">Logo</span>
           <div class="logo-preview" id="prevLogoWcc">WCC</div>
           <div class="logo-actions">
-            <button class="btn btn-sm btn-block" id="btnLogoWcc" type="button">Ganti Logo WCC</button>
+            <button class="btn btn-sm btn-block" id="btnLogoWcc" type="button">Ganti Logo</button>
             <button class="btn btn-sm btn-block" id="btnResetLogoWcc" type="button">Logo Bawaan</button>
           </div>
         </div>
-        <div class="logo-box">
-          <span class="lbl">Logo Wedding Planner</span>
-          <div class="logo-preview" id="prevLogoWp">WP</div>
-          <div class="logo-actions">
-            <button class="btn btn-sm btn-block" id="btnLogoWp" type="button">Ganti Logo WP</button>
-            <button class="btn btn-sm btn-block" id="btnResetLogoWp" type="button">Logo Bawaan</button>
-          </div>
-        </div>
       </div>
-      <div class="row-2">
-        <label class="check-row"><span>Tampilkan WCC</span><input type="checkbox" id="chkLogoWcc" checked /></label>
-        <label class="check-row"><span>Tampilkan WP</span><input type="checkbox" id="chkLogoWp" checked /></label>
-      </div>
+      <label class="check-row"><span>Tampilkan logo</span><input type="checkbox" id="chkLogoWcc" checked /></label>
       <div class="field">
-        <label>Tata letak logo</label>
+        <label>Posisi logo</label>
         <select id="inpLogoPos">
-          <option value="atas-kiri-kanan" selected>Atas · WCC kiri, WP kanan</option>
-          <option value="atas-tengah">Atas tengah · bersebelahan</option>
-          <option value="bawah-kiri-kanan">Bawah · WCC kiri, WP kanan</option>
-          <option value="bawah-tengah">Bawah tengah · bersebelahan</option>
-          <option value="satu-kiri-atas">Satu logo · kiri atas</option>
-          <option value="satu-kanan-atas">Satu logo · kanan atas</option>
-          <option value="satu-tengah-atas">Satu logo · tengah atas</option>
-          <option value="satu-kiri-bawah">Satu logo · kiri bawah</option>
-          <option value="satu-kanan-bawah">Satu logo · kanan bawah</option>
-          <option value="satu-tengah-bawah">Satu logo · tengah bawah</option>
+          <option value="satu-kiri-atas" selected>Kiri atas</option>
+          <option value="satu-kanan-atas">Kanan atas</option>
+          <option value="satu-tengah-atas">Tengah atas</option>
+          <option value="satu-kiri-bawah">Kiri bawah</option>
+          <option value="satu-kanan-bawah">Kanan bawah</option>
+          <option value="satu-tengah-bawah">Tengah bawah</option>
         </select>
       </div>
       <div class="row-2">
@@ -410,15 +393,9 @@
       <div class="status" id="logoWarning"></div>
       <details>
         <summary>Label cadangan jika logo gagal dimuat</summary>
-        <div class="row-2" style="margin-top:8px;">
-          <div class="field">
-            <label>Label WCC</label>
-            <input type="text" id="inpWccLabel" value="WCC" />
-          </div>
-          <div class="field">
-            <label>Label WP</label>
-            <input type="text" id="inpWpLabel" value="Wedding Planner" />
-          </div>
+        <div class="field" style="margin-top:8px;">
+          <label>Label logo</label>
+          <input type="text" id="inpWccLabel" value="WCC" />
         </div>
       </details>
 
@@ -459,21 +436,12 @@
 
     <section class="panel" id="tab-musik">
       <div class="section-title">Musik Latar</div>
-      <div class="field">
-        <label>Musik dari folder musik/</label>
-        <select id="musicSelect">
-          <option value="">Memuat daftar musik...</option>
-        </select>
-      </div>
-      <div class="row-2">
-        <button class="btn btn-sm" id="btnReloadMusic" type="button">Muat Ulang Daftar</button>
-        <button class="btn btn-sm" id="btnClearAudio" type="button" disabled>Hapus Musik</button>
-      </div>
-      <div class="status" id="musicStatus">Belum ada musik dipilih.</div>
+      <div class="status" id="musicStatus">Belum ada musik. Unggah musik dari perangkat.</div>
       <div class="field" style="margin-top:12px;">
-        <label>Atau unggah musik sendiri</label>
+        <label>Unggah musik</label>
         <input type="file" id="audioInput" accept="audio/*" />
       </div>
+      <button class="btn btn-sm btn-block" id="btnClearAudio" type="button" disabled>Hapus Musik</button>
       <div class="row-2">
         <div class="field">
           <label>Mulai dari <span id="valMusicOffset">0,0 dtk</span></label>
@@ -503,13 +471,13 @@
 
   <footer class="action-bar">
     <div class="footer-inner">
-      <div class="status" id="exportStatus">Belum ada hasil export.</div>
+      <div class="status" id="exportStatus">Tekan Rekam Video dulu. Setelah selesai, Simpan dan Bagikan aktif.</div>
       <div class="footer-actions">
         <button class="btn" id="btnReset" type="button">Reset</button>
         <button class="btn btn-primary" id="btnRecord" type="button">● Rekam Video</button>
         <button class="btn hidden" id="btnCancelRecord" type="button" disabled>Batal</button>
-        <button class="btn" id="btnDownload" type="button" disabled>Simpan</button>
-        <button class="btn" id="btnShare" type="button" disabled>Bagikan</button>
+        <button class="btn" id="btnDownload" type="button">Simpan</button>
+        <button class="btn" id="btnShare" type="button">Bagikan</button>
       </div>
     </div>
   </footer>
@@ -556,10 +524,8 @@
       preferredTemplateId: "",
       clips: [],
       logoWcc: null,
-      logoWp: null,
       defaultLogoImage: null,
       customLogoWcc: false,
-      customLogoWp: false,
       playing: false,
       activeClipIdx: -1,
       activeChapterIdx: -1,
@@ -574,9 +540,6 @@
       audioCtx: null,
       audioDest: null,
       audioGain: null,
-      musicList: [],
-      preferredMusicSrc: "",
-      preferredMusicName: "",
       recording: false,
       preparing: false,
       recordingCancelled: false,
@@ -592,7 +555,7 @@
         title: false, sub: false, textPos: false, textColor: false,
         nameMode: false, nameSize: false, nameOffset: false,
         logoPos: false, logoSize: false, logoOp: false,
-        showLogoWcc: false, showLogoWp: false, wccLabel: false, wpLabel: false,
+        showLogoWcc: false, wccLabel: false,
         duration: false, fps: false, resolution: false,
         bpm: false, snapBeat: false, musicOffset: false, musicVolume: false, musicFade: false,
         muteVideo: false, showWm: false, wm: false, wmOp: false, wmPos: false, wmSize: false
@@ -614,14 +577,10 @@
       elStatus.className = ok ? "status ok" : "status";
     }
     function invalidateExport(message) {
-      const hadExport = !!state.exportBlob;
       state.projectRevision++;
-      if (state.exportUrl) URL.revokeObjectURL(state.exportUrl);
-      state.exportBlob = null;
-      state.exportUrl = null;
-      $("btnDownload").disabled = true;
-      $("btnShare").disabled = true;
-      if (message && hadExport) $("exportStatus").textContent = message;
+      if (state.exportBlob) {
+        $("exportStatus").textContent = "Pengaturan berubah. Hasil export lama masih bisa disimpan/dibagikan; tekan Rekam Video untuk hasil terbaru.";
+      }
     }
     function getTotalMs() {
       const sec = Math.max(5, Math.min(90, Number(val("inpDur")) || 20));
@@ -819,16 +778,14 @@
         textPos: val("inpPos"), textColor: val("inpColor"),
         nameMode: val("inpNameMode"), nameSize: val("inpNameSize"), nameOffset: val("inpNameOffset"),
         logoPos: val("inpLogoPos"), logoSize: val("inpLogoSize"), logoOp: val("inpLogoOp"),
-        showLogoWcc: checked("chkLogoWcc"), showLogoWp: checked("chkLogoWp"),
-        wccLabel: val("inpWccLabel"), wpLabel: val("inpWpLabel"),
+        showLogoWcc: checked("chkLogoWcc"),
+        wccLabel: val("inpWccLabel"),
         duration: val("inpDur"), fps: val("inpFps"), resolution: val("inpResolution"),
         bpm: val("inpBpm"), snapBeat: checked("chkSnapBeat"),
         musicOffset: val("inpMusicOffset"), musicVolume: val("inpMusicVolume"), musicFade: val("inpMusicFade"),
         muteVideo: checked("chkMuteVideo"),
         showWm: checked("chkWm"), wm: val("inpWm"), wmOp: val("inpWmOp"), wmPos: val("inpWmPos"), wmSize: val("inpWmSize"),
         templateId: state.selectedTemplateId,
-        musicSrc: state.audioSource === "daftar" ? state.audioSrc : "",
-        musicName: state.audioSource === "daftar" ? state.audioName : "",
         fontFamily: state.manualFont ? state.selectedFont : "",
         manualOverrides: state.manualOverrides
       };
@@ -857,7 +814,7 @@
         put("duration", v3.dur); put("fps", v3.fps); put("muteVideo", v3.muteVideo);
         put("showWm", v3.showWm); put("wm", v3.wm); put("logoPos", v3.logoPos);
         if (Number(v3.logoSize) > 0) put("logoSize", Math.min(240, Math.round(Number(v3.logoSize) * 1.6)));
-        put("logoOp", v3.logoOp); put("wccLabel", v3.wccLabel); put("wpLabel", v3.wpLabel);
+        put("logoOp", v3.logoOp); put("wccLabel", v3.wccLabel);
       }
       if (v4) {
         const m = v4.manualOverrides || {};
@@ -873,7 +830,7 @@
         if (m.logoPos && logoMap[v4.logoPos]) put("logoPos", logoMap[v4.logoPos]);
         if (m.logoSize && Number(v4.logoSize) > 0) put("logoSize", Math.min(240, Math.round(Number(v4.logoSize) * 1.6)));
         putManual("logoOp", "logoOp", v4.logoOp);
-        if (m.showLogo && v4.showLogo !== undefined) { put("showLogoWcc", !!v4.showLogo); put("showLogoWp", !!v4.showLogo); }
+        if (m.showLogo && v4.showLogo !== undefined) put("showLogoWcc", !!v4.showLogo);
         putManual("duration", "duration", v4.duration);
         putManual("fps", "fps", v4.fps);
         putManual("resolution", "resolution", v4.resolution);
@@ -889,8 +846,6 @@
         putManual("wmPos", "wmPos", v4.wmPos);
         putManual("wmSize", "wmSize", v4.wmSize);
         cfg.templateId = v4.templateId || "";
-        cfg.musicSrc = v4.musicSrc || "";
-        cfg.musicName = v4.musicName || "";
         cfg.fontFamily = v4.fontFamily || "";
       }
       cfg.manualOverrides = manual;
@@ -920,13 +875,15 @@
       setManual("nameMode", "inpNameMode", cfg.nameMode);
       setManual("nameSize", "inpNameSize", cfg.nameSize);
       setManual("nameOffset", "inpNameOffset", cfg.nameOffset);
-      setManual("logoPos", "inpLogoPos", cfg.logoPos);
+      const logoPosMap = {
+        "atas-kiri-kanan": "satu-kiri-atas", "atas-tengah": "satu-tengah-atas",
+        "bawah-kiri-kanan": "satu-kiri-bawah", "bawah-tengah": "satu-tengah-bawah"
+      };
+      setManual("logoPos", "inpLogoPos", logoPosMap[cfg.logoPos] || cfg.logoPos);
       setManual("logoSize", "inpLogoSize", cfg.logoSize);
       setManual("logoOp", "inpLogoOp", cfg.logoOp);
       setManualChecked("showLogoWcc", "chkLogoWcc", cfg.showLogoWcc);
-      setManualChecked("showLogoWp", "chkLogoWp", cfg.showLogoWp);
       setManual("wccLabel", "inpWccLabel", cfg.wccLabel);
-      setManual("wpLabel", "inpWpLabel", cfg.wpLabel);
       setManual("duration", "inpDur", cfg.duration);
       setManual("fps", "inpFps", cfg.fps);
       setManual("resolution", "inpResolution", cfg.resolution);
@@ -942,10 +899,6 @@
       setManual("wmPos", "inpWmPos", cfg.wmPos);
       setManual("wmSize", "inpWmSize", cfg.wmSize);
       if (cfg.templateId) state.preferredTemplateId = cfg.templateId;
-      if (cfg.musicSrc) {
-        state.preferredMusicSrc = cfg.musicSrc;
-        state.preferredMusicName = cfg.musicName || "";
-      }
       const dimension = Number(val("inpResolution")) || 720;
       canvas.width = dimension;
       canvas.height = Math.round(dimension * 16 / 9);
@@ -995,14 +948,11 @@
     }
 
     function updateMusicUI() {
-      const select = $("musicSelect");
       $("btnClearAudio").disabled = !state.audioEl || state.recording || state.preparing;
-      if (select && state.audioSource === "daftar") select.value = state.audioSrc;
-      else if (select && state.audioSource !== "daftar") select.value = "";
       if (state.audioEl) {
-        $("musicStatus").textContent = "Musik aktif: " + state.audioName + (state.audioSource === "manual" ? " (unggahan)" : "");
-      } else if (state.musicList.length) {
-        $("musicStatus").textContent = "Pilih musik dari daftar atau unggah musik sendiri.";
+        $("musicStatus").textContent = "Musik aktif: " + state.audioName;
+      } else {
+        $("musicStatus").textContent = "Belum ada musik. Unggah musik dari perangkat.";
       }
     }
     function clearBackgroundAudio() {
@@ -1022,7 +972,7 @@
       clearBackgroundAudio();
       state.audioEl = new Audio(src);
       state.audioEl.addEventListener("error", () => {
-        $("musicStatus").textContent = "File musik tidak terbaca: " + name + ". Periksa nama file di daftar.json.";
+        $("musicStatus").textContent = "File musik tidak terbaca: " + name + ". Coba file musik lain.";
         setStatus("File musik tidak terbaca: " + name);
       });
       state.audioEl.loop = true;
@@ -1034,80 +984,6 @@
       state.audioName = name;
       if (state.audioCtx) ensureAudioGraph();
       updateMusicUI();
-    }
-    function applyTemplateMusic(template) {
-      if (state.audioSource === "manual" || state.audioSource === "daftar") return;
-      const music = template?.music;
-      const src = typeof music === "string" ? music : music?.src;
-      if (typeof src !== "string" || !src) {
-        if (state.audioSource === "template") clearBackgroundAudio();
-        return;
-      }
-      const name = typeof music === "object" && music.name ? music.name : src.split("/").pop();
-      if (state.audioSource === "template" && state.audioSrc === src) return;
-      setBackgroundAudio(src, name, "template");
-    }
-    function normalizeMusicPath(raw) {
-      let path = String(raw || "").trim();
-      if (!path) return "";
-      if (/^(https?:|data:|blob:)/i.test(path)) return path;
-      path = path.replace(/^\.\//, "");
-      if (!path.includes("/")) path = "musik/" + path;
-      return path.split("/").map(part => encodeURIComponent(decodeURIComponent(part))).join("/");
-    }
-    function normalizeMusicList(data) {
-      let list = [];
-      if (Array.isArray(data)) list = data;
-      else if (Array.isArray(data?.musik)) list = data.musik;
-      else if (Array.isArray(data?.daftar)) list = data.daftar;
-      else if (Array.isArray(data?.songs)) list = data.songs;
-      else if (Array.isArray(data?.tracks)) list = data.tracks;
-      else if (Array.isArray(data?.music)) list = data.music;
-      else if (data && typeof data === "object") {
-        list = Object.entries(data)
-          .filter(([, value]) => typeof value === "string")
-          .map(([name, file]) => ({ name, file }));
-      }
-      return list.map(item => {
-        if (typeof item === "string") {
-          const src = normalizeMusicPath(item);
-          return { src, name: decodeURIComponent(src.split("/").pop() || item).replace(/\.[^.]+$/, "") };
-        }
-        if (!item || typeof item !== "object") return null;
-        const raw = item.src || item.url || item.file || item.path || item.nama_file || item.filename || "";
-        const src = normalizeMusicPath(raw);
-        if (!src) return null;
-        const fallback = decodeURIComponent(src.split("/").pop() || "Musik").replace(/\.[^.]+$/, "");
-        return {
-          src,
-          name: item.name || item.title || item.judul || item.label || fallback,
-          bpm: Number(item.bpm) || null
-        };
-      }).filter(Boolean);
-    }
-    async function loadMusicList() {
-      const select = $("musicSelect");
-      select.innerHTML = '<option value="">Memuat daftar musik...</option>';
-      try {
-        const res = await fetch("./musik/daftar.json", { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        state.musicList = normalizeMusicList(data);
-        if (!state.musicList.length) throw new Error("Daftar kosong");
-        select.innerHTML = '<option value="">Pilih musik dari folder</option>' + state.musicList.map(item =>
-          `<option value="${escapeHtml(item.src)}">${escapeHtml(item.name)}${item.bpm ? " · " + item.bpm + " BPM" : ""}</option>`
-        ).join("");
-        if (!state.audioEl && state.preferredMusicSrc) {
-          const preferred = state.musicList.find(item => item.src === state.preferredMusicSrc);
-          if (preferred) setBackgroundAudio(preferred.src, preferred.name, "daftar");
-        }
-        updateMusicUI();
-      } catch (error) {
-        state.musicList = [];
-        select.innerHTML = '<option value="">Daftar musik belum terbaca</option>';
-        if (!state.audioEl) $("musicStatus").textContent = "musik/daftar.json belum terbaca. Periksa nama folder dan file, atau unggah musik sendiri.";
-        updateMusicUI();
-      }
     }
     function applyMusicVolume(elapsedMs = state.elapsedMs) {
       const base = Math.max(0, Math.min(1, (Number(val("inpMusicVolume")) || 0) / 100));
@@ -1161,7 +1037,6 @@
         : "Template aktif: " + template.name;
       $("tplBadge").textContent = template.name.replace("WCC ", "") + " · 5 Babak";
       applyTemplateDefaults(template);
-      applyTemplateMusic(template);
       renderTemplateCards();
       renderLogicList();
       const fontReady = await loadTextFont(state.selectedFont);
@@ -1299,57 +1174,24 @@
       ctx.restore();
     }
     function drawLogos() {
-      const showWcc = checked("chkLogoWcc");
-      const showWp = checked("chkLogoWp");
-      if (!showWcc && !showWp) return;
+      if (!checked("chkLogoWcc")) return;
       const layout = val("inpLogoPos");
       const opacity = Math.max(0.1, Math.min(1, (Number(val("inpLogoOp")) || 92) / 100));
       const scale = canvas.width / 720;
       const padX = 34 * scale;
       const topY = 54 * scale;
       const bottomEdge = canvas.height - 92 * scale;
-      const wccFit = logoFit(state.logoWcc);
-      const wpFit = logoFit(state.logoWp);
+      const fit = logoFit(state.logoWcc);
+      let x = padX;
+      let align = "left";
+      if (layout.includes("kanan")) { x = canvas.width - padX - fit.width; align = "right"; }
+      else if (layout.includes("tengah")) { x = (canvas.width - fit.width) / 2; align = "center"; }
+      const y = layout.includes("bawah") ? bottomEdge - fit.height : topY;
       ctx.save();
       ctx.globalAlpha = opacity;
       ctx.shadowColor = "rgba(0,0,0,0.45)";
       ctx.shadowBlur = 8 * scale;
-      if (layout.startsWith("satu-")) {
-        const useWp = showWp;
-        const image = useWp ? state.logoWp : state.logoWcc;
-        const label = useWp ? val("inpWpLabel").trim() || "Wedding Planner" : val("inpWccLabel").trim() || "WCC";
-        const fit = useWp ? wpFit : wccFit;
-        let x = padX;
-        let align = "left";
-        if (layout.includes("kanan")) { x = canvas.width - padX - fit.width; align = "right"; }
-        else if (layout.includes("tengah")) { x = (canvas.width - fit.width) / 2; align = "center"; }
-        const y = layout.includes("bawah") ? bottomEdge - fit.height : topY;
-        drawOneLogo(image, label, x, y, fit.width, fit.height, align);
-        ctx.restore();
-        return;
-      }
-      const isBottom = layout.startsWith("bawah");
-      const pairHeight = Math.max(showWcc ? wccFit.height : 0, showWp ? wpFit.height : 0);
-      const pairY = isBottom ? bottomEdge - pairHeight : topY;
-      if (layout.endsWith("tengah")) {
-        const gap = 18 * scale;
-        const totalWidth = (showWcc ? wccFit.width : 0) + (showWp ? wpFit.width : 0) + (showWcc && showWp ? gap : 0);
-        let x = (canvas.width - totalWidth) / 2;
-        if (showWcc) {
-          drawOneLogo(state.logoWcc, val("inpWccLabel").trim() || "WCC", x, pairY + (pairHeight - wccFit.height) / 2, wccFit.width, wccFit.height, "left");
-          x += wccFit.width + gap;
-        }
-        if (showWp) {
-          drawOneLogo(state.logoWp, val("inpWpLabel").trim() || "Wedding Planner", x, pairY + (pairHeight - wpFit.height) / 2, wpFit.width, wpFit.height, "left");
-        }
-      } else {
-        if (showWcc) {
-          drawOneLogo(state.logoWcc, val("inpWccLabel").trim() || "WCC", padX, pairY + (pairHeight - wccFit.height) / 2, wccFit.width, wccFit.height, "left");
-        }
-        if (showWp) {
-          drawOneLogo(state.logoWp, val("inpWpLabel").trim() || "Wedding Planner", canvas.width - padX - wpFit.width, pairY + (pairHeight - wpFit.height) / 2, wpFit.width, wpFit.height, "right");
-        }
-      }
+      drawOneLogo(state.logoWcc, val("inpWccLabel").trim() || "WCC", x, y, fit.width, fit.height, align);
       ctx.restore();
     }
     function drawWatermark() {
@@ -1818,7 +1660,7 @@
           }
           state.activeClipIdx = -1;
           state.activeChapterIdx = -1;
-          invalidateExport("Media berubah; hasil export sebelumnya tidak berlaku.");
+          invalidateExport("Media berubah; hasil export lama masih bisa disimpan.");
           renderMediaGrid();
           renderLogicList();
           drawFrame(state.elapsedMs);
@@ -1868,7 +1710,7 @@
       }
       state.activeClipIdx = -1;
       state.activeChapterIdx = -1;
-      invalidateExport("Media berubah; hasil export sebelumnya tidak berlaku.");
+      invalidateExport("Media berubah; hasil export lama masih bisa disimpan.");
       renderMediaGrid();
       renderLogicList();
       drawFrame(state.elapsedMs);
@@ -1933,10 +1775,8 @@
       return { canvas: trimmed, keyed, hasAlpha };
     }
     function setLogoPreview(slot, src, alt) {
-      const previewId = slot === "wcc" ? "prevLogoWcc" : "prevLogoWp";
-      const headerId = slot === "wcc" ? "hdrLogoWcc" : "hdrLogoWp";
-      $(previewId).innerHTML = `<img src="${src}" alt="${escapeHtml(alt)}" />`;
-      $(headerId).innerHTML = `<img src="${src}" alt="${escapeHtml(alt)}" />`;
+      $("prevLogoWcc").innerHTML = `<img src="${src}" alt="${escapeHtml(alt)}" />`;
+      $("hdrLogoWcc").innerHTML = `<img src="${src}" alt="${escapeHtml(alt)}" />`;
     }
     function applyLogo(file, slot) {
       if (!file || state.recording || state.preparing) return;
@@ -1945,23 +1785,21 @@
       img.onload = () => {
         try {
           const processed = processLogoImage(img);
-          if (slot === "wcc") { state.logoWcc = processed.canvas; state.customLogoWcc = true; }
-          else { state.logoWp = processed.canvas; state.customLogoWp = true; }
-          setLogoPreview(slot, processed.canvas.toDataURL("image/png"), slot === "wcc" ? "Logo WCC" : "Logo Wedding Planner");
+          state.logoWcc = processed.canvas; state.customLogoWcc = true;
+          setLogoPreview(slot, processed.canvas.toDataURL("image/png"), "Logo");
           $("logoWarning").textContent = processed.keyed ? "Latar hitam logo berhasil dihapus otomatis." : "";
           setStatus(processed.keyed ? "Logo terpasang; latar hitam sudah menjadi transparan." : "Logo terpasang.", true);
         } catch (error) {
-          if (slot === "wcc") { state.logoWcc = img; state.customLogoWcc = true; }
-          else { state.logoWp = img; state.customLogoWp = true; }
-          setLogoPreview(slot, url, slot === "wcc" ? "Logo WCC" : "Logo Wedding Planner");
+          state.logoWcc = img; state.customLogoWcc = true;
+          setLogoPreview(slot, url, "Logo");
           $("logoWarning").textContent = "Latar logo tidak dapat diproses otomatis. Periksa preview sebelum export.";
           setStatus("Logo terpasang tanpa proses latar.");
-          invalidateExport("Logo berubah; hasil export sebelumnya tidak berlaku.");
+          invalidateExport("Logo berubah; hasil export lama masih bisa disimpan.");
           drawFrame(state.elapsedMs);
           return;
         }
         URL.revokeObjectURL(url);
-        invalidateExport("Logo berubah; hasil export sebelumnya tidak berlaku.");
+        invalidateExport("Logo berubah; hasil export lama masih bisa disimpan.");
         drawFrame(state.elapsedMs);
       };
       img.onerror = () => {
@@ -1972,13 +1810,12 @@
     }
     function resetLogoToDefault(slot) {
       if (!state.defaultLogoImage || state.recording || state.preparing) return;
-      if (slot === "wcc") { state.logoWcc = state.defaultLogoImage; state.customLogoWcc = false; }
-      else { state.logoWp = state.defaultLogoImage; state.customLogoWp = false; }
+      state.logoWcc = state.defaultLogoImage; state.customLogoWcc = false;
       setLogoPreview(slot, DEFAULT_LOGO_SRC, "Logo Fandy Mukty Decoration");
       $("logoWarning").textContent = "";
-      invalidateExport("Logo berubah; hasil export sebelumnya tidak berlaku.");
+      invalidateExport("Logo berubah; hasil export lama masih bisa disimpan.");
       drawFrame(state.elapsedMs);
-      setStatus("Logo " + (slot === "wcc" ? "WCC" : "WP") + " kembali ke logo bawaan Fandy Mukty.", true);
+      setStatus("Logo kembali ke logo bawaan Fandy Mukty.", true);
     }
     function loadDefaultLogo() {
       const img = new Image();
@@ -1989,9 +1826,7 @@
           state.defaultLogoImage = img;
         }
         if (!state.customLogoWcc) state.logoWcc = state.defaultLogoImage;
-        if (!state.customLogoWp) state.logoWp = state.defaultLogoImage;
         if (!state.customLogoWcc) setLogoPreview("wcc", DEFAULT_LOGO_SRC, "Logo Fandy Mukty Decoration");
-        if (!state.customLogoWp) setLogoPreview("wp", DEFAULT_LOGO_SRC, "Logo Fandy Mukty Decoration");
         drawFrame(state.elapsedMs);
       };
       img.src = DEFAULT_LOGO_SRC;
@@ -2012,7 +1847,7 @@
       if (!card || card.dataset.templateId === state.selectedTemplateId) return;
       const next = [...state.templates, FALLBACK_TEMPLATE].find(t => t.template_id === card.dataset.templateId);
       if (!next) return;
-      invalidateExport("Template berubah; hasil export sebelumnya tidak berlaku.");
+      invalidateExport("Template berubah; hasil export lama masih bisa disimpan.");
       state.activeChapterIdx = -1;
       state.activeClipIdx = -1;
       await selectTemplate(next, next === FALLBACK_TEMPLATE && !state.templates.length ? "builtin" : "wcc-templates.json");
@@ -2030,7 +1865,7 @@
       state.selectedFont = chip.dataset.font;
       state.manualFont = true;
       renderFontPicker();
-      invalidateExport("Font berubah; hasil export sebelumnya tidak berlaku.");
+      invalidateExport("Font berubah; hasil export lama masih bisa disimpan.");
       const ok = await loadTextFont(state.selectedFont);
       state.loadedFont = ok ? state.selectedFont : "";
       drawFrame(state.elapsedMs);
@@ -2054,15 +1889,9 @@
       event.target.value = "";
     });
     $("btnLogoWcc").addEventListener("click", () => $("logoWccInput").click());
-    $("btnLogoWp").addEventListener("click", () => $("logoWpInput").click());
     $("btnResetLogoWcc").addEventListener("click", () => resetLogoToDefault("wcc"));
-    $("btnResetLogoWp").addEventListener("click", () => resetLogoToDefault("wp"));
     $("logoWccInput").addEventListener("change", event => {
       applyLogo((event.target.files || [])[0], "wcc");
-      event.target.value = "";
-    });
-    $("logoWpInput").addEventListener("change", event => {
-      applyLogo((event.target.files || [])[0], "wp");
       event.target.value = "";
     });
 
@@ -2070,8 +1899,8 @@
       inpTitle: "title", inpSub: "sub", inpPos: "textPos", inpColor: "textColor",
       inpNameMode: "nameMode", inpNameSize: "nameSize", inpNameOffset: "nameOffset",
       inpLogoPos: "logoPos", inpLogoSize: "logoSize", inpLogoOp: "logoOp",
-      chkLogoWcc: "showLogoWcc", chkLogoWp: "showLogoWp",
-      inpWccLabel: "wccLabel", inpWpLabel: "wpLabel",
+      chkLogoWcc: "showLogoWcc",
+      inpWccLabel: "wccLabel",
       inpDur: "duration", inpFps: "fps", inpResolution: "resolution",
       inpBpm: "bpm", chkSnapBeat: "snapBeat",
       inpMusicOffset: "musicOffset", inpMusicVolume: "musicVolume", inpMusicFade: "musicFade",
@@ -2104,7 +1933,7 @@
         }
         if (id === "inpMusicVolume" || id === "inpMusicFade") applyMusicVolume(state.elapsedMs);
         if (id === "inpMusicOffset" && state.audioEl) seekAudioToElapsed();
-        invalidateExport("Pengaturan berubah; hasil export sebelumnya tidak berlaku.");
+        invalidateExport("Pengaturan berubah; hasil export lama masih bisa disimpan.");
         drawFrame(state.elapsedMs);
         updateProgressUI();
         persistConfig();
@@ -2113,29 +1942,10 @@
       el.addEventListener("change", handler);
     });
 
-    $("musicSelect").addEventListener("change", event => {
-      if (state.recording || state.preparing) return;
-      const item = state.musicList.find(entry => entry.src === event.target.value);
-      if (!item) return;
-      setBackgroundAudio(item.src, item.name, "daftar");
-      if (item.bpm && !state.manualOverrides.bpm) $("inpBpm").value = item.bpm;
-      state.activeClipIdx = -1;
-      state.activeChapterIdx = -1;
-      invalidateExport("Musik berubah; hasil export sebelumnya tidak berlaku.");
-      renderMediaGrid();
-      renderLogicList();
-      drawFrame(state.elapsedMs);
-      persistConfig();
-      setStatus("Musik dipilih: " + item.name + ".", true);
-    });
-    $("btnReloadMusic").addEventListener("click", () => {
-      if (!state.recording && !state.preparing) loadMusicList();
-    });
     $("btnClearAudio").addEventListener("click", () => {
       if (state.recording || state.preparing) return;
       clearBackgroundAudio();
-      $("musicSelect").value = "";
-      invalidateExport("Musik dihapus; hasil export sebelumnya tidak berlaku.");
+      invalidateExport("Musik dihapus; hasil export lama masih bisa disimpan.");
       persistConfig();
       setStatus("Musik latar dihapus.");
     });
@@ -2145,7 +1955,7 @@
       if (!file) return;
       const url = URL.createObjectURL(file);
       setBackgroundAudio(url, file.name, "manual", url);
-      invalidateExport("Musik berubah; hasil export sebelumnya tidak berlaku.");
+      invalidateExport("Musik berubah; hasil export lama masih bisa disimpan.");
       persistConfig();
       setStatus("Musik unggahan terpasang: " + file.name + ".", true);
       event.target.value = "";
@@ -2289,8 +2099,8 @@
         }
       });
       if (!locked) {
-        $("btnDownload").disabled = !state.exportBlob;
-        $("btnShare").disabled = !state.exportBlob;
+        $("btnDownload").disabled = false;
+        $("btnShare").disabled = false;
         $("btnClearAudio").disabled = !state.audioEl;
         $("btnRecord").textContent = "● Rekam Video";
       }
@@ -2331,31 +2141,45 @@
       if (state.audioEl) waits.push(waitForMediaReady(state.audioEl, musicOffsetMs() / 1000));
       await Promise.all(waits);
     }
-    $("btnDownload").addEventListener("click", () => {
-      if (!state.exportBlob || !state.exportUrl) {
-        setStatus("Tidak ada hasil export terbaru untuk diunduh.");
-        return;
-      }
+    function downloadExport() {
+      if (!state.exportBlob) return false;
+      if (!state.exportUrl) state.exportUrl = URL.createObjectURL(state.exportBlob);
       const a = document.createElement("a");
       a.href = state.exportUrl;
       a.download = exportFilename();
+      a.rel = "noopener";
+      document.body.appendChild(a);
       a.click();
+      setTimeout(() => a.remove(), 1000);
+      $("exportStatus").textContent = "Video disimpan dengan nama " + a.download + ". Cek folder Download/Galeri.";
       setStatus("Video disimpan dengan nama " + a.download + ".", true);
+      return true;
+    }
+    function needRecordFirst() {
+      const msg = "Belum ada hasil video. Tekan Rekam Video, tunggu sampai 100%, lalu tekan Simpan atau Bagikan.";
+      $("exportStatus").textContent = msg;
+      setStatus(msg);
+    }
+    $("btnDownload").addEventListener("click", () => {
+      if (!downloadExport()) needRecordFirst();
     });
     $("btnShare").addEventListener("click", async () => {
-      if (!state.exportBlob) {
-        setStatus("Belum ada hasil export untuk dibagikan.");
-        return;
-      }
-      const file = new File([state.exportBlob], exportFilename(), { type: state.exportBlob.type });
+      if (!state.exportBlob) { needRecordFirst(); return; }
+      const type = state.exportBlob.type || "video/mp4";
+      const file = new File([state.exportBlob], exportFilename(), { type });
       try {
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], title: "WCC Fandy Mukty" });
+          $("exportStatus").textContent = "Video dibagikan: " + file.name + ".";
         } else {
-          setStatus("Browser ini belum mendukung bagikan file. Gunakan Simpan.");
+          $("exportStatus").textContent = "Bagikan file tidak didukung browser ini, video diunduh sebagai gantinya.";
+          downloadExport();
         }
       } catch (error) {
-        if (error?.name !== "AbortError") setStatus("Bagikan gagal: " + error.message);
+        if (error?.name !== "AbortError") {
+          $("exportStatus").textContent = "Bagikan gagal, video diunduh sebagai gantinya.";
+          downloadExport();
+        }
       }
     });
     $("btnCancelRecord").addEventListener("click", () => {
@@ -2526,7 +2350,6 @@
       drawFrame(state.elapsedMs);
     });
     loadTemplate();
-    loadMusicList();
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
