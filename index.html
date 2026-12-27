@@ -81,11 +81,19 @@
 
     /* Saat mengatur (tab Template/Nama/Musik) pratinjau mengecil dan nempel
        di bawah header, jadi hasil setelan langsung kelihatan sambil scroll. */
-    body.compact-preview .preview-wrap {
-      position: sticky; top: 56px; z-index: 15;
-      background: rgba(14,14,17,0.97); padding: 8px 0 8px;
-      margin: -8px -14px 10px;
+    body.compact-preview main { display: flex; flex-direction: column; }
+    body.compact-preview .tabs {
+      order: 1; position: sticky; top: 53px; z-index: 16;
+      background: rgba(14,14,17,0.97); padding: 6px 14px;
+      margin: -6px -14px 0;
     }
+    body.compact-preview .preview-wrap {
+      order: 2; position: sticky; top: 109px; z-index: 15;
+      background: rgba(14,14,17,0.97); padding: 8px 0 8px;
+      margin: 0 -14px 10px;
+    }
+    body.compact-preview .panel { order: 3; }
+    body.compact-preview #globalStatus { order: 4; }
     body.compact-preview canvas#stage { max-width: 164px; border-radius: 10px; }
     body.compact-preview .transport { max-width: 236px; margin-top: 6px; }
     .tabs {
@@ -474,17 +482,21 @@
           <input type="range" id="inpMusicVolume" min="0" max="100" value="85" />
         </div>
       </div>
+      <div class="field">
+        <label>Fade out <span id="valMusicFade">1,5 dtk</span></label>
+        <input type="range" id="inpMusicFade" min="0" max="5" step="0.5" value="1.5" />
+      </div>
       <div class="row-2">
         <div class="field">
-          <label>Fade out <span id="valMusicFade">1,5 dtk</span></label>
-          <input type="range" id="inpMusicFade" min="0" max="5" step="0.5" value="1.5" />
+          <label>Durasi video (detik)</label>
+          <input type="number" id="inpDurMusik" value="20" min="5" max="90" />
         </div>
         <div class="field">
-          <label>BPM (terbaca otomatis)</label>
+          <label>BPM lagu (terbaca otomatis)</label>
           <input type="number" id="inpBpm" value="118" min="40" max="220" />
         </div>
       </div>
-      <label class="check-row"><span>Transisi mengikuti ketukan musik (tak-tak-tum)</span><input type="checkbox" id="chkSnapBeat" checked /></label>
+      <label class="check-row"><span>Transisi mengikuti beat musik</span><input type="checkbox" id="chkSnapBeat" checked /></label>
       <label class="check-row"><span>Mute audio asli klip video</span><input type="checkbox" id="chkMuteVideo" checked /></label>
     </section>
 
@@ -654,25 +666,29 @@
     function musicOffsetMs() {
       return Math.max(0, (Number(val("inpMusicOffset")) || 0) * 1000);
     }
-    // Pola ketukan per template: cutEvery = pindah tiap berapa ketukan besar,
-    // pulse = kekuatan denyut zoom di ketukan kecil (tak-tak).
+    // Karakter beat per template: accent = seberapa jauh titik pindah mau
+    // mengejar aksen kuat lagu, window = seberapa lebar pencarian aksennya
+    // dibanding jatah tampil satu media, pulse = denyut zoom di ketukan.
+    // Titik pindah TIDAK lagi dibatasi tiap sekian ketukan: semua beat dan
+    // aksen kuat lagu jadi calon, yang dipilih yang aksennya paling terasa.
     const BEAT_PATTERNS = {
-      "fm-wcc-capcut-5logic-v3": { cutEvery: 2, pulse: 0.8 },
-      "capcut-velocity": { cutEvery: 2, pulse: 0.6 },
-      "romantic-editorial": { cutEvery: 4, pulse: 0.35 },
-      "minimal-clean": { cutEvery: 4, pulse: 0.2 },
-      "garden-botanical": { cutEvery: 4, pulse: 0.3 },
-      "adat-elegan": { cutEvery: 4, pulse: 0.25 },
-      "islami-soft": { cutEvery: 4, pulse: 0.2 },
-      "pov-first-look": { cutEvery: 4, pulse: 0.25 },
-      "film-vintage-camcorder": { cutEvery: 4, pulse: 0.15 },
-      "prep-to-party": { cutEvery: 2, pulse: 0.9 }
+      "fm-wcc-capcut-5logic-v3": { accent: 0.9, window: 0.30, pulse: 0.8 },
+      "capcut-velocity": { accent: 0.85, window: 0.30, pulse: 0.6 },
+      "romantic-editorial": { accent: 0.7, window: 0.26, pulse: 0.35 },
+      "minimal-clean": { accent: 0.65, window: 0.24, pulse: 0.2 },
+      "garden-botanical": { accent: 0.68, window: 0.25, pulse: 0.3 },
+      "adat-elegan": { accent: 0.7, window: 0.25, pulse: 0.25 },
+      "islami-soft": { accent: 0.62, window: 0.23, pulse: 0.2 },
+      "pov-first-look": { accent: 0.75, window: 0.27, pulse: 0.25 },
+      "film-vintage-camcorder": { accent: 0.62, window: 0.23, pulse: 0.15 },
+      "prep-to-party": { accent: 0.95, window: 0.32, pulse: 0.9 }
     };
     function beatPattern() {
       const a = state.template.audio_sync || {};
-      const d = BEAT_PATTERNS[state.template.template_id] || { cutEvery: 2, pulse: 0.5 };
+      const d = BEAT_PATTERNS[state.template.template_id] || { accent: 0.75, window: 0.27, pulse: 0.5 };
       return {
-        cutEvery: Math.max(1, Number(a.cut_every_beats) || d.cutEvery),
+        accent: d.accent,
+        window: d.window,
         pulse: a.pulse != null ? Number(a.pulse) : d.pulse
       };
     }
@@ -705,11 +721,17 @@
         const dAll = Math.log(allE[f] + 1e-4) - Math.log(allE[f - 1] + 1e-4);
         const jumpLow = Math.max(0, lowE[f] - lowE[f - 1]);
         const jumpAll = Math.max(0, allE[f] - allE[f - 1]);
-        onsetFn[f] = Math.min(2.5, jumpLow * 4 + jumpAll * 2.5 + Math.max(0, dLow) * 0.4 + Math.max(0, dAll) * 0.25);
+        // Lonjakan bunyi mentah yang menentukan kuat-lemah aksen. Suku log
+        // dikecilkan: kalau besar, beat lemah dan aksen kuat sama-sama mentok
+        // terbaca kuat, lalu titik pindah tidak bisa membedakan alur lagu.
+        onsetFn[f] = Math.min(4, jumpLow * 6 + jumpAll * 4 + Math.max(0, dLow) * 0.15 + Math.max(0, dAll) * 0.1);
       }
       const sorted = Array.from(onsetFn).sort((a, b) => a - b);
       const pct = p => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))] || 0;
       const p90 = pct(0.9), p99 = sorted[sorted.length - 1] || 1;
+      const energySorted = Array.from(allE).sort((a, b) => a - b);
+      const energyRef = energySorted[Math.min(energySorted.length - 1, Math.floor(energySorted.length * 0.95))] || 1;
+      const energyAt = f => Math.min(1, (allE[Math.max(0, Math.min(frames - 1, f))] || 0) / Math.max(1e-6, energyRef));
       const onsets = [];
       for (let f = 2; f < frames - 2; f++) {
         const v = onsetFn[f];
@@ -720,9 +742,10 @@
         if (v < (localSum / Math.max(1, localCount)) * 1.9) continue;
         const t = f * 10;
         const s = Math.min(1, v / p99);
+        const e = energyAt(f);
         const last = onsets[onsets.length - 1];
-        if (last && t - last.t < 220) { if (s > last.s) { last.t = t; last.s = s; } continue; }
-        onsets.push({ t, s });
+        if (last && t - last.t < 220) { if (s > last.s) { last.t = t; last.s = s; last.e = e; } continue; }
+        onsets.push({ t, s, e });
       }
       if (onsets.length < 8) return null;
       // Tempo dari jarak antar-onset, dilipat ke rentang 60-200 BPM.
@@ -739,7 +762,12 @@
       }
       if (!folded.length) return null;
       let interval = 500, bestHist = -1;
-      hist.forEach((w, bin) => { if (w > bestHist) { bestHist = w; interval = bin; } });
+      hist.forEach((w, bin) => {
+        // Utamakan tempo lagu yang wajar (sekitar 80-150 BPM). Tanpa ini
+        // ketukan kecil di antara beat bisa menang dan BPM terbaca dobel.
+        const prior = bin >= 400 && bin <= 750 ? 1 : (bin < 400 ? 0.7 : 0.85);
+        if (w * prior > bestHist) { bestHist = w * prior; interval = bin; }
+      });
       const near = folded.filter(d => Math.abs(d - interval) / interval < 0.12).sort((a, b) => a - b);
       if (near.length) interval = near[Math.floor(near.length / 2)];
       const nearestOnset = t => {
@@ -766,8 +794,8 @@
       const beats = [];
       for (let t = phase; t < durationMs; t += interval) {
         const o = nearestOnset(t);
-        if (o && Math.abs(o.t - t) <= 110) beats.push({ t: o.t, s: o.s });
-        else beats.push({ t, s: 0.25 });
+        if (o && Math.abs(o.t - t) <= 110) beats.push({ t: o.t, s: o.s, e: o.e || 0 });
+        else beats.push({ t, s: 0.25, e: energyAt(Math.round(t / 10)) });
       }
       if (beats.length < 4) return null;
       let downbeat = 0, bestDown = -1;
@@ -778,51 +806,85 @@
       }
       return { durationMs, bpm: Math.round(60000 / interval), intervalMs: interval, beats, onsets, downbeat };
     }
-    // Titik-titik tum (calon pindah video) dalam waktu timeline.
+    // Nilai aksen satu titik dibanding tetangganya: kuat sendiri, lebih
+    // menonjol dari beat sekitar, dan energi lagu naik sesudahnya (masuk
+    // vokal, drop, pindah bagian lagu). Inilah "alur" yang dikejar.
+    function accentValue(arr, i) {
+      const cur = arr[i];
+      let sSum = 0, n = 0;
+      for (let k = Math.max(0, i - 4); k <= Math.min(arr.length - 1, i + 4); k++) {
+        if (k === i) continue;
+        sSum += arr[k].s || 0; n++;
+      }
+      const prominence = (cur.s || 0) - (n ? sSum / n : 0);
+      let eSum = 0, en = 0;
+      for (let k = Math.max(0, i - 4); k < i; k++) { eSum += arr[k].e || 0; en++; }
+      const lift = (cur.e || 0) - (en ? eSum / en : (cur.e || 0));
+      const value = (cur.s || 0) * 0.62 + Math.max(0, prominence) * 0.55 + Math.max(0, lift) * 0.45;
+      return Math.max(0, Math.min(1.15, value));
+    }
+    // Semua beat dan aksen kuat lagu jadi calon titik pindah, dalam waktu timeline.
     function beatCandidates(totalMs) {
       if (!checked("chkSnapBeat")) return [];
-      const pat = beatPattern();
       const offset = musicOffsetMs();
-      const cacheKey = [totalMs, offset, state.template.template_id, state.beatMap ? state.beatMap.durationMs + ":" + state.beatMap.beats.length : "bpm" + val("inpBpm")].join("|");
+      const cacheKey = [totalMs, offset, state.beatMap ? state.beatMap.durationMs + ":" + state.beatMap.beats.length + ":" + state.beatMap.onsets.length : "bpm" + val("inpBpm")].join("|");
       if (state.candCache && state.candCache.key === cacheKey) return state.candCache.list;
       let list = [];
       if (state.beatMap && state.beatMap.beats.length) {
         const bm = state.beatMap;
-        const strong = [];
-        bm.beats.forEach((b, i) => {
-          const rel = ((i - bm.downbeat) % pat.cutEvery + pat.cutEvery) % pat.cutEvery;
-          if (rel === 0 || b.s >= 0.88) strong.push(b);
+        const songPoints = bm.beats.map((b, i) => ({ t: b.t, s: b.s, a: accentValue(bm.beats, i) }));
+        bm.onsets.forEach((o, i) => {
+          if (o.s < 0.55) return;
+          if (bm.beats.some(b => Math.abs(b.t - o.t) <= 90)) return;
+          songPoints.push({ t: o.t, s: o.s, a: accentValue(bm.onsets, i) });
+        });
+        songPoints.sort((x, y) => x.t - y.t);
+        const deduped = [];
+        songPoints.forEach(pt => {
+          const last = deduped[deduped.length - 1];
+          if (last && pt.t - last.t < 90) { if (pt.a > last.a) deduped[deduped.length - 1] = pt; }
+          else deduped.push(pt);
         });
         for (let base = -offset; base < totalMs; base += bm.durationMs) {
-          strong.forEach(b => {
-            const t = base + b.t;
-            if (t > 0 && t < totalMs) list.push({ t, s: b.s });
+          deduped.forEach(pt => {
+            const t = base + pt.t;
+            if (t > 0 && t < totalMs) list.push({ t, s: pt.s, a: pt.a });
           });
           if (bm.durationMs <= 0) break;
         }
       } else {
         const bpm = Number(val("inpBpm")) || 0;
         if (bpm >= 40 && bpm <= 220) {
-          const step = 60000 / bpm * pat.cutEvery;
+          const step = 60000 / bpm;
           let t = ((-offset) % step + step) % step;
           if (t === 0) t = step;
-          for (; t < totalMs; t += step) list.push({ t, s: 0.6 });
+          for (; t < totalMs; t += step) list.push({ t, s: 0.5, a: 0.5 });
         }
       }
       list.sort((a, b) => a.t - b.t);
       state.candCache = { key: cacheKey, list };
       return list;
     }
-    function pickBoundary(ideal, minT, maxT, candidates) {
+    // Pilih aksen paling terasa di sekitar jadwal, bukan beat terdekat jadwal.
+    // Aksen kuat setengah detik dari jadwal mengalahkan beat lemah di jadwal.
+    function pickBoundary(ideal, minT, maxT, candidates, windowMs) {
+      const pat = beatPattern();
+      const win = Math.max(280, windowMs || 900);
       let best = null, bestScore = Infinity;
       for (const c of candidates) {
+        if (c.t < Math.max(minT, ideal - win) || c.t > Math.min(maxT, ideal + win)) continue;
+        const score = Math.abs(c.t - ideal) / win * 0.55 - (c.a != null ? c.a : (c.s || 0.5)) * pat.accent;
+        if (score < bestScore) { bestScore = score; best = c; }
+      }
+      if (best) return best.t;
+      for (const c of candidates) {
         if (c.t < minT || c.t > maxT) continue;
-        const score = Math.abs(c.t - ideal) - (c.s || 0.5) * 90;
+        const score = Math.abs(c.t - ideal) - (c.a != null ? c.a : (c.s || 0.5)) * 90;
         if (score < bestScore) { bestScore = score; best = c; }
       }
       return best ? best.t : Math.max(minT, Math.min(maxT, ideal));
     }
-    // Denyut tak-tak: 0..~1 tepat sesudah onset, lalu meluruh.
+    // Denyut beat: 0..~1 tepat sesudah onset, lalu meluruh.
     function beatPulseAt(elapsedMs) {
       if (!state.beatMap || !checked("chkSnapBeat")) return 0;
       const bm = state.beatMap;
@@ -846,8 +908,9 @@
         const boundaries = [0];
         const minGap = Math.min(650, totalMs / (count + 1));
         const candidates = beatCandidates(totalMs);
+        const slotWindow = Math.max(350, Math.min(1700, totalMs / count * beatPattern().window));
         for (let i = 1; i < count; i++) {
-          const boundary = pickBoundary(totalMs * i / count, boundaries[i - 1] + minGap, totalMs - minGap * (count - i), candidates);
+          const boundary = pickBoundary(totalMs * i / count, boundaries[i - 1] + minGap, totalMs - minGap * (count - i), candidates, slotWindow);
           boundaries.push(boundary);
         }
         boundaries.push(totalMs);
@@ -895,7 +958,8 @@
         const minGap = Math.min(500, totalMs / (logics.length + 1));
         const candidates = beatCandidates(totalMs);
         for (let i = 1; i < logics.length; i++) {
-          const boundary = pickBoundary(rawChapters[i].start, boundaries[i - 1] + minGap, totalMs - minGap * (logics.length - i), candidates);
+          const chapterWindow = Math.max(350, Math.min(1700, rawChapters[i].dur * beatPattern().window));
+          const boundary = pickBoundary(rawChapters[i].start, boundaries[i - 1] + minGap, totalMs - minGap * (logics.length - i), candidates, chapterWindow);
           boundaries.push(boundary);
         }
         boundaries.push(totalMs);
@@ -1084,6 +1148,7 @@
       setManualChecked("showLogoWcc", "chkLogoWcc", cfg.showLogoWcc);
       setManual("wccLabel", "inpWccLabel", cfg.wccLabel);
       setManual("duration", "inpDur", cfg.duration);
+      $("inpDurMusik").value = val("inpDur");
       setManual("fps", "inpFps", cfg.fps);
       setManual("resolution", "inpResolution", cfg.resolution);
       setManual("bpm", "inpBpm", cfg.bpm);
@@ -1130,6 +1195,7 @@
       hint.textContent = `${state.clips.length} media siap (${pCount} foto, ${vCount} video), rata-rata ${avg.toFixed(1).replace(".", ",")} detik per media.${advice}`;
     }
     function syncRangeLabels() {
+      if (document.activeElement?.id !== "inpDurMusik") $("inpDurMusik").value = val("inpDur");
       $("valLogoSize").textContent = val("inpLogoSize") + "px";
       $("valLogoOp").textContent = val("inpLogoOp") + "%";
       $("valNameSize").textContent = val("inpNameSize") + "%";
@@ -1159,7 +1225,8 @@
       const token = ++state.beatToken;
       state.beatMap = null;
       state.candCache = null;
-      $("beatStatus").textContent = "Membaca ketukan musik...";
+      $("inpBpm").readOnly = false;
+      $("beatStatus").textContent = "Membaca beat musik...";
       const task = (async () => {
         try {
           const buf = await file.arrayBuffer();
@@ -1179,14 +1246,20 @@
             state.beatMap = map;
             state.candCache = null;
             $("inpBpm").value = map.bpm;
-            const tum = map.beats.filter((b, i) => i % 4 === map.downbeat).length;
-            $("beatStatus").textContent = "Ketukan terbaca: " + map.bpm + " BPM · " + tum + " titik tum. Transisi pindah mengikuti tum, denyut mengikuti tak-tak.";
-            setStatus("Ketukan musik terbaca: " + map.bpm + " BPM.", true);
+            $("inpBpm").readOnly = true;
+            state.manualOverrides.bpm = true;
+            $("beatStatus").textContent = "Beat terbaca: " + map.bpm + " BPM · transisi mengikuti alur lagu.";
+            setStatus("Beat musik terbaca: " + map.bpm + " BPM.", true);
+            persistConfig();
           } else {
-            $("beatStatus").textContent = "Ketukan lagu ini tidak terbaca jelas; potongan memakai BPM " + val("inpBpm") + ".";
+            $("inpBpm").readOnly = false;
+            $("beatStatus").textContent = "Beat lagu ini tidak terbaca jelas; transisi memakai BPM " + val("inpBpm") + ".";
           }
         } catch (e) {
-          if (token === state.beatToken) $("beatStatus").textContent = "Ketukan tidak bisa dibaca dari file ini; potongan memakai BPM " + val("inpBpm") + ".";
+          if (token === state.beatToken) {
+            $("inpBpm").readOnly = false;
+            $("beatStatus").textContent = "Beat tidak bisa dibaca dari file ini; transisi memakai BPM " + val("inpBpm") + ".";
+          }
         }
         renderMediaGrid();
         renderLogicList();
@@ -1211,6 +1284,7 @@
       state.beatPromise = null;
       state.beatToken++;
       state.candCache = null;
+      $("inpBpm").readOnly = false;
       $("beatStatus").textContent = "";
       updateMusicUI();
     }
@@ -1245,8 +1319,8 @@
 
     // Tiga template dari tren Instagram + keterangan jelas untuk semua template.
     // Digabung di kode supaya tetap sembilan walau wcc-templates.json di repo masih lama.
-    const EXTRA_TEMPLATES = [{"template_id": "pov-first-look", "name": "POV First Look", "is_new": true, "visual_style": "pov", "style_label": "Cerita dari mata tamu, fokus reaksi first look", "description": "Tempo pelan, reveal mendarat dengan flash, tanpa tulisan bawaan. Cocok untuk reaksi pengantin, orang tua, dan sahabat.", "tempo_label": "Tempo pelan", "best_for": "Reaksi first look", "version": "1.0", "aspect_ratio": "9:16", "resolution": {"width": 720, "height": 1280}, "default_duration_sec": 15, "bpm": 92, "playback_logic_count": 5, "playback_logics": [{"id": 1, "code": "editorial_fade", "label": "POV: Menuju Pintu", "duration_ratio": 0.16, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.02, "scale_to": 1.1, "x_offset": 0, "y_offset": -4}, "transition_in": "crossfade", "transition_duration_ms": 600, "effect_label": "Masuk pelan seperti pandangan tamu"}, {"id": 2, "code": "editorial_fade", "label": "POV: Detik Sebelum Reveal", "duration_ratio": 0.22, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.08, "scale_to": 1.14, "x_offset": 0, "y_offset": 0}, "transition_in": "crossfade", "transition_duration_ms": 700, "effect_label": "Tahan napas, zoom pelan ke wajah"}, {"id": 3, "code": "beat_cut_zoom", "label": "Reaksi First Look", "duration_ratio": 0.24, "speed_curve": "easeOutExpo", "ken_burns": {"scale_from": 1.0, "scale_to": 1.12, "x_offset": 0, "y_offset": 0}, "transition_in": "flash", "transition_duration_ms": 250, "effect_label": "Flash tepat di momen reveal"}, {"id": 4, "code": "velocity_slowmo", "label": "Peluk & Tawa", "duration_ratio": 0.18, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.12, "scale_to": 1.03, "x_offset": 4, "y_offset": 0}, "transition_in": "dissolve", "transition_duration_ms": 600, "speed_keyframes": [0.5, 0.45, 0.6, 1.0], "effect_label": "Slow motion saat peluk dan tawa"}, {"id": 5, "code": "cinematic_outro", "label": "Penutup POV", "duration_ratio": 0.2, "speed_curve": "easeOutQuad", "ken_burns": {"scale_from": 1.0, "scale_to": 1.08, "x_offset": 0, "y_offset": 0}, "transition_in": "fadehangat", "transition_duration_ms": 800, "overlay_fx": "vignette_gold", "speed_keyframes": "Penutup hangat dan fade out"}], "typography": {"font_family": "Montserrat", "text_color": "#ffffff", "text_position": "bawah", "text_style": "shadow", "name_mode": "pembuka-penutup"}, "branding_defaults": {"logo_position": "top-right", "logo_opacity": 0.55, "logo_size": 92, "watermark_opacity": 0.65}, "audio_sync": {"snap_to_beat": true, "fade_out_ms": 1500, "cut_every_beats": 4, "pulse": 0.25}}, {"template_id": "film-vintage-camcorder", "name": "Film Vintage Camcorder", "is_new": true, "visual_style": "film", "style_label": "Grain, warna hangat, seperti rekaman camcorder lama", "description": "Tempo pelan, grain dan bingkai camcorder, tanpa tulisan bawaan. Cocok untuk momen candid keluarga dan tamu.", "tempo_label": "Tempo pelan", "best_for": "Momen candid keluarga", "version": "1.0", "aspect_ratio": "9:16", "resolution": {"width": 720, "height": 1280}, "default_duration_sec": 20, "bpm": 84, "playback_logic_count": 5, "playback_logics": [{"id": 1, "code": "editorial_fade", "label": "Pembuka Camcorder", "duration_ratio": 0.18, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.04, "scale_to": 1.1, "x_offset": -4, "y_offset": 0}, "transition_in": "crossfade", "transition_duration_ms": 500, "effect_label": "Geser pelan dengan grain film"}, {"id": 2, "code": "editorial_fade", "label": "Detail Seperti Film Lama", "duration_ratio": 0.22, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.1, "scale_to": 1.04, "x_offset": 5, "y_offset": 0}, "transition_in": "crossfade", "transition_duration_ms": 500, "effect_label": "Pan halus, warna hangat pudar"}, {"id": 3, "code": "velocity_slowmo", "label": "Momen Keluarga", "duration_ratio": 0.22, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.03, "scale_to": 1.09, "x_offset": 0, "y_offset": -3}, "transition_in": "crossfade", "transition_duration_ms": 500, "speed_keyframes": [0.7, 0.6, 0.7, 0.9], "effect_label": "Gerak lambat candid keluarga"}, {"id": 4, "code": "editorial_fade", "label": "Tawa Tanpa Pose", "duration_ratio": 0.18, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.09, "scale_to": 1.03, "x_offset": -5, "y_offset": 0}, "transition_in": "crossfade", "transition_duration_ms": 500, "effect_label": "Tahan momen tawa apa adanya"}, {"id": 5, "code": "cinematic_outro", "label": "Penutup Grain Hangat", "duration_ratio": 0.2, "speed_curve": "easeOutQuad", "ken_burns": {"scale_from": 1.0, "scale_to": 1.07, "x_offset": 0, "y_offset": 0}, "transition_in": "fadehangat", "transition_duration_ms": 800, "overlay_fx": "vignette_gold", "speed_keyframes": "Fade hangat seperti akhir kaset"}], "typography": {"font_family": "Montserrat", "text_color": "#fff3d6", "text_position": "bawah", "text_style": "shadow", "name_mode": "pembuka-penutup"}, "branding_defaults": {"logo_position": "top-right", "logo_opacity": 0.5, "logo_size": 92, "watermark_opacity": 0.6}, "audio_sync": {"snap_to_beat": true, "fade_out_ms": 1800, "cut_every_beats": 4, "pulse": 0.15}}, {"template_id": "prep-to-party", "name": "Prep to Party", "is_new": true, "visual_style": "prep", "style_label": "Sebelum-sesudah: prep berubah jadi party di tengah", "description": "Tempo cepat, whip dan flash di titik berubah. Cocok untuk makeup dan busana, lalu resepsi yang ramai.", "tempo_label": "Tempo cepat", "best_for": "Makeup lalu resepsi", "version": "1.0", "aspect_ratio": "9:16", "resolution": {"width": 720, "height": 1280}, "default_duration_sec": 15, "bpm": 124, "playback_logic_count": 5, "playback_logics": [{"id": 1, "code": "beat_cut_zoom", "label": "PREP: Makeup & Persiapan", "duration_ratio": 0.2, "speed_curve": "easeOutExpo", "ken_burns": {"scale_from": 1.0, "scale_to": 1.16, "x_offset": 0, "y_offset": 0}, "transition_in": "whipkiri", "transition_duration_ms": 300, "effect_label": "Potong cepat mengikuti tum"}, {"id": 2, "code": "velocity_slowmo", "label": "PREP: Detail Busana", "duration_ratio": 0.16, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.14, "scale_to": 1.02, "x_offset": 0, "y_offset": -6}, "transition_in": "whipkiri", "transition_duration_ms": 300, "speed_keyframes": [2.0, 0.6, 0.5, 1.6], "effect_label": "Cepat, slow di detail, cepat lagi"}, {"id": 3, "code": "beat_cut_zoom", "label": "Berubah Jadi Pengantin", "duration_ratio": 0.14, "speed_curve": "easeOutExpo", "ken_burns": {"scale_from": 1.0, "scale_to": 1.18, "x_offset": 0, "y_offset": 0}, "transition_in": "flash", "transition_duration_ms": 250, "effect_label": "Flash di titik berubahnya"}, {"id": 4, "code": "velocity_slowmo", "label": "PARTY: Resepsi Ramai", "duration_ratio": 0.3, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.12, "scale_to": 1.02, "x_offset": 6, "y_offset": 0}, "transition_in": "whipkiri", "transition_duration_ms": 300, "speed_keyframes": [2.2, 1.0, 0.5, 0.5, 1.8], "effect_label": "Velocity mengikuti ketukan party"}, {"id": 5, "code": "blur_snap_out", "label": "Outro Beat Cepat", "duration_ratio": 0.2, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.22, "scale_to": 1.0, "x_offset": 0, "y_offset": 0}, "transition_in": "zoomoutblur", "transition_duration_ms": 350, "effect_label": "Zoom keluar blur untuk penutup"}], "typography": {"font_family": "Montserrat", "text_color": "#ffffff", "text_position": "bawah", "text_style": "shadow", "name_mode": "awal-babak"}, "branding_defaults": {"logo_position": "top-right", "logo_opacity": 0.6, "logo_size": 92, "watermark_opacity": 0.65}, "audio_sync": {"snap_to_beat": true, "fade_out_ms": 1200, "cut_every_beats": 2, "pulse": 0.9}}];
-    const TEMPLATE_INFO = {"fm-wcc-capcut-5logic-v3": {"style_label": "Tempo cepat, potong di tum, whip dan flash", "description": "Cocok acara ramai dan media banyak", "tempo_label": "Tempo cepat", "best_for": "Acara ramai"}, "romantic-editorial": {"style_label": "Tempo pelan, dissolve lembut dan elegan", "description": "Cocok akad dan momen haru", "tempo_label": "Tempo pelan", "best_for": "Akad dan momen haru"}, "minimal-clean": {"style_label": "Tempo sedang, bersih tanpa efek ramai", "description": "Cocok dekor modern dan terang", "tempo_label": "Tempo sedang", "best_for": "Dekor modern terang"}, "garden-botanical": {"style_label": "Tempo pelan, zoom halus nuansa bunga", "description": "Cocok outdoor, taman, dan dekor bunga", "tempo_label": "Tempo pelan", "best_for": "Outdoor dan taman"}, "adat-elegan": {"style_label": "Tempo pelan dan megah, nuansa klasik", "description": "Cocok seserahan dan pelaminan adat", "tempo_label": "Tempo pelan", "best_for": "Seserahan dan adat"}, "islami-soft": {"style_label": "Tempo tenang, bersih, dan syahdu", "description": "Cocok akad dan suasana religius", "tempo_label": "Tempo tenang", "best_for": "Akad syahdu"}};
+    const EXTRA_TEMPLATES = [{"template_id": "pov-first-look", "name": "POV First Look", "is_new": true, "visual_style": "pov", "style_label": "Cerita dari mata tamu, fokus reaksi first look", "description": "Tempo pelan, reveal mendarat dengan flash, tanpa tulisan bawaan. Cocok untuk reaksi pengantin, orang tua, dan sahabat.", "tempo_label": "Tempo pelan", "best_for": "Reaksi first look", "version": "1.0", "aspect_ratio": "9:16", "resolution": {"width": 720, "height": 1280}, "default_duration_sec": 15, "bpm": 92, "playback_logic_count": 5, "playback_logics": [{"id": 1, "code": "editorial_fade", "label": "POV: Menuju Pintu", "duration_ratio": 0.16, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.02, "scale_to": 1.1, "x_offset": 0, "y_offset": -4}, "transition_in": "crossfade", "transition_duration_ms": 600, "effect_label": "Masuk pelan seperti pandangan tamu"}, {"id": 2, "code": "editorial_fade", "label": "POV: Detik Sebelum Reveal", "duration_ratio": 0.22, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.08, "scale_to": 1.14, "x_offset": 0, "y_offset": 0}, "transition_in": "crossfade", "transition_duration_ms": 700, "effect_label": "Tahan napas, zoom pelan ke wajah"}, {"id": 3, "code": "beat_cut_zoom", "label": "Reaksi First Look", "duration_ratio": 0.24, "speed_curve": "easeOutExpo", "ken_burns": {"scale_from": 1.0, "scale_to": 1.12, "x_offset": 0, "y_offset": 0}, "transition_in": "flash", "transition_duration_ms": 250, "effect_label": "Flash tepat di momen reveal"}, {"id": 4, "code": "velocity_slowmo", "label": "Peluk & Tawa", "duration_ratio": 0.18, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.12, "scale_to": 1.03, "x_offset": 4, "y_offset": 0}, "transition_in": "dissolve", "transition_duration_ms": 600, "speed_keyframes": [0.5, 0.45, 0.6, 1.0], "effect_label": "Slow motion saat peluk dan tawa"}, {"id": 5, "code": "cinematic_outro", "label": "Penutup POV", "duration_ratio": 0.2, "speed_curve": "easeOutQuad", "ken_burns": {"scale_from": 1.0, "scale_to": 1.08, "x_offset": 0, "y_offset": 0}, "transition_in": "fadehangat", "transition_duration_ms": 800, "overlay_fx": "vignette_gold", "speed_keyframes": "Penutup hangat dan fade out"}], "typography": {"font_family": "Montserrat", "text_color": "#ffffff", "text_position": "bawah", "text_style": "shadow", "name_mode": "pembuka-penutup"}, "branding_defaults": {"logo_position": "top-right", "logo_opacity": 0.55, "logo_size": 92, "watermark_opacity": 0.65}, "audio_sync": {"snap_to_beat": true, "fade_out_ms": 1500, "cut_every_beats": 4, "pulse": 0.25}}, {"template_id": "film-vintage-camcorder", "name": "Film Vintage Camcorder", "is_new": true, "visual_style": "film", "style_label": "Grain, warna hangat, seperti rekaman camcorder lama", "description": "Tempo pelan, grain dan bingkai camcorder, tanpa tulisan bawaan. Cocok untuk momen candid keluarga dan tamu.", "tempo_label": "Tempo pelan", "best_for": "Momen candid keluarga", "version": "1.0", "aspect_ratio": "9:16", "resolution": {"width": 720, "height": 1280}, "default_duration_sec": 20, "bpm": 84, "playback_logic_count": 5, "playback_logics": [{"id": 1, "code": "editorial_fade", "label": "Pembuka Camcorder", "duration_ratio": 0.18, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.04, "scale_to": 1.1, "x_offset": -4, "y_offset": 0}, "transition_in": "crossfade", "transition_duration_ms": 500, "effect_label": "Geser pelan dengan grain film"}, {"id": 2, "code": "editorial_fade", "label": "Detail Seperti Film Lama", "duration_ratio": 0.22, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.1, "scale_to": 1.04, "x_offset": 5, "y_offset": 0}, "transition_in": "crossfade", "transition_duration_ms": 500, "effect_label": "Pan halus, warna hangat pudar"}, {"id": 3, "code": "velocity_slowmo", "label": "Momen Keluarga", "duration_ratio": 0.22, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.03, "scale_to": 1.09, "x_offset": 0, "y_offset": -3}, "transition_in": "crossfade", "transition_duration_ms": 500, "speed_keyframes": [0.7, 0.6, 0.7, 0.9], "effect_label": "Gerak lambat candid keluarga"}, {"id": 4, "code": "editorial_fade", "label": "Tawa Tanpa Pose", "duration_ratio": 0.18, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.09, "scale_to": 1.03, "x_offset": -5, "y_offset": 0}, "transition_in": "crossfade", "transition_duration_ms": 500, "effect_label": "Tahan momen tawa apa adanya"}, {"id": 5, "code": "cinematic_outro", "label": "Penutup Grain Hangat", "duration_ratio": 0.2, "speed_curve": "easeOutQuad", "ken_burns": {"scale_from": 1.0, "scale_to": 1.07, "x_offset": 0, "y_offset": 0}, "transition_in": "fadehangat", "transition_duration_ms": 800, "overlay_fx": "vignette_gold", "speed_keyframes": "Fade hangat seperti akhir kaset"}], "typography": {"font_family": "Montserrat", "text_color": "#fff3d6", "text_position": "bawah", "text_style": "shadow", "name_mode": "pembuka-penutup"}, "branding_defaults": {"logo_position": "top-right", "logo_opacity": 0.5, "logo_size": 92, "watermark_opacity": 0.6}, "audio_sync": {"snap_to_beat": true, "fade_out_ms": 1800, "cut_every_beats": 4, "pulse": 0.15}}, {"template_id": "prep-to-party", "name": "Prep to Party", "is_new": true, "visual_style": "prep", "style_label": "Sebelum-sesudah: prep berubah jadi party di tengah", "description": "Tempo cepat, whip dan flash di titik berubah. Cocok untuk makeup dan busana, lalu resepsi yang ramai.", "tempo_label": "Tempo cepat", "best_for": "Makeup lalu resepsi", "version": "1.0", "aspect_ratio": "9:16", "resolution": {"width": 720, "height": 1280}, "default_duration_sec": 15, "bpm": 124, "playback_logic_count": 5, "playback_logics": [{"id": 1, "code": "beat_cut_zoom", "label": "PREP: Makeup & Persiapan", "duration_ratio": 0.2, "speed_curve": "easeOutExpo", "ken_burns": {"scale_from": 1.0, "scale_to": 1.16, "x_offset": 0, "y_offset": 0}, "transition_in": "whipkiri", "transition_duration_ms": 300, "effect_label": "Potong cepat mengikuti beat"}, {"id": 2, "code": "velocity_slowmo", "label": "PREP: Detail Busana", "duration_ratio": 0.16, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.14, "scale_to": 1.02, "x_offset": 0, "y_offset": -6}, "transition_in": "whipkiri", "transition_duration_ms": 300, "speed_keyframes": [2.0, 0.6, 0.5, 1.6], "effect_label": "Cepat, slow di detail, cepat lagi"}, {"id": 3, "code": "beat_cut_zoom", "label": "Berubah Jadi Pengantin", "duration_ratio": 0.14, "speed_curve": "easeOutExpo", "ken_burns": {"scale_from": 1.0, "scale_to": 1.18, "x_offset": 0, "y_offset": 0}, "transition_in": "flash", "transition_duration_ms": 250, "effect_label": "Flash di titik berubahnya"}, {"id": 4, "code": "velocity_slowmo", "label": "PARTY: Resepsi Ramai", "duration_ratio": 0.3, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.12, "scale_to": 1.02, "x_offset": 6, "y_offset": 0}, "transition_in": "whipkiri", "transition_duration_ms": 300, "speed_keyframes": [2.2, 1.0, 0.5, 0.5, 1.8], "effect_label": "Velocity mengikuti ketukan party"}, {"id": 5, "code": "blur_snap_out", "label": "Outro Beat Cepat", "duration_ratio": 0.2, "speed_curve": "easeInOutCubic", "ken_burns": {"scale_from": 1.22, "scale_to": 1.0, "x_offset": 0, "y_offset": 0}, "transition_in": "zoomoutblur", "transition_duration_ms": 350, "effect_label": "Zoom keluar blur untuk penutup"}], "typography": {"font_family": "Montserrat", "text_color": "#ffffff", "text_position": "bawah", "text_style": "shadow", "name_mode": "awal-babak"}, "branding_defaults": {"logo_position": "top-right", "logo_opacity": 0.6, "logo_size": 92, "watermark_opacity": 0.65}, "audio_sync": {"snap_to_beat": true, "fade_out_ms": 1200, "cut_every_beats": 2, "pulse": 0.9}}];
+    const TEMPLATE_INFO = {"fm-wcc-capcut-5logic-v3": {"style_label": "Tempo cepat, potong di beat, whip dan flash", "description": "Cocok acara ramai dan media banyak", "tempo_label": "Tempo cepat", "best_for": "Acara ramai"}, "romantic-editorial": {"style_label": "Tempo pelan, dissolve lembut dan elegan", "description": "Cocok akad dan momen haru", "tempo_label": "Tempo pelan", "best_for": "Akad dan momen haru"}, "minimal-clean": {"style_label": "Tempo sedang, bersih tanpa efek ramai", "description": "Cocok dekor modern dan terang", "tempo_label": "Tempo sedang", "best_for": "Dekor modern terang"}, "garden-botanical": {"style_label": "Tempo pelan, zoom halus nuansa bunga", "description": "Cocok outdoor, taman, dan dekor bunga", "tempo_label": "Tempo pelan", "best_for": "Outdoor dan taman"}, "adat-elegan": {"style_label": "Tempo pelan dan megah, nuansa klasik", "description": "Cocok seserahan dan pelaminan adat", "tempo_label": "Tempo pelan", "best_for": "Seserahan dan adat"}, "islami-soft": {"style_label": "Tempo tenang, bersih, dan syahdu", "description": "Cocok akad dan suasana religius", "tempo_label": "Tempo tenang", "best_for": "Akad syahdu"}};
     function mergeTemplateCatalog(list) {
       const seen = new Set();
       const merged = [];
@@ -1279,11 +1353,11 @@
     function applyTemplateDefaults(data) {
       const t = data.typography || {};
       const set = (id, value) => { if (value !== undefined && value !== null && value !== "") $(id).value = value; };
-      if (!state.manualOverrides.duration) set("inpDur", data.default_duration_sec);
+      if (!state.manualOverrides.duration) { set("inpDur", data.default_duration_sec); set("inpDurMusik", data.default_duration_sec); }
       if (!state.manualOverrides.textColor) set("inpColor", t.text_color);
       if (!state.manualOverrides.textPos) set("inpPos", t.text_position);
       if (!state.manualOverrides.nameMode) set("inpNameMode", t.name_mode);
-      if (!state.manualOverrides.bpm && Number(data.bpm) > 0) set("inpBpm", data.bpm);
+      if (!state.beatMap && !state.manualOverrides.bpm && Number(data.bpm) > 0) set("inpBpm", data.bpm);
       if (!state.manualOverrides.musicFade && Number(data.audio_sync?.fade_out_ms) >= 0) {
         set("inpMusicFade", Number(data.audio_sync.fade_out_ms) / 1000);
       }
@@ -1712,7 +1786,7 @@
         state.activeChapterIdx = at.chapterIdx;
         renderLogicList();
       }
-      // Transisi dimulai sebelum tum, gambar baru mendarat tepat di tum.
+      // Transisi dimulai sebelum titik pindah, gambar baru mendarat tepat di beat.
       let transition = null;
       if (at.slotIdx >= 0 && at.slotIdx < timeline.slots.length - 1) {
         const nextSlot = timeline.slots[at.slotIdx + 1];
@@ -2315,7 +2389,7 @@
       inpLogoPos: "logoPos", inpLogoSize: "logoSize", inpLogoOp: "logoOp",
       chkLogoWcc: "showLogoWcc",
       inpWccLabel: "wccLabel",
-      inpDur: "duration", inpFps: "fps", inpResolution: "resolution",
+      inpDur: "duration", inpDurMusik: "duration", inpFps: "fps", inpResolution: "resolution",
       inpBpm: "bpm", chkSnapBeat: "snapBeat",
       inpMusicOffset: "musicOffset", inpMusicVolume: "musicVolume", inpMusicFade: "musicFade",
       chkMuteVideo: "muteVideo",
@@ -2331,7 +2405,8 @@
           canvas.width = dimension;
           canvas.height = Math.round(dimension * 16 / 9);
         }
-        if (id === "inpDur") {
+        if (id === "inpDur" || id === "inpDurMusik") {
+          $(id === "inpDur" ? "inpDurMusik" : "inpDur").value = el.value;
           state.elapsedMs = Math.min(state.elapsedMs, getTotalMs());
           state.activeClipIdx = -1;
           state.activeChapterIdx = -1;
@@ -2341,7 +2416,7 @@
           state.activeChapterIdx = -1;
         }
         syncRangeLabels();
-        if (["inpDur", "inpBpm", "chkSnapBeat", "inpMusicOffset"].includes(id)) {
+        if (["inpDur", "inpDurMusik", "inpBpm", "chkSnapBeat", "inpMusicOffset"].includes(id)) {
           renderMediaGrid();
           renderLogicList();
         }
@@ -2579,21 +2654,27 @@
     });
     $("btnShare").addEventListener("click", async () => {
       if (!state.exportBlob) { needRecordFirst(); return; }
-      const type = state.exportBlob.type || "video/mp4";
+      // Tipe file harus bersih "video/mp4", tanpa embel-embel codecs dari
+      // perekam. Dengan embel-embel itu sebagian browser menolak membuka
+      // menu bagikan dan tombol ini jatuhnya jadi unduh saja.
+      const type = state.exportBlob.type.includes("webm") ? "video/webm" : "video/mp4";
       const file = new File([state.exportBlob], exportFilename(), { type });
+      if (!navigator.share) {
+        $("exportStatus").textContent = "Browser ini tidak bisa membuka menu bagikan, video diunduh. Buka aplikasi ini dari Chrome, atau bagikan dari Galeri ke TikTok, Reels, dan Status WhatsApp.";
+        downloadExport();
+        return;
+      }
       try {
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: "WCC Fandy Mukty" });
-          $("exportStatus").textContent = "Video dibagikan: " + file.name + ".";
-        } else {
-          $("exportStatus").textContent = "Bagikan file tidak didukung browser ini, video diunduh sebagai gantinya.";
-          downloadExport();
-        }
+        $("exportStatus").textContent = "Membuka pilihan bagikan...";
+        await navigator.share({ files: [file], title: "WCC Fandy Mukty" });
+        $("exportStatus").textContent = "Video dibagikan: " + file.name + ".";
       } catch (error) {
-        if (error?.name !== "AbortError") {
-          $("exportStatus").textContent = "Bagikan gagal, video diunduh sebagai gantinya.";
-          downloadExport();
+        if (error?.name === "AbortError") {
+          $("exportStatus").textContent = "Bagikan dibatalkan. Video masih bisa disimpan atau dibagikan lagi.";
+          return;
         }
+        $("exportStatus").textContent = "Pilihan bagikan tidak terbuka di browser ini, video diunduh. Bagikan dari Galeri ke TikTok, Reels, atau Status WhatsApp.";
+        downloadExport();
       }
     });
     $("btnCancelRecord").addEventListener("click", () => {
