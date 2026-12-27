@@ -1,6 +1,6 @@
 {
   "name": "WCC Studio Templates",
-  "version": "gabungan-1",
+  "version": "5.0-sembilan-template",
   "default_template_id": "fm-wcc-capcut-5logic-v3",
   "templates": [
     {
@@ -121,14 +121,19 @@
       "audio_sync": {
         "snap_to_beat": true,
         "beat_interval_ms": 508,
-        "fade_out_ms": 1500
+        "fade_out_ms": 1500,
+        "cut_every_beats": 2,
+        "pulse": 0.8
       },
-      "style_label": "Velocity, flash, whip, dan outro sinematik"
+      "style_label": "Tempo cepat, potong di tum, whip dan flash",
+      "description": "Cocok acara ramai dan media banyak",
+      "tempo_label": "Tempo cepat",
+      "best_for": "Acara ramai"
     },
     {
       "template_id": "romantic-editorial",
       "name": "Romantic Editorial",
-      "style_label": "Lembut, elegan, editorial",
+      "style_label": "Tempo pelan, dissolve lembut dan elegan",
       "version": "4.0",
       "aspect_ratio": "9:16",
       "resolution": {
@@ -233,13 +238,18 @@
       "audio_sync": {
         "snap_to_beat": true,
         "beat_interval_ms": 508,
-        "fade_out_ms": 1500
-      }
+        "fade_out_ms": 1500,
+        "cut_every_beats": 4,
+        "pulse": 0.35
+      },
+      "description": "Cocok akad dan momen haru",
+      "tempo_label": "Tempo pelan",
+      "best_for": "Akad dan momen haru"
     },
     {
       "template_id": "minimal-clean",
       "name": "Minimal Clean",
-      "style_label": "Bersih, modern, ringan",
+      "style_label": "Tempo sedang, bersih tanpa efek ramai",
       "version": "4.0",
       "aspect_ratio": "9:16",
       "resolution": {
@@ -342,13 +352,18 @@
       "audio_sync": {
         "snap_to_beat": true,
         "beat_interval_ms": 508,
-        "fade_out_ms": 1500
-      }
+        "fade_out_ms": 1500,
+        "cut_every_beats": 4,
+        "pulse": 0.2
+      },
+      "description": "Cocok dekor modern dan terang",
+      "tempo_label": "Tempo sedang",
+      "best_for": "Dekor modern terang"
     },
     {
       "template_id": "garden-botanical",
       "name": "Garden Botanical",
-      "style_label": "Bunga, taman, feminin",
+      "style_label": "Tempo pelan, zoom halus nuansa bunga",
       "version": "4.0",
       "aspect_ratio": "9:16",
       "resolution": {
@@ -444,7 +459,7 @@
         "watermark_opacity": 0.65
       },
       "typography": {
-        "font_family": "Great Vibes",
+        "font_family": "Alex Brush",
         "text_color": "#f4f7f1",
         "text_position": "bawah",
         "text_style": "shadow",
@@ -453,131 +468,18 @@
       "audio_sync": {
         "snap_to_beat": true,
         "beat_interval_ms": 508,
-        "fade_out_ms": 1500
-      }
-    },
-    {
-      "template_id": "capcut-velocity",
-      "name": "CapCut Velocity Lembut",
-      "style_label": "Velocity halus dengan crossfade",
-      "version": "4.0",
-      "aspect_ratio": "9:16",
-      "resolution": {
-        "width": 720,
-        "height": 1280
+        "fade_out_ms": 1500,
+        "cut_every_beats": 4,
+        "pulse": 0.3
       },
-      "default_duration_sec": 20,
-      "bpm": 118,
-      "playback_logic_count": 5,
-      "playback_logics": [
-        {
-          "id": 1,
-          "code": "beat_cut_zoom",
-          "label": "Beat Cut Zoom In",
-          "duration_ratio": 0.18,
-          "speed_curve": "easeOutExpo",
-          "ken_burns": {
-            "scale_from": 1,
-            "scale_to": 1.18,
-            "x_offset": 0,
-            "y_offset": 0
-          },
-          "transition_in": "crossfade",
-          "transition_duration_ms": 700
-        },
-        {
-          "id": 2,
-          "code": "velocity_slowmo",
-          "label": "Velocity Ramp",
-          "duration_ratio": 0.24,
-          "speed_curve": "ramp_fast_slow",
-          "ken_burns": {
-            "scale_from": 1.12,
-            "scale_to": 1.02,
-            "x_offset": 0,
-            "y_offset": -10
-          },
-          "transition_in": "crossfade",
-          "transition_duration_ms": 700,
-          "speed_keyframes": [
-            2.2,
-            1.0,
-            0.45,
-            0.45,
-            1.6
-          ]
-        },
-        {
-          "id": 3,
-          "code": "editorial_fade",
-          "label": "Soft Editorial Hold",
-          "duration_ratio": 0.2,
-          "speed_curve": "linear_smooth",
-          "ken_burns": {
-            "scale_from": 1.03,
-            "scale_to": 1.09,
-            "x_offset": -6,
-            "y_offset": 0
-          },
-          "transition_in": "crossfade",
-          "transition_duration_ms": 700,
-          "overlay_fx": "lightleak_warm"
-        },
-        {
-          "id": 4,
-          "code": "blur_snap_out",
-          "label": "Zoom Out Halus",
-          "duration_ratio": 0.16,
-          "speed_curve": "easeInOutCubic",
-          "ken_burns": {
-            "scale_from": 1.22,
-            "scale_to": 1,
-            "x_offset": 0,
-            "y_offset": 0
-          },
-          "transition_in": "crossfade",
-          "transition_duration_ms": 700
-        },
-        {
-          "id": 5,
-          "code": "cinematic_outro",
-          "label": "Cinematic Outro",
-          "duration_ratio": 0.22,
-          "speed_curve": "easeOutQuad",
-          "ken_burns": {
-            "scale_from": 1,
-            "scale_to": 1.1,
-            "x_offset": 0,
-            "y_offset": 0
-          },
-          "transition_in": "crossfade",
-          "transition_duration_ms": 700,
-          "overlay_fx": "vignette_gold"
-        }
-      ],
-      "branding_defaults": {
-        "logo_position": "top-right",
-        "logo_opacity": 0.55,
-        "logo_size": 92,
-        "watermark_opacity": 0.65
-      },
-      "typography": {
-        "font_family": "Playfair Display",
-        "text_color": "#f0d48a",
-        "text_position": "bawah",
-        "text_style": "shadow",
-        "name_mode": "awal-babak"
-      },
-      "audio_sync": {
-        "snap_to_beat": true,
-        "beat_interval_ms": 508,
-        "fade_out_ms": 1500
-      }
+      "description": "Cocok outdoor, taman, dan dekor bunga",
+      "tempo_label": "Tempo pelan",
+      "best_for": "Outdoor dan taman"
     },
     {
       "template_id": "adat-elegan",
       "name": "Adat Elegan",
-      "style_label": "Klasik, megah, formal",
+      "style_label": "Tempo pelan dan megah, nuansa klasik",
       "version": "4.0",
       "aspect_ratio": "9:16",
       "resolution": {
@@ -681,13 +583,18 @@
       "audio_sync": {
         "snap_to_beat": true,
         "beat_interval_ms": 508,
-        "fade_out_ms": 1500
-      }
+        "fade_out_ms": 1500,
+        "cut_every_beats": 4,
+        "pulse": 0.25
+      },
+      "description": "Cocok seserahan dan pelaminan adat",
+      "tempo_label": "Tempo pelan",
+      "best_for": "Seserahan dan adat"
     },
     {
       "template_id": "islami-soft",
       "name": "Islami Soft",
-      "style_label": "Tenang, bersih, syahdu",
+      "style_label": "Tempo tenang, bersih, dan syahdu",
       "version": "4.0",
       "aspect_ratio": "9:16",
       "resolution": {
@@ -791,7 +698,399 @@
       "audio_sync": {
         "snap_to_beat": true,
         "beat_interval_ms": 508,
-        "fade_out_ms": 1500
+        "fade_out_ms": 1500,
+        "cut_every_beats": 4,
+        "pulse": 0.2
+      },
+      "description": "Cocok akad dan suasana religius",
+      "tempo_label": "Tempo tenang",
+      "best_for": "Akad syahdu"
+    },
+    {
+      "template_id": "pov-first-look",
+      "name": "POV First Look",
+      "is_new": true,
+      "visual_style": "pov",
+      "style_label": "Cerita dari mata tamu, fokus reaksi first look",
+      "description": "Tempo pelan, reveal mendarat dengan flash. Cocok untuk reaksi pengantin, orang tua, dan sahabat.",
+      "tempo_label": "Tempo pelan",
+      "best_for": "Reaksi first look",
+      "version": "1.0",
+      "aspect_ratio": "9:16",
+      "resolution": {
+        "width": 720,
+        "height": 1280
+      },
+      "default_duration_sec": 15,
+      "bpm": 92,
+      "playback_logic_count": 5,
+      "playback_logics": [
+        {
+          "id": 1,
+          "code": "editorial_fade",
+          "label": "POV: Menuju Pintu",
+          "duration_ratio": 0.16,
+          "speed_curve": "easeInOutCubic",
+          "ken_burns": {
+            "scale_from": 1.02,
+            "scale_to": 1.1,
+            "x_offset": 0,
+            "y_offset": -4
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 600,
+          "effect_label": "Masuk pelan seperti pandangan tamu"
+        },
+        {
+          "id": 2,
+          "code": "editorial_fade",
+          "label": "POV: Detik Sebelum Reveal",
+          "duration_ratio": 0.22,
+          "speed_curve": "easeInOutCubic",
+          "ken_burns": {
+            "scale_from": 1.08,
+            "scale_to": 1.14,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 700,
+          "effect_label": "Tahan napas, zoom pelan ke wajah"
+        },
+        {
+          "id": 3,
+          "code": "beat_cut_zoom",
+          "label": "Reaksi First Look",
+          "duration_ratio": 0.24,
+          "speed_curve": "easeOutExpo",
+          "ken_burns": {
+            "scale_from": 1.0,
+            "scale_to": 1.12,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "flash",
+          "transition_duration_ms": 250,
+          "effect_label": "Flash tepat di momen reveal"
+        },
+        {
+          "id": 4,
+          "code": "velocity_slowmo",
+          "label": "Peluk & Tawa",
+          "duration_ratio": 0.18,
+          "speed_curve": "easeInOutCubic",
+          "ken_burns": {
+            "scale_from": 1.12,
+            "scale_to": 1.03,
+            "x_offset": 4,
+            "y_offset": 0
+          },
+          "transition_in": "dissolve",
+          "transition_duration_ms": 600,
+          "speed_keyframes": [
+            0.5,
+            0.45,
+            0.6,
+            1.0
+          ],
+          "effect_label": "Slow motion saat peluk dan tawa"
+        },
+        {
+          "id": 5,
+          "code": "cinematic_outro",
+          "label": "Penutup POV",
+          "duration_ratio": 0.2,
+          "speed_curve": "easeOutQuad",
+          "ken_burns": {
+            "scale_from": 1.0,
+            "scale_to": 1.08,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "fadehangat",
+          "transition_duration_ms": 800,
+          "overlay_fx": "vignette_gold",
+          "speed_keyframes": "Penutup hangat dan fade out"
+        }
+      ],
+      "typography": {
+        "font_family": "Montserrat",
+        "text_color": "#ffffff",
+        "text_position": "bawah",
+        "text_style": "shadow",
+        "name_mode": "pembuka-penutup"
+      },
+      "branding_defaults": {
+        "logo_position": "top-right",
+        "logo_opacity": 0.55,
+        "logo_size": 92,
+        "watermark_opacity": 0.65
+      },
+      "audio_sync": {
+        "snap_to_beat": true,
+        "fade_out_ms": 1500,
+        "cut_every_beats": 4,
+        "pulse": 0.25
+      }
+    },
+    {
+      "template_id": "film-vintage-camcorder",
+      "name": "Film Vintage Camcorder",
+      "is_new": true,
+      "visual_style": "film",
+      "style_label": "Grain, warna hangat, seperti rekaman camcorder lama",
+      "description": "Tempo pelan, grain dan bingkai camcorder. Cocok untuk momen candid keluarga dan tamu.",
+      "tempo_label": "Tempo pelan",
+      "best_for": "Momen candid keluarga",
+      "version": "1.0",
+      "aspect_ratio": "9:16",
+      "resolution": {
+        "width": 720,
+        "height": 1280
+      },
+      "default_duration_sec": 20,
+      "bpm": 84,
+      "playback_logic_count": 5,
+      "playback_logics": [
+        {
+          "id": 1,
+          "code": "editorial_fade",
+          "label": "Pembuka Camcorder",
+          "duration_ratio": 0.18,
+          "speed_curve": "easeInOutCubic",
+          "ken_burns": {
+            "scale_from": 1.04,
+            "scale_to": 1.1,
+            "x_offset": -4,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 500,
+          "effect_label": "Geser pelan dengan grain film"
+        },
+        {
+          "id": 2,
+          "code": "editorial_fade",
+          "label": "Detail Seperti Film Lama",
+          "duration_ratio": 0.22,
+          "speed_curve": "easeInOutCubic",
+          "ken_burns": {
+            "scale_from": 1.1,
+            "scale_to": 1.04,
+            "x_offset": 5,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 500,
+          "effect_label": "Pan halus, warna hangat pudar"
+        },
+        {
+          "id": 3,
+          "code": "velocity_slowmo",
+          "label": "Momen Keluarga",
+          "duration_ratio": 0.22,
+          "speed_curve": "easeInOutCubic",
+          "ken_burns": {
+            "scale_from": 1.03,
+            "scale_to": 1.09,
+            "x_offset": 0,
+            "y_offset": -3
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 500,
+          "speed_keyframes": [
+            0.7,
+            0.6,
+            0.7,
+            0.9
+          ],
+          "effect_label": "Gerak lambat candid keluarga"
+        },
+        {
+          "id": 4,
+          "code": "editorial_fade",
+          "label": "Tawa Tanpa Pose",
+          "duration_ratio": 0.18,
+          "speed_curve": "easeInOutCubic",
+          "ken_burns": {
+            "scale_from": 1.09,
+            "scale_to": 1.03,
+            "x_offset": -5,
+            "y_offset": 0
+          },
+          "transition_in": "crossfade",
+          "transition_duration_ms": 500,
+          "effect_label": "Tahan momen tawa apa adanya"
+        },
+        {
+          "id": 5,
+          "code": "cinematic_outro",
+          "label": "Penutup Grain Hangat",
+          "duration_ratio": 0.2,
+          "speed_curve": "easeOutQuad",
+          "ken_burns": {
+            "scale_from": 1.0,
+            "scale_to": 1.07,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "fadehangat",
+          "transition_duration_ms": 800,
+          "overlay_fx": "vignette_gold",
+          "speed_keyframes": "Fade hangat seperti akhir kaset"
+        }
+      ],
+      "typography": {
+        "font_family": "Montserrat",
+        "text_color": "#fff3d6",
+        "text_position": "bawah",
+        "text_style": "shadow",
+        "name_mode": "pembuka-penutup"
+      },
+      "branding_defaults": {
+        "logo_position": "top-right",
+        "logo_opacity": 0.5,
+        "logo_size": 92,
+        "watermark_opacity": 0.6
+      },
+      "audio_sync": {
+        "snap_to_beat": true,
+        "fade_out_ms": 1800,
+        "cut_every_beats": 4,
+        "pulse": 0.15
+      }
+    },
+    {
+      "template_id": "prep-to-party",
+      "name": "Prep to Party",
+      "is_new": true,
+      "visual_style": "prep",
+      "style_label": "Sebelum-sesudah: prep berubah jadi party di tengah",
+      "description": "Tempo cepat, whip dan flash di titik berubah. Cocok untuk makeup dan busana, lalu resepsi yang ramai.",
+      "tempo_label": "Tempo cepat",
+      "best_for": "Makeup lalu resepsi",
+      "version": "1.0",
+      "aspect_ratio": "9:16",
+      "resolution": {
+        "width": 720,
+        "height": 1280
+      },
+      "default_duration_sec": 15,
+      "bpm": 124,
+      "playback_logic_count": 5,
+      "playback_logics": [
+        {
+          "id": 1,
+          "code": "beat_cut_zoom",
+          "label": "PREP: Makeup & Persiapan",
+          "duration_ratio": 0.2,
+          "speed_curve": "easeOutExpo",
+          "ken_burns": {
+            "scale_from": 1.0,
+            "scale_to": 1.16,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "whipkiri",
+          "transition_duration_ms": 300,
+          "effect_label": "Potong cepat mengikuti tum"
+        },
+        {
+          "id": 2,
+          "code": "velocity_slowmo",
+          "label": "PREP: Detail Busana",
+          "duration_ratio": 0.16,
+          "speed_curve": "easeInOutCubic",
+          "ken_burns": {
+            "scale_from": 1.14,
+            "scale_to": 1.02,
+            "x_offset": 0,
+            "y_offset": -6
+          },
+          "transition_in": "whipkiri",
+          "transition_duration_ms": 300,
+          "speed_keyframes": [
+            2.0,
+            0.6,
+            0.5,
+            1.6
+          ],
+          "effect_label": "Cepat, slow di detail, cepat lagi"
+        },
+        {
+          "id": 3,
+          "code": "beat_cut_zoom",
+          "label": "Berubah Jadi Pengantin",
+          "duration_ratio": 0.14,
+          "speed_curve": "easeOutExpo",
+          "ken_burns": {
+            "scale_from": 1.0,
+            "scale_to": 1.18,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "flash",
+          "transition_duration_ms": 250,
+          "effect_label": "Flash di titik berubahnya"
+        },
+        {
+          "id": 4,
+          "code": "velocity_slowmo",
+          "label": "PARTY: Resepsi Ramai",
+          "duration_ratio": 0.3,
+          "speed_curve": "easeInOutCubic",
+          "ken_burns": {
+            "scale_from": 1.12,
+            "scale_to": 1.02,
+            "x_offset": 6,
+            "y_offset": 0
+          },
+          "transition_in": "whipkiri",
+          "transition_duration_ms": 300,
+          "speed_keyframes": [
+            2.2,
+            1.0,
+            0.5,
+            0.5,
+            1.8
+          ],
+          "effect_label": "Velocity mengikuti ketukan party"
+        },
+        {
+          "id": 5,
+          "code": "blur_snap_out",
+          "label": "Outro Beat Cepat",
+          "duration_ratio": 0.2,
+          "speed_curve": "easeInOutCubic",
+          "ken_burns": {
+            "scale_from": 1.22,
+            "scale_to": 1.0,
+            "x_offset": 0,
+            "y_offset": 0
+          },
+          "transition_in": "zoomoutblur",
+          "transition_duration_ms": 350,
+          "effect_label": "Zoom keluar blur untuk penutup"
+        }
+      ],
+      "typography": {
+        "font_family": "Montserrat",
+        "text_color": "#ffffff",
+        "text_position": "bawah",
+        "text_style": "shadow",
+        "name_mode": "awal-babak"
+      },
+      "branding_defaults": {
+        "logo_position": "top-right",
+        "logo_opacity": 0.6,
+        "logo_size": 92,
+        "watermark_opacity": 0.65
+      },
+      "audio_sync": {
+        "snap_to_beat": true,
+        "fade_out_ms": 1200,
+        "cut_every_beats": 2,
+        "pulse": 0.9
       }
     }
   ]
