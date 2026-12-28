@@ -837,7 +837,10 @@
       let list = [];
       if (state.beatMap && state.beatMap.beats.length) {
         const bm = state.beatMap;
-        const songPoints = bm.beats.map((b, i) => ({ t: b.t, s: b.s, a: accentValue(bm.beats, i) }));
+        const songPoints = bm.beats.map((b, i) => ({
+          t: b.t, s: b.s,
+          a: accentValue(bm.beats, i) + (i % 4 === bm.downbeat ? 0.18 : 0)
+        }));
         bm.onsets.forEach((o, i) => {
           if (o.s < 0.55) return;
           if (bm.beats.some(b => Math.abs(b.t - o.t) <= 90)) return;
@@ -878,7 +881,8 @@
       let best = null, bestScore = Infinity;
       for (const c of candidates) {
         if (c.t < Math.max(minT, ideal - win) || c.t > Math.min(maxT, ideal + win)) continue;
-        const score = Math.abs(c.t - ideal) / win * 0.55 - (c.a != null ? c.a : (c.s || 0.5)) * pat.accent;
+        const distRatio = Math.abs(c.t - ideal) / win;
+        const score = distRatio * distRatio * 0.95 - (c.a != null ? c.a : (c.s || 0.5)) * pat.accent;
         if (score < bestScore) { bestScore = score; best = c; }
       }
       if (best) return best.t;
@@ -903,6 +907,40 @@
       const dt = mt - found.t;
       if (dt > 220) return 0;
       return beatPattern().pulse * found.s * Math.pow(1 - dt / 220, 2);
+    }
+    // Scene panjang dipotong lagi di aksen kuat lagu: gambar melompat
+    // sedikit lebih dekat (punch-in) tepat di aksen, jadi satu video
+    // panjang terasa seperti beberapa shot mengikuti musik.
+    const slotCutCache = new Map();
+    function slotCuts(slot) {
+      if (!slot || slot.dur < 4500) return [];
+      if (!checked("chkSnapBeat")) return [];
+      const bm = state.beatMap;
+      const key = [
+        Math.round(slot.start), Math.round(slot.end), getTotalMs(),
+        musicOffsetMs(), state.beatToken, val("inpBpm"),
+        bm ? Math.round(bm.durationMs) + ":" + bm.beats.length + ":" + bm.onsets.length : "tanpa-beatmap"
+      ].join("-");
+      if (slotCutCache.has(key)) return slotCutCache.get(key);
+      const candidates = beatCandidates(getTotalMs())
+        .filter(c => c.t > slot.start + 1500 && c.t < slot.end - 1300)
+        .sort((a, b) => (b.a || 0) - (a.a || 0));
+      const maxCuts = Math.max(1, Math.floor(slot.dur / 2400) - 1);
+      const picked = [];
+      for (const c of candidates) {
+        if (picked.length >= maxCuts) break;
+        if ((c.a || 0) < 0.28) continue;
+        if (picked.some(t => Math.abs(t - c.t) < 1700)) continue;
+        picked.push(c.t);
+      }
+      // Tanpa aksen terbaca, potong teratur tiap sekitar 2,8 detik.
+      if (!picked.length) {
+        for (let t = slot.start + 2800; t < slot.end - 1300; t += 2800) picked.push(t);
+      }
+      picked.sort((a, b) => a - b);
+      if (slotCutCache.size > 60) slotCutCache.clear();
+      slotCutCache.set(key, picked);
+      return picked;
     }
     function buildTimeline(totalMs = getTotalMs()) {
       const logics = state.template.playback_logics || FALLBACK_TEMPLATE.playback_logics;
@@ -1182,8 +1220,8 @@
     function updateFileEstimate() {
       const durationSec = getTotalMs() / 1000;
       const resolution = val("inpResolution");
-      const videoBitrate = resolution === "1080" ? 5000000 : 2500000;
-      const estimatedBytes = Math.ceil((videoBitrate + 128000) * durationSec / 8 * 1.05);
+      const videoBitrate = resolution === "1080" ? 12000000 : 7000000;
+      const estimatedBytes = Math.ceil((videoBitrate + 160000) * durationSec / 8 * 1.05);
       $("fileEstimate").textContent = `${resolution}p · ${durationSec.toFixed(0)} dtk · ≈ ${(estimatedBytes / 1000000).toFixed(1).replace(".", ",")} MB`;
     }
     function updateMediaAdvice() {
@@ -1600,12 +1638,17 @@
       ctx.globalAlpha = opacity;
       ctx.font = `600 ${size}px "Montserrat", sans-serif`;
       ctx.fillStyle = "#ffffff";
-      ctx.shadowColor = "rgba(0,0,0,0.8)";
-      ctx.shadowBlur = 6 * scale;
+      ctx.shadowColor = "rgba(0,0,0,0.92)";
+      ctx.shadowBlur = 10 * scale;
+      ctx.shadowOffsetY = 1.5 * scale;
       ctx.textAlign = pos.endsWith("left") ? "left" : "right";
       ctx.textBaseline = pos.startsWith("top") ? "top" : "bottom";
       const x = pos.endsWith("left") ? 36 * scale : canvas.width - 36 * scale;
       const y = pos.startsWith("top") ? 54 * scale : canvas.height - 116 * scale;
+      // Garis tepi gelap tipis supaya tetap terbaca di lantai/taplak terang.
+      ctx.lineWidth = 2.6 * scale;
+      ctx.strokeStyle = "rgba(0,0,0,0.45)";
+      ctx.strokeText(wm, x, y);
       ctx.fillText(wm, x, y);
       ctx.restore();
     }
@@ -1844,7 +1887,9 @@
         const nextSlot = timeline.slots[at.slotIdx + 1];
         const nextAt = timelineAt(Math.min(totalMs - 1, nextSlot.start + 1), timeline);
         const baseDuration = Number(nextAt.logic.transition_duration_ms) || 700;
-        const duration = Math.max(120, Math.min(baseDuration, at.slot.dur * 0.35, nextSlot.dur * 0.35));
+        // Dissolve panjang membuat gambar sudah setengah berubah jauh
+        // sebelum aksen bunyi, terasa tidak pas dengan beat.
+        const duration = Math.max(140, Math.min(baseDuration * 0.6, 420, at.slot.dur * 0.35, nextSlot.dur * 0.35));
         if (elapsedMs >= nextSlot.start - duration && elapsedMs < nextSlot.start && nextAt.logic.transition_in !== "flash") {
           transition = { nextSlot, nextClip: state.clips[at.slotIdx + 1], nextAt, duration, progress: (elapsedMs - (nextSlot.start - duration)) / duration };
         }
@@ -1870,14 +1915,52 @@
         }
         if (c.type === "video") drawCoverMedia(c.el, c.el.videoWidth, c.el.videoHeight, visual.scale, visual.ox, visual.oy, c);
         else drawCoverMedia(c.el, c.el.naturalWidth, c.el.naturalHeight, visual.scale, visual.ox, visual.oy, c);
+        // Penyeimbang warna ringan: video gelap diangkat sedikit,
+        // video terlalu kuning didinginkan sedikit, tanpa filter berat.
+        const cs = c.colorStats;
+        if (cs) {
+          try { ctx.filter = "none"; } catch (e) {}
+          if (cs.lum < 0.40) {
+            ctx.fillStyle = `rgba(255,242,222,${Math.min(0.08, (0.40 - cs.lum) * 0.30).toFixed(3)})`;
+            ctx.fillRect(0, 0, cw, ch);
+          } else if (cs.lum > 0.64) {
+            ctx.fillStyle = `rgba(10,10,14,${Math.min(0.05, (cs.lum - 0.64) * 0.22).toFixed(3)})`;
+            ctx.fillRect(0, 0, cw, ch);
+          }
+          if (cs.warm > 1.18) {
+            ctx.fillStyle = `rgba(170,205,255,${Math.min(0.06, (cs.warm - 1.18) * 0.12).toFixed(3)})`;
+            ctx.fillRect(0, 0, cw, ch);
+          }
+        }
         ctx.restore();
       };
       const visual = clipVisual(clip, logic, at.clipLocalT, at.chapterLocalMs, at.chapterLocalT);
+      // Punch-in di aksen kuat untuk scene panjang.
+      let cutFlash = 0;
+      if (at.slot) {
+        const cuts = slotCuts(at.slot);
+        let subIdx = 0;
+        for (const t of cuts) if (elapsedMs >= t) subIdx++;
+        if (subIdx > 0) {
+          const unit = cw / 720;
+          visual.scale *= [1, 1.13, 1.06, 1.16, 1.09][subIdx % 5];
+          // Geser ke arah tengah gambar: kalau fokus crop di pinggir,
+          // geseran sebaliknya bisa membuka tepi kosong.
+          const dirX = (clip.focusX != null && clip.focusX < 0.5) ? -1 : 1;
+          const dirY = (clip.focusY != null && clip.focusY < 0.45) ? -1 : 1;
+          visual.ox += dirX * (subIdx % 2 ? 16 : 8) * unit;
+          visual.oy += dirY * (subIdx % 3 === 0 ? 10 : 6) * unit;
+          const sinceCut = elapsedMs - cuts[subIdx - 1];
+          if (sinceCut < 180) cutFlash = 1 - sinceCut / 180;
+        }
+      }
       const pulse = beatPulseAt(elapsedMs);
       if (pulse > 0.01) visual.scale *= 1 + 0.04 * pulse;
       if (transition) {
         const rawProgress = Math.max(0, Math.min(1, transition.progress));
-        const progress = rawProgress * rawProgress * (3 - 2 * rawProgress);
+        // Sebagian besar perubahan terjadi menjelang titik pindah,
+        // jadi gambar baru terasa mendarat bersama aksen musik.
+        const progress = Math.pow(rawProgress, 1.55);
         const type = transition.nextAt.logic.transition_in || "crossfade";
         const nextVisual = clipVisual(transition.nextClip, transition.nextAt.logic, 0, 0, 0);
         drawClip(clip, visual, 1);
@@ -1895,8 +1978,8 @@
       } else {
         drawClip(clip, visual, 1);
       }
-      if (pulse > 0.3) {
-        ctx.fillStyle = `rgba(255,244,214,${(0.05 * pulse).toFixed(3)})`;
+      if (pulse > 0.3 || cutFlash > 0) {
+        ctx.fillStyle = `rgba(255,244,214,${(0.05 * Math.max(pulse, cutFlash)).toFixed(3)})`;
         ctx.fillRect(0, 0, cw, ch);
       }
       if (logic.transition_in === "flash" && at.slotIdx > 0 && at.clipLocalMs < 260) {
@@ -1921,8 +2004,8 @@
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, cw, ch);
       }
-      if (logic.code === "cinematic_outro" && at.chapterIdx === timeline.chapters.length - 1 && at.chapterLocalT > 0.86) {
-        ctx.fillStyle = `rgba(0,0,0,${(((at.chapterLocalT - 0.86) / 0.14) * 0.55).toFixed(3)})`;
+      if (logic.code === "cinematic_outro" && at.chapterIdx === timeline.chapters.length - 1 && at.chapterLocalT > 0.93) {
+        ctx.fillStyle = `rgba(0,0,0,${(((at.chapterLocalT - 0.93) / 0.07) * 0.45).toFixed(3)})`;
         ctx.fillRect(0, 0, cw, ch);
       }
       drawTemplateStyle(elapsedMs, at);
@@ -2040,13 +2123,31 @@
       const dt = ts - state.lastTs;
       state.lastTs = ts;
       state.elapsedMs += dt;
+      // Musik jadi patokan waktu: kalau gambar tertinggal atau mendahului
+      // musik lebih dari 120 ms, ditarik kembali. Tanpa ini transisi
+      // makin meleset dari beat di rekaman panjang.
+      if (state.audioEl && !state.audioEl.paused && !state.audioEl.seeking && state.audioEl.readyState >= 2 && isFinite(state.audioEl.duration) && state.audioEl.duration > 0) {
+        const durMs = state.audioEl.duration * 1000;
+        let audioElapsed = state.audioEl.currentTime * 1000 - musicOffsetMs();
+        audioElapsed += Math.round((state.elapsedMs - audioElapsed) / durMs) * durMs;
+        const drift = audioElapsed - state.elapsedMs;
+        if (Math.abs(drift) > 120 && Math.abs(drift) < 3000) {
+          state.elapsedMs += Math.abs(drift) > 350 ? drift : drift * 0.6;
+        }
+      }
       const totalMs = getTotalMs();
       if (state.elapsedMs >= totalMs) {
         state.elapsedMs = totalMs;
         drawFrame(state.elapsedMs);
         updateProgressUI();
         applyMusicVolume(state.elapsedMs);
-        if (state.recording) updateRecordingProgress();
+        if (state.recording) {
+          updateRecordingProgress();
+          const rec = state.recorder;
+          if (rec && rec.state !== "inactive") {
+            setTimeout(() => { try { if (rec.state !== "inactive") rec.stop(); } catch (e) {} }, 150);
+          }
+        }
         stopPlayback();
         return;
       }
@@ -2120,6 +2221,7 @@
     // paling berwarna/terang/detail (bunga, pelaminan, lampu).
     function saliencyFocus(data, w, h) {
       let sumW = 0, sumX = 0, sumY = 0;
+      let sumLum = 0, sumR = 0, sumB = 0, px = 0;
       const lumAt = i => (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) / 255;
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
@@ -2133,31 +2235,24 @@
           if (y + 1 < h) edge += Math.abs(lum - lumAt(i + w * 4));
           const nx = x / w, ny = y / h;
           const prior = Math.exp(-((nx - 0.5) * (nx - 0.5) + (ny - 0.45) * (ny - 0.45)) / 0.18);
+          sumLum += lum; sumR += r; sumB += b; px++;
           const weight = (0.03 + sat * 1.6 + lum * 0.7 + edge * 2.6) * (0.25 + 0.75 * prior);
           const w2 = weight * weight;
           sumW += w2; sumX += w2 * nx; sumY += w2 * ny;
         }
       }
-      if (!sumW) return { x: 0.5, y: 0.45 };
+      const stats = {
+        lum: px ? sumLum / px : 0.46,
+        warm: sumB > 0 ? (sumR / px) / Math.max(0.01, sumB / px) : 1
+      };
+      if (!sumW) return { x: 0.5, y: 0.45, ...stats };
       return {
         x: Math.max(0.18, Math.min(0.82, sumX / sumW)),
-        y: Math.max(0.15, Math.min(0.85, sumY / sumW))
+        y: Math.max(0.15, Math.min(0.85, sumY / sumW)),
+        ...stats
       };
     }
     async function detectFocus(el, sw, sh) {
-      try {
-        if ("FaceDetector" in window) {
-          const detector = new FaceDetector({ fastMode: true, maxDetectedFaces: 4 });
-          const faces = await detector.detect(el);
-          if (faces && faces.length) {
-            const bb = faces.map(f => f.boundingBox).sort((a, b) => b.width * b.height - a.width * a.height)[0];
-            return {
-              x: Math.max(0.1, Math.min(0.9, (bb.x + bb.width / 2) / sw)),
-              y: Math.max(0.1, Math.min(0.9, (bb.y + bb.height / 2) / sh))
-            };
-          }
-        }
-      } catch (e) {}
       const scale = Math.min(1, 128 / Math.max(sw, sh));
       const w = Math.max(8, Math.round(sw * scale));
       const h = Math.max(8, Math.round(sh * scale));
@@ -2165,13 +2260,29 @@
       work.width = w; work.height = h;
       const wctx = work.getContext("2d", { willReadFrequently: true });
       wctx.drawImage(el, 0, 0, w, h);
-      return saliencyFocus(wctx.getImageData(0, 0, w, h).data, w, h);
+      const base = saliencyFocus(wctx.getImageData(0, 0, w, h).data, w, h);
+      try {
+        if ("FaceDetector" in window) {
+          const detector = new FaceDetector({ fastMode: true, maxDetectedFaces: 4 });
+          const faces = await detector.detect(el);
+          if (faces && faces.length) {
+            const bb = faces.map(f => f.boundingBox).sort((a, b) => b.width * b.height - a.width * a.height)[0];
+            return {
+              ...base,
+              x: Math.max(0.1, Math.min(0.9, (bb.x + bb.width / 2) / sw)),
+              y: Math.max(0.1, Math.min(0.9, (bb.y + bb.height / 2) / sh))
+            };
+          }
+        }
+      } catch (e) {}
+      return base;
     }
     async function analyzeClipFocus(clip) {
       try {
         if (clip.type === "image") {
           const f = await detectFocus(clip.el, clip.el.naturalWidth, clip.el.naturalHeight);
           clip.focusX = f.x; clip.focusY = f.y;
+          clip.colorStats = { lum: f.lum, warm: f.warm };
         } else {
           const probe = document.createElement("video");
           probe.src = clip.url;
@@ -2197,6 +2308,10 @@
           }
           clip.focusX = points.reduce((a, p) => a + p.x, 0) / points.length;
           clip.focusY = points.reduce((a, p) => a + p.y, 0) / points.length;
+          clip.colorStats = {
+            lum: points.reduce((a, p) => a + (p.lum || 0.46), 0) / points.length,
+            warm: points.reduce((a, p) => a + (p.warm || 1), 0) / points.length
+          };
           probe.removeAttribute("src");
         }
         drawFrame(state.elapsedMs);
@@ -2817,14 +2932,14 @@
         try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; }
       }) || "";
       const chunks = [];
-      const maxVideoBitrate = dimension === 1080 ? 5000000 : 2500000;
+      const maxVideoBitrate = dimension === 1080 ? 12000000 : 7000000;
       const bitrates = [maxVideoBitrate, Math.floor(maxVideoBitrate * 0.8), Math.floor(maxVideoBitrate * 0.6), Math.floor(maxVideoBitrate * 0.4)];
       const candidates = mimeType ? [mimeType, ""] : [""];
       let recorder = null;
       let recorderError = null;
       for (const bitrate of bitrates) {
         for (const candidate of candidates) {
-          const options = { videoBitsPerSecond: bitrate, audioBitsPerSecond: 128000 };
+          const options = { videoBitsPerSecond: bitrate, audioBitsPerSecond: 160000 };
           if (candidate) options.mimeType = candidate;
           try {
             recorder = new MediaRecorder(stream, options);
@@ -2895,7 +3010,7 @@
         if (state.recorder === recorder && recorder.state !== "inactive") {
           try { recorder.stop(); } catch (e) {}
         }
-      }, totalMs + 200);
+      }, totalMs + 1200);
     });
 
     loadConfig();
