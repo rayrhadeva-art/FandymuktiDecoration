@@ -1,4 +1,4 @@
-const C = 'wcc-studio-gabungan-12';
+const C = 'wcc-studio-gabungan-13';
 const STATIS = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'wcc-templates.json'];
 
 self.addEventListener('install', e => {
