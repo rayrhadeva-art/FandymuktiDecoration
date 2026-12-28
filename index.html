@@ -906,20 +906,29 @@
       }
       return best ? best.t : Math.max(minT, Math.min(maxT, ideal));
     }
-    // Denyut beat: 0..~1 tepat sesudah onset, lalu meluruh.
+    // Denyut zoom hanya di aksen kuat lagu (beat besar), bukan di tiap
+    // onset. Petikan gitar/piano kecil tidak boleh menggerakkan gambar:
+    // kalau semua onset dipakai, zoom naik-turun 2-3 kali per detik dan
+    // video terasa bergoyang sendiri seperti kamera tidak fokus.
     function beatPulseAt(elapsedMs) {
       if (!state.beatMap || !checked("chkSnapBeat")) return 0;
       const bm = state.beatMap;
+      if (!bm.beats || !bm.beats.length) return 0;
       const mt = ((elapsedMs - BEAT_VISUAL_DELAY_MS + musicOffsetMs()) % bm.durationMs + bm.durationMs) % bm.durationMs;
-      let lo = 0, hi = bm.onsets.length - 1, found = null;
+      let lo = 0, hi = bm.beats.length - 1, idx = -1;
       while (lo <= hi) {
         const mid = (lo + hi) >> 1;
-        if (bm.onsets[mid].t <= mt) { found = bm.onsets[mid]; lo = mid + 1; } else hi = mid - 1;
+        if (bm.beats[mid].t <= mt) { idx = mid; lo = mid + 1; } else hi = mid - 1;
       }
-      if (!found) return 0;
-      const dt = mt - found.t;
-      if (dt > 220) return 0;
-      return beatPattern().pulse * found.s * Math.pow(1 - dt / 220, 2);
+      if (idx < 0) return 0;
+      const dt = mt - bm.beats[idx].t;
+      if (dt > 320) return 0;
+      const accent = accentValue(bm.beats, idx) + (idx % 4 === bm.downbeat ? 0.18 : 0);
+      if (accent < 0.62) return 0;
+      const strength = Math.min(1, (accent - 0.62) / 0.38);
+      // Naik halus 80 ms lalu meluruh, tidak menyentak di titik aksen.
+      const env = dt < 80 ? dt / 80 : Math.pow(1 - (dt - 80) / 240, 2);
+      return beatPattern().pulse * strength * env;
     }
     // Scene panjang dipotong lagi di aksen kuat lagu: gambar melompat
     // sedikit lebih dekat (punch-in) tepat di aksen, jadi satu video
@@ -1838,7 +1847,9 @@
       const ox = (kb.x_offset || 0) * eased * 2.5 * unit;
       const oy = (kb.y_offset || 0) * eased * 2.5 * unit;
       let blur = 0;
-      if (effectsEnabled() && logic.code === "blur_snap_out") blur = 5 * Math.max(0, 1 - chapterLocalT * 5);
+      // Blur hanya 0,45 detik pertama babak. Kalau mengikuti persen babak,
+      // babak panjang membuat gambar blur berdetik-detik seperti tidak fokus.
+      if (effectsEnabled() && logic.code === "blur_snap_out") blur = 3 * Math.max(0, 1 - chapterLocalMs / 450);
       return { scale, ox, oy, blur };
     }
     function nameAlphaFor(elapsedMs, at) {
@@ -2052,19 +2063,30 @@
         for (const t of cuts) if (elapsedMs >= t) subIdx++;
         if (subIdx > 0) {
           const unit = cw / 720;
-          visual.scale *= [1, 1.10, 1.05, 1.12, 1.07][subIdx % 5];
           // Geser ke arah tengah gambar: kalau fokus crop di pinggir,
           // geseran sebaliknya bisa membuka tepi kosong.
           const dirX = (clip.focusX != null && clip.focusX < 0.5) ? -1 : 1;
           const dirY = (clip.focusY != null && clip.focusY < 0.45) ? -1 : 1;
-          visual.ox += dirX * (subIdx % 2 ? 12 : 7) * unit;
-          visual.oy += dirY * (subIdx % 3 === 0 ? 10 : 6) * unit;
+          // Lompatan punch-in dibuat kecil dan diramp halus 160 ms.
+          // Lompatan 10% + geser jauh terasa seperti gambar bergoyang,
+          // apalagi di video dekorasi yang kameranya sudah bergerak.
+          const punchAt = k => ({
+            scale: [1, 1.045, 1.02, 1.055, 1.03][k % 5],
+            ox: k === 0 ? 0 : dirX * (k % 2 ? 5 : 3) * unit,
+            oy: k === 0 ? 0 : dirY * (k % 3 === 0 ? 4 : 2) * unit
+          });
           const sinceCut = elapsedMs - cuts[subIdx - 1];
+          const cur = punchAt(subIdx);
+          const prev = punchAt(subIdx - 1);
+          const ramp = sinceCut < 160 ? easeOutQuad(sinceCut / 160) : 1;
+          visual.scale *= prev.scale + (cur.scale - prev.scale) * ramp;
+          visual.ox += prev.ox + (cur.ox - prev.ox) * ramp;
+          visual.oy += prev.oy + (cur.oy - prev.oy) * ramp;
           if (sinceCut < 180) cutFlash = 1 - sinceCut / 180;
         }
       }
       const pulse = useEffects ? beatPulseAt(elapsedMs) : 0;
-      if (pulse > 0.01) visual.scale *= 1 + 0.04 * pulse;
+      if (pulse > 0.01) visual.scale *= 1 + 0.012 * pulse;
       if (transition) {
         const rawProgress = Math.max(0, Math.min(1, transition.progress));
         // Sebagian besar perubahan terjadi menjelang titik pindah,
