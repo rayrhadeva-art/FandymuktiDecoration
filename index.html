@@ -286,6 +286,8 @@
         <button class="btn btn-primary" id="btnAddPhoto" type="button">+ Tambah Foto</button>
         <button class="btn" id="btnAddVideo" type="button">+ Tambah Video</button>
       </div>
+      <label class="check-row"><span>Pecah potongan di dalam video</span><input type="checkbox" id="chkSplitCuts" checked /></label>
+      <p class="muted-note">Video yang sudah ada potongannya dipecah otomatis jadi scene sendiri saat diunggah, jadi deskripsi dan transisi mengikuti tiap potongan. Matikan kalau video mau tampil utuh.</p>
       <div class="media-grid" id="mediaGrid"></div>
       <div class="status" id="mediaHint">Unggah foto dan/atau video WCC untuk mulai menyusun reel.</div>
       <p class="muted-note">Crop otomatis mengikuti subjek utama. ◀ ▶ hanya untuk mengatur urutan media.</p>
@@ -314,6 +316,14 @@
         </div>
       </div>
       <div class="field">
+        <label>Kualitas export</label>
+        <select id="inpQuality">
+          <option value="standar" selected>Standar, kualitas penuh</option>
+          <option value="hemat">Hemat, file jauh lebih kecil</option>
+        </select>
+        <p class="muted-note">Hemat merekam 720p 24 FPS dengan bitrate rendah, cocok untuk Status WhatsApp dan kirim-kirim. Standar mengikuti FPS dan resolusi di atas.</p>
+      </div>
+      <div class="field">
         <label>Perkiraan ukuran file</label>
         <div class="estimate" id="fileEstimate">Menghitung...</div>
       </div>
@@ -340,7 +350,7 @@
       <div class="field">
         <label>Deskripsi tambahan (opsional)</label>
         <textarea id="inpDesc" placeholder="Satu baris untuk tiap scene, contoh:&#10;Detail bunga&#10;Area akad&#10;Pelaminan utama"></textarea>
-        <p class="muted-note">Kosongkan kalau tidak mau. Satu baris saja tampil di semua scene, beberapa baris dibagi bergantian per scene.</p>
+        <p class="muted-note">Kosongkan kalau tidak mau. Satu baris saja tampil di semua scene, beberapa baris dibagi per scene termasuk hasil pecahan potongan video.</p>
       </div>
       <div class="field">
         <label>Font nama</label>
@@ -609,7 +619,7 @@
         nameMode: false, nameSize: false, nameOffset: false, nameOp: false,
         logoPos: false, logoSize: false, logoOp: false,
         showLogoWcc: false, wccLabel: false,
-        duration: false, fps: false, resolution: false,
+        duration: false, fps: false, resolution: false, quality: false, splitCuts: false,
         bpm: false, snapBeat: false, musicOffset: false, musicVolume: false, musicFade: false,
         muteVideo: false, showWm: false, wm: false, wmOp: false, wmPos: false, wmSize: false
       }
@@ -906,29 +916,20 @@
       }
       return best ? best.t : Math.max(minT, Math.min(maxT, ideal));
     }
-    // Denyut zoom hanya di aksen kuat lagu (beat besar), bukan di tiap
-    // onset. Petikan gitar/piano kecil tidak boleh menggerakkan gambar:
-    // kalau semua onset dipakai, zoom naik-turun 2-3 kali per detik dan
-    // video terasa bergoyang sendiri seperti kamera tidak fokus.
+    // Denyut beat: 0..~1 tepat sesudah onset, lalu meluruh.
     function beatPulseAt(elapsedMs) {
       if (!state.beatMap || !checked("chkSnapBeat")) return 0;
       const bm = state.beatMap;
-      if (!bm.beats || !bm.beats.length) return 0;
       const mt = ((elapsedMs - BEAT_VISUAL_DELAY_MS + musicOffsetMs()) % bm.durationMs + bm.durationMs) % bm.durationMs;
-      let lo = 0, hi = bm.beats.length - 1, idx = -1;
+      let lo = 0, hi = bm.onsets.length - 1, found = null;
       while (lo <= hi) {
         const mid = (lo + hi) >> 1;
-        if (bm.beats[mid].t <= mt) { idx = mid; lo = mid + 1; } else hi = mid - 1;
+        if (bm.onsets[mid].t <= mt) { found = bm.onsets[mid]; lo = mid + 1; } else hi = mid - 1;
       }
-      if (idx < 0) return 0;
-      const dt = mt - bm.beats[idx].t;
-      if (dt > 320) return 0;
-      const accent = accentValue(bm.beats, idx) + (idx % 4 === bm.downbeat ? 0.18 : 0);
-      if (accent < 0.62) return 0;
-      const strength = Math.min(1, (accent - 0.62) / 0.38);
-      // Naik halus 80 ms lalu meluruh, tidak menyentak di titik aksen.
-      const env = dt < 80 ? dt / 80 : Math.pow(1 - (dt - 80) / 240, 2);
-      return beatPattern().pulse * strength * env;
+      if (!found) return 0;
+      const dt = mt - found.t;
+      if (dt > 220) return 0;
+      return beatPattern().pulse * found.s * Math.pow(1 - dt / 220, 2);
     }
     // Scene panjang dipotong lagi di aksen kuat lagu: gambar melompat
     // sedikit lebih dekat (punch-in) tepat di aksen, jadi satu video
@@ -1107,7 +1108,7 @@
         logoPos: val("inpLogoPos"), logoSize: val("inpLogoSize"), logoOp: val("inpLogoOp"),
         showLogoWcc: checked("chkLogoWcc"),
         wccLabel: val("inpWccLabel"),
-        duration: val("inpDur"), fps: val("inpFps"), resolution: val("inpResolution"),
+        duration: val("inpDur"), fps: val("inpFps"), resolution: val("inpResolution"), quality: val("inpQuality"), splitCuts: checked("chkSplitCuts"),
         bpm: val("inpBpm"), snapBeat: checked("chkSnapBeat"),
         musicOffset: val("inpMusicOffset"), musicVolume: val("inpMusicVolume"), musicFade: val("inpMusicFade"),
         muteVideo: checked("chkMuteVideo"),
@@ -1218,6 +1219,8 @@
       $("inpDurMusik").value = val("inpDur");
       setManual("fps", "inpFps", cfg.fps);
       setManual("resolution", "inpResolution", cfg.resolution);
+      setManual("quality", "inpQuality", cfg.quality);
+      setManualChecked("splitCuts", "chkSplitCuts", cfg.splitCuts);
       setManual("bpm", "inpBpm", cfg.bpm);
       setManualChecked("snapBeat", "chkSnapBeat", cfg.snapBeat);
       setManual("musicOffset", "inpMusicOffset", cfg.musicOffset);
@@ -1230,7 +1233,7 @@
       setManual("wmPos", "inpWmPos", cfg.wmPos);
       setManual("wmSize", "inpWmSize", cfg.wmSize);
       if (cfg.templateId) state.preferredTemplateId = cfg.templateId;
-      const dimension = Number(val("inpResolution")) || 720;
+      const dimension = val("inpQuality") === "hemat" ? 720 : (Number(val("inpResolution")) || 720);
       canvas.width = dimension;
       canvas.height = Math.round(dimension * 16 / 9);
       if (cfg.fontFamily === "Great Vibes") cfg.fontFamily = "Alex Brush";
@@ -1243,10 +1246,12 @@
     }
     function updateFileEstimate() {
       const durationSec = getTotalMs() / 1000;
-      const resolution = val("inpResolution");
-      const videoBitrate = resolution === "1080" ? 12000000 : 7000000;
-      const estimatedBytes = Math.ceil((videoBitrate + 160000) * durationSec / 8 * 1.05);
-      $("fileEstimate").textContent = `${resolution}p · ${durationSec.toFixed(0)} dtk · ≈ ${(estimatedBytes / 1000000).toFixed(1).replace(".", ",")} MB`;
+      const hemat = val("inpQuality") === "hemat";
+      const resolution = hemat ? 720 : (Number(val("inpResolution")) || 720);
+      const videoBitrate = hemat ? 2800000 : (resolution === 1080 ? 12000000 : 7000000);
+      const audioBitrate = hemat ? 128000 : 160000;
+      const estimatedBytes = Math.ceil((videoBitrate + audioBitrate) * durationSec / 8 * 1.05);
+      $("fileEstimate").textContent = `${hemat ? "Hemat · " : ""}${resolution}p · ${durationSec.toFixed(0)} dtk · ≈ ${(estimatedBytes / 1000000).toFixed(1).replace(".", ",")} MB`;
     }
     function updateMediaAdvice() {
       const hint = $("mediaHint");
@@ -1820,6 +1825,16 @@
           try { c.el.playbackRate = Math.max(0.25, Math.min(4, activeRates.get(i) || 1)); } catch (e) {}
         }
         if (state.playing && isActive) {
+          // Hasil pecahan tidak boleh bocor ke potongan berikutnya:
+          // begitu menyentuh ujung rentangnya, putar lagi dari awal rentang.
+          if (c.srcEnd && (c.el.currentTime >= c.srcEnd - 0.04 || c.el.currentTime < (c.srcStart || 0) - 0.25)) {
+            const nowMs = performance.now();
+            if (!c._segSeekAt || nowMs - c._segSeekAt > 300) {
+              c._segSeekAt = nowMs;
+              const seg = Math.max(0.1, c.srcEnd - (c.srcStart || 0));
+              try { c.el.currentTime = (c.srcStart || 0) + Math.max(0, (c.el.currentTime - (c.srcStart || 0)) % seg); } catch (e) {}
+            }
+          }
           if (c.el.paused) c.el.play().catch(() => {});
         } else if (!c.el.paused) {
           c.el.pause();
@@ -1829,8 +1844,11 @@
     function seekVideoClip(clip, timeMs) {
       if (!clip || clip.type !== "video") return;
       try {
+        const start = clip.srcStart || 0;
         const d = clip.el.duration;
-        const target = (isFinite(d) && d > 0) ? (timeMs / 1000) % d : timeMs / 1000;
+        const end = (clip.srcEnd && clip.srcEnd > start) ? clip.srcEnd : (isFinite(d) && d > 0 ? d : start + timeMs / 1000);
+        const seg = Math.max(0.1, end - start);
+        const target = Math.min(end - 0.03, start + ((timeMs / 1000) % seg));
         if (Math.abs((clip.el.currentTime || 0) - target) > 0.18) clip.el.currentTime = target;
       } catch (e) {}
     }
@@ -1847,9 +1865,7 @@
       const ox = (kb.x_offset || 0) * eased * 2.5 * unit;
       const oy = (kb.y_offset || 0) * eased * 2.5 * unit;
       let blur = 0;
-      // Blur hanya 0,45 detik pertama babak. Kalau mengikuti persen babak,
-      // babak panjang membuat gambar blur berdetik-detik seperti tidak fokus.
-      if (effectsEnabled() && logic.code === "blur_snap_out") blur = 3 * Math.max(0, 1 - chapterLocalMs / 450);
+      if (effectsEnabled() && logic.code === "blur_snap_out") blur = 5 * Math.max(0, 1 - chapterLocalT * 5);
       return { scale, ox, oy, blur };
     }
     function nameAlphaFor(elapsedMs, at) {
@@ -2063,30 +2079,19 @@
         for (const t of cuts) if (elapsedMs >= t) subIdx++;
         if (subIdx > 0) {
           const unit = cw / 720;
+          visual.scale *= [1, 1.10, 1.05, 1.12, 1.07][subIdx % 5];
           // Geser ke arah tengah gambar: kalau fokus crop di pinggir,
           // geseran sebaliknya bisa membuka tepi kosong.
           const dirX = (clip.focusX != null && clip.focusX < 0.5) ? -1 : 1;
           const dirY = (clip.focusY != null && clip.focusY < 0.45) ? -1 : 1;
-          // Lompatan punch-in dibuat kecil dan diramp halus 160 ms.
-          // Lompatan 10% + geser jauh terasa seperti gambar bergoyang,
-          // apalagi di video dekorasi yang kameranya sudah bergerak.
-          const punchAt = k => ({
-            scale: [1, 1.045, 1.02, 1.055, 1.03][k % 5],
-            ox: k === 0 ? 0 : dirX * (k % 2 ? 5 : 3) * unit,
-            oy: k === 0 ? 0 : dirY * (k % 3 === 0 ? 4 : 2) * unit
-          });
+          visual.ox += dirX * (subIdx % 2 ? 12 : 7) * unit;
+          visual.oy += dirY * (subIdx % 3 === 0 ? 10 : 6) * unit;
           const sinceCut = elapsedMs - cuts[subIdx - 1];
-          const cur = punchAt(subIdx);
-          const prev = punchAt(subIdx - 1);
-          const ramp = sinceCut < 160 ? easeOutQuad(sinceCut / 160) : 1;
-          visual.scale *= prev.scale + (cur.scale - prev.scale) * ramp;
-          visual.ox += prev.ox + (cur.ox - prev.ox) * ramp;
-          visual.oy += prev.oy + (cur.oy - prev.oy) * ramp;
           if (sinceCut < 180) cutFlash = 1 - sinceCut / 180;
         }
       }
       const pulse = useEffects ? beatPulseAt(elapsedMs) : 0;
-      if (pulse > 0.01) visual.scale *= 1 + 0.012 * pulse;
+      if (pulse > 0.01) visual.scale *= 1 + 0.04 * pulse;
       if (transition) {
         const rawProgress = Math.max(0, Math.min(1, transition.progress));
         // Sebagian besar perubahan terjadi menjelang titik pindah,
@@ -2349,11 +2354,11 @@
         const div = document.createElement("div");
         div.className = "media-item";
         const thumb = c.type === "video"
-          ? `<video src="${c.url}" muted playsinline preload="metadata"></video>`
+          ? `<video src="${c.url}#t=${(c.srcStart || 0).toFixed(2)}" muted playsinline preload="metadata"></video>`
           : `<img src="${c.url}" alt="${escapeHtml(c.name)}" />`;
         const chapterNo = (timeline.slots[i]?.chapterIndex ?? 0) + 1;
         div.innerHTML = `${thumb}
-          <span class="media-tag">${i + 1} · ${c.type === "video" ? "VID" : "IMG"}</span>
+          <span class="media-tag">${i + 1} · ${c.type === "video" ? "VID" : "IMG"}${c.partLabel ? " · " + c.partLabel : ""}</span>
           <span class="media-chapter">Babak ${chapterNo}</span>
           <button class="media-del" type="button" data-action="delete" data-idx="${i}" title="Hapus media">×</button>
           <div class="media-controls">
@@ -2376,7 +2381,9 @@
           if (!clip) return;
           if (action === "delete") {
             const removed = state.clips.splice(idx, 1)[0];
-            if (removed && removed.url) URL.revokeObjectURL(removed.url);
+            // Potongan dari video yang sama berbagi satu alamat file;
+            // baru dilepas kalau tidak ada potongan lain yang memakainya.
+            if (removed && removed.url && !state.clips.some(other => other.url === removed.url)) URL.revokeObjectURL(removed.url);
             if (state.clips.length === 0) { stopPlayback(); state.elapsedMs = 0; }
             setStatus("Media dihapus.");
           } else if (action === "left" && idx > 0) {
@@ -2475,12 +2482,14 @@
           });
           if (!probe.videoWidth) return;
           const dur = isFinite(probe.duration) && probe.duration > 0 ? probe.duration : 3;
+          const segStart = Math.min(clip.srcStart || 0, Math.max(0, dur - 0.1));
+          const segEnd = clip.srcEnd && clip.srcEnd > segStart ? Math.min(clip.srcEnd, dur) : dur;
           const points = [];
           for (const frac of [0.2, 0.5, 0.8]) {
             await new Promise(resolve => {
               const done = () => resolve();
               probe.addEventListener("seeked", done, { once: true });
-              try { probe.currentTime = Math.min(dur - 0.05, dur * frac); } catch (e) { resolve(); }
+              try { probe.currentTime = Math.min(segEnd - 0.05, segStart + (segEnd - segStart) * frac); } catch (e) { resolve(); }
               setTimeout(done, 1200);
             });
             points.push(await detectFocus(probe, probe.videoWidth, probe.videoHeight));
@@ -2496,11 +2505,142 @@
         drawFrame(state.elapsedMs);
       } catch (e) {}
     }
+    // Cari titik potong di dalam video unggahan: bandingkan tanda gambar
+    // kecil antar sampel waktu. Potongan asli melonjak jauh di atas gerakan
+    // biasa di sekitarnya, jadi yang diambil hanya lonjakan yang menonjol
+    // dari lingkungan waktunya, bukan sekadar gerakan cepat yang menerus.
+    async function detectVideoCuts(url, durationSec, onProgress) {
+      const startedAt = Date.now();
+      const probe = document.createElement("video");
+      probe.src = url;
+      probe.muted = true;
+      probe.playsInline = true;
+      probe.preload = "auto";
+      await new Promise(resolve => {
+        const done = () => resolve();
+        probe.addEventListener("loadedmetadata", done, { once: true });
+        probe.addEventListener("error", done, { once: true });
+        setTimeout(done, 4000);
+      });
+      if (!probe.videoWidth) return [];
+      const w = 48;
+      const h = Math.max(16, Math.min(64, Math.round(48 * probe.videoHeight / probe.videoWidth)));
+      const work = document.createElement("canvas");
+      work.width = w; work.height = h;
+      const wctx = work.getContext("2d", { willReadFrequently: true });
+      const signature = () => {
+        wctx.drawImage(probe, 0, 0, w, h);
+        const data = wctx.getImageData(0, 0, w, h).data;
+        const hist = new Float32Array(16);
+        const grid = new Float32Array(12);
+        const gridCount = new Float32Array(12);
+        let rSum = 0, gSum = 0, bSum = 0;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            const lum = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+            hist[Math.min(15, Math.floor(lum * 16))]++;
+            const cell = Math.min(2, Math.floor(y / h * 3)) * 4 + Math.min(3, Math.floor(x / w * 4));
+            grid[cell] += lum;
+            gridCount[cell]++;
+            rSum += r; gSum += g; bSum += b;
+          }
+        }
+        const total = w * h;
+        for (let i = 0; i < 16; i++) hist[i] /= total;
+        for (let i = 0; i < 12; i++) grid[i] /= Math.max(1, gridCount[i]);
+        return { hist, grid, r: rSum / (total * 255), g: gSum / (total * 255), b: bSum / (total * 255) };
+      };
+      const diff = (a, b) => {
+        let histDiff = 0;
+        for (let i = 0; i < 16; i++) histDiff += Math.abs(a.hist[i] - b.hist[i]);
+        histDiff /= 2;
+        let gridDiff = 0;
+        for (let i = 0; i < 12; i++) gridDiff += Math.abs(a.grid[i] - b.grid[i]);
+        gridDiff /= 12;
+        const colorDiff = (Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b)) / 3;
+        return histDiff * 0.55 + gridDiff * 0.35 + colorDiff * 0.10;
+      };
+      const seekTo = t => new Promise(resolve => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          probe.removeEventListener("seeked", finish);
+          resolve();
+        };
+        probe.addEventListener("seeked", finish);
+        try { probe.currentTime = t; } catch (e) { finish(); }
+        setTimeout(finish, 650);
+      });
+      const step = Math.max(0.25, durationSec / 160);
+      const samples = [];
+      for (let t = 0; t < durationSec - 0.05; t += step) {
+        if (Date.now() - startedAt > 30000) {
+          probe.removeAttribute("src");
+          return [];
+        }
+        await seekTo(Math.min(durationSec - 0.05, t));
+        samples.push({ t, sig: signature() });
+        if (onProgress && samples.length % 16 === 0) onProgress(Math.min(99, Math.round(t / durationSec * 100)));
+      }
+      const scores = samples.map((sample, i) => i ? diff(sample.sig, samples[i - 1].sig) : 0);
+      const candidates = [];
+      samples.forEach((sample, i) => {
+        const score = scores[i];
+        if (score < 0.085 || sample.t < 1.2 || sample.t > durationSec - 1.2) return;
+        for (let j = Math.max(0, i - 2); j <= Math.min(samples.length - 1, i + 2); j++) {
+          if (j !== i && scores[j] > score) return;
+        }
+        const neighbours = [];
+        for (let j = 0; j < samples.length; j++) {
+          if (Math.abs(j - i) > 2 && Math.abs(j - i) <= 12) neighbours.push(scores[j]);
+        }
+        neighbours.sort((a, b) => a - b);
+        const median = neighbours.length ? neighbours[Math.floor(neighbours.length / 2)] : 0;
+        if (score < 1.8 * median) return;
+        candidates.push({ t: sample.t, score, idx: i });
+      });
+      candidates.sort((a, b) => b.score - a.score);
+      const picked = [];
+      for (const cand of candidates) {
+        if (picked.length >= 11) break;
+        if (picked.every(other => Math.abs(other.t - cand.t) >= 1.2)) picked.push(cand);
+      }
+      picked.sort((a, b) => a.t - b.t);
+      // Persempit titik potongnya supaya scene tidak membawa ekor scene lain.
+      const cuts = [];
+      for (const cand of picked) {
+        let lo = samples[cand.idx - 1].t, hi = cand.t;
+        const loSig = samples[cand.idx - 1].sig, hiSig = samples[cand.idx].sig;
+        for (let k = 0; k < 2; k++) {
+          const mid = (lo + hi) / 2;
+          await seekTo(mid);
+          const midSig = signature();
+          if (diff(midSig, loSig) <= diff(midSig, hiSig)) lo = mid;
+          else hi = mid;
+        }
+        cuts.push((lo + hi) / 2);
+      }
+      probe.removeAttribute("src");
+      return cuts;
+    }
+    function makeVideoClip(url, name, srcStart, srcEnd, partLabel, existingEl) {
+      const vid = existingEl || document.createElement("video");
+      if (!existingEl) vid.src = url;
+      vid.muted = checked("chkMuteVideo");
+      vid.loop = true;
+      vid.playsInline = true;
+      vid.preload = "auto";
+      return { type: "video", el: vid, url, name, focusX: 0.5, focusY: 0.45, fit: "penuh", srcStart, srcEnd, partLabel: partLabel || "" };
+    }
     async function addMediaFiles(files) {
       if (state.recording || state.preparing) return;
       const list = Array.from(files || []);
       if (!list.length) return;
       setStatus("Memuat " + list.length + " media...");
+      let splitVideos = 0, splitScenes = 0;
       for (const file of list) {
         const url = URL.createObjectURL(file);
         if (file.type.startsWith("image/")) {
@@ -2530,9 +2670,39 @@
             setTimeout(done, 4000);
           });
           if (vid.videoWidth > 0) {
-            const clip = { type: "video", el: vid, url, name: file.name, focusX: 0.5, focusY: 0.45, fit: "penuh" };
-            state.clips.push(clip);
-            analyzeClipFocus(clip);
+            const duration = isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 0;
+            let cuts = [];
+            if (checked("chkSplitCuts") && duration >= 5) {
+              setStatus("Memeriksa potongan di " + file.name + "...");
+              try {
+                cuts = await detectVideoCuts(url, duration, pct => setStatus("Memeriksa potongan di " + file.name + "... " + pct + "%"));
+              } catch (e) { cuts = []; }
+            }
+            if (cuts.length) {
+              const bounds = [0, ...cuts, duration];
+              splitVideos++;
+              splitScenes += bounds.length - 1;
+              for (let sIdx = 0; sIdx < bounds.length - 1; sIdx++) {
+                const start = sIdx === 0 ? 0 : bounds[sIdx] + 0.03;
+                const end = sIdx === bounds.length - 2 ? duration : bounds[sIdx + 1] - 0.03;
+                const clip = makeVideoClip(url, file.name, start, Math.max(start + 0.2, end),
+                  "Potongan " + (sIdx + 1) + "/" + (bounds.length - 1), sIdx === 0 ? vid : null);
+                if (sIdx > 0) {
+                  await new Promise(resolve => {
+                    const done = () => resolve();
+                    clip.el.addEventListener("loadedmetadata", done, { once: true });
+                    clip.el.addEventListener("error", done, { once: true });
+                    setTimeout(done, 2500);
+                  });
+                }
+                state.clips.push(clip);
+                analyzeClipFocus(clip);
+              }
+            } else {
+              const clip = makeVideoClip(url, file.name, 0, duration, "", vid);
+              state.clips.push(clip);
+              analyzeClipFocus(clip);
+            }
           } else {
             URL.revokeObjectURL(url);
           }
@@ -2547,7 +2717,7 @@
       renderLogicList();
       drawFrame(state.elapsedMs);
       updateProgressUI();
-      setStatus(state.clips.length + " media siap.", true);
+      setStatus(state.clips.length + " media siap." + (splitVideos ? " " + splitVideos + " video dipecah jadi " + splitScenes + " scene." : ""), true);
     }
 
     function processLogoImage(img) {
@@ -2735,7 +2905,7 @@
       inpLogoPos: "logoPos", inpLogoSize: "logoSize", inpLogoOp: "logoOp",
       chkLogoWcc: "showLogoWcc",
       inpWccLabel: "wccLabel",
-      inpDur: "duration", inpDurMusik: "duration", inpFps: "fps", inpResolution: "resolution",
+      inpDur: "duration", inpDurMusik: "duration", inpFps: "fps", inpResolution: "resolution", inpQuality: "quality", chkSplitCuts: "splitCuts",
       inpBpm: "bpm", chkSnapBeat: "snapBeat",
       inpMusicOffset: "musicOffset", inpMusicVolume: "musicVolume", inpMusicFade: "musicFade",
       chkMuteVideo: "muteVideo",
@@ -2746,8 +2916,8 @@
       const handler = () => {
         if (state.recording || state.preparing) return;
         state.manualOverrides[key] = true;
-        if (id === "inpResolution") {
-          const dimension = Number(val("inpResolution")) || 720;
+        if (id === "inpResolution" || id === "inpQuality") {
+          const dimension = val("inpQuality") === "hemat" ? 720 : (Number(val("inpResolution")) || 720);
           canvas.width = dimension;
           canvas.height = Math.round(dimension * 16 / 9);
         }
@@ -2971,7 +3141,7 @@
     async function prepareForRecord() {
       const waits = [];
       state.clips.forEach(c => {
-        if (c.type === "video") waits.push(waitForMediaReady(c.el, 0));
+        if (c.type === "video") waits.push(waitForMediaReady(c.el, c.srcStart || 0));
       });
       if (state.audioEl) waits.push(waitForMediaReady(state.audioEl, musicOffsetMs() / 1000));
       await Promise.all(waits);
@@ -3057,7 +3227,8 @@
       }
       state.loadedFont = fontResults[0] ? state.selectedFont : "";
       if (!fontResults[0]) setStatus("Font belum tersedia; export memakai fallback.");
-      const dimension = Number(val("inpResolution")) || 720;
+      const hemat = val("inpQuality") === "hemat";
+      const dimension = hemat ? 720 : (Number(val("inpResolution")) || 720);
       canvas.width = dimension;
       canvas.height = Math.round(dimension * 16 / 9);
       stopPlayback();
@@ -3077,7 +3248,7 @@
         $("exportStatus").textContent = "Menunggu pembacaan ketukan musik selesai...";
         await state.beatPromise;
       }
-      const fps = Number(val("inpFps")) || 30;
+      const fps = hemat ? 24 : (Number(val("inpFps")) || 30);
       const muteVid = checked("chkMuteVideo");
       const needAudio = !!state.audioEl || (!muteVid && state.clips.some(c => c.type === "video"));
       let audioTracks = [];
@@ -3111,14 +3282,14 @@
         try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; }
       }) || "";
       const chunks = [];
-      const maxVideoBitrate = dimension === 1080 ? 12000000 : 7000000;
+      const maxVideoBitrate = hemat ? 2800000 : (dimension === 1080 ? 12000000 : 7000000);
       const bitrates = [maxVideoBitrate, Math.floor(maxVideoBitrate * 0.8), Math.floor(maxVideoBitrate * 0.6), Math.floor(maxVideoBitrate * 0.4)];
       const candidates = mimeType ? [mimeType, ""] : [""];
       let recorder = null;
       let recorderError = null;
       for (const bitrate of bitrates) {
         for (const candidate of candidates) {
-          const options = { videoBitsPerSecond: bitrate, audioBitsPerSecond: 160000 };
+          const options = { videoBitsPerSecond: bitrate, audioBitsPerSecond: hemat ? 128000 : 160000 };
           if (candidate) options.mimeType = candidate;
           try {
             recorder = new MediaRecorder(stream, options);
@@ -3170,8 +3341,9 @@
         state.exportUrl = URL.createObjectURL(blob);
         setRecordingUI(false);
         const sizeMb = (blob.size / 1000000).toFixed(1).replace(".", ",");
+        const actualMbps = (blob.size * 8 / (totalMs / 1000) / 1000000).toFixed(1).replace(".", ",");
         const audioNote = audioTracks.length ? "dengan audio" : "tanpa audio";
-        $("exportStatus").textContent = `Selesai: ${exportFilename()} · ${sizeMb} MB · ${audioNote}. Tekan Simpan atau Bagikan.`;
+        $("exportStatus").textContent = `Selesai: ${exportFilename()} · ${sizeMb} MB (${actualMbps} Mbps) · ${audioNote}. Tekan Simpan atau Bagikan.`;
         setStatus("Video selesai direkam.", true);
       };
       try {
